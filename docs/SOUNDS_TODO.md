@@ -16,20 +16,6 @@
   - [x] Wildcard bomb explosion SFX (`uncork` via `BOMB_EXPLOSION_SOUND`)
   - [x] Combat background music (`combatMusic`)
   - [x] Victory rating screen tally SFX (`clickCoin`, `clickChangeTab`)
-  - [ ] Rogue:
-    - [ ] Light melee attack
-    - [ ] Flurry
-    - [ ] Ranged attack (maybe)
-  - [ ] Warrior:
-    - [ ] Medium melee attack
-    - [ ] Heavy melee attack
-  - [ ] Mage:
-    - [ ] Fireball
-    - [ ] Heavier fireball
-  - [ ] Healer:
-    - [ ] Healing
-    - [ ] Heavier healing
-  - [ ] Crit
 - [ ] Ally Death Voicelines
 - [ ] Generic Enemy Death Sounds
 - [ ] Victory fanfare
@@ -48,7 +34,7 @@
   - [x] Level up sound (`levelUp`)
   - [ ] Bar fill sound
   - [ ] mechanicalClick for allocation buttons
-- [x] Save / Load:
+- [ ] Save / Load (journal rework — see [Save & Load Sounds](#save--load-sounds)):
   - [x] Save chime (`saveChime`)
   - [x] Load chime (`loadChime`)
 - [x] Pause Menu & Skills:
@@ -59,6 +45,37 @@
   - [x] Start menu music (`startMenuMusic`)
   - [x] Combat music (`combatMusic`)
   - [x] Audio settings UI with Master, Music, SFX sliders and Mute toggle in Options menu
+
+## Attack Sounds
+
+Two sounds per weapon class; skills reuse them. Play them very quietly — they fire on every match and must sit under the `match` SFX and music.
+
+- [ ] Warrior — **Swords**:
+  - [ ] Sword slash (match attack, Sharp Blow)
+  - [ ] Heavy sword impact (Smash, Whirlwind, Overwhelm)
+- [ ] Rogue — **Bows**:
+  - [ ] Bow shot: twang + arrow thunk (match attack, Aimed Shot, Shadow Strike)
+  - [ ] Arrow volley (Multishot, Arrow Storm)
+- [ ] Mage — **Staves**:
+  - [ ] Magic bolt (match attack, Ice Bolt)
+  - [ ] Spell blast (Fireball, Chain Lightning, Meteor)
+- [ ] Healer — **Rods**:
+  - [ ] Heal chime (match heal, Salvation)
+  - [ ] Holy burst (Heal, Light Judgment, Resurrection)
+- [ ] Crit
+
+## Save & Load Sounds
+
+Journal-themed: a scribe writing down the tale. Replaces the current chimes and UI clicks in `save-load-menu.tsx` / `use-save-game.ts`.
+
+- [ ] Open the journal view: book opening / cover thump
+- [ ] Move between slots: soft page turn (replaces `clickChangeTab`)
+- [ ] Save: quill scratching across the page, ending in a short flourish (replaces `saveChime`)
+  - [ ] Autosave: a shorter, quieter quill stroke
+- [ ] Overwrite: quill crossing out a line, then writing
+- [ ] Load: pages flipping back to a chapter (replaces `loadChime`)
+- [ ] Delete: page torn out (replaces `mechanicalClick`)
+- [ ] Close the journal view: book closing
 
 ## Existing Sound Files
 
