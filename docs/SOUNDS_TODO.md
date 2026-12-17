@@ -57,7 +57,6 @@
   - [x] Start menu music (`startMenuMusic`)
   - [x] Combat music (`combatMusic`)
   - [x] Audio settings UI with Master, Music, SFX sliders and Mute toggle in Options menu
-- [ ] Cleanup: `interaction-sound-system.ts` and `loot-audio-feedback.ts` are never imported
 
 ## Attack Sounds
 

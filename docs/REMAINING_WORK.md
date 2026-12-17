@@ -105,6 +105,7 @@ Measured 2026-09-14 with `npm run visualize-bundle:json` (`vite-bundle-visualize
 ## Testing / tech debt
 
 - [x] No other meaningful TODO/FIXME/XXX markers remain in `src/` — the inventory view above is the only real one.
+- [ ] **Dead audio services:** `src/services/interaction-sound-system.ts` and `src/services/loot-audio-feedback.ts` are never imported. Chest/loot sounds live in `chest-opening-overlay.tsx` and `tile-map.tsx` instead. Delete both, or wire them in.
 - [ ] **Flaky test: `match-3.test.ts` property test times out under full-suite load.**
   `hasMatchAtPosition > agrees with greedy membership for every cell of a settled board after any swap`
   (`src/lib/match-3.test.ts:276`) exceeds the default 5000 ms `testTimeout`. Measured 2026-09-14:
