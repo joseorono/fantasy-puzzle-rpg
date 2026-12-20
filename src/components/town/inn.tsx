@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { Resources } from '~/types/resources';
 import type { CharacterData } from '~/types/rpg-elements';
 import { usePartyActions, useParty } from '~/stores/game-store';
@@ -5,7 +6,7 @@ import { useResources, useResourcesActions } from '~/stores/game-store';
 import { createResources } from '~/lib/resources';
 import { chunk, cn } from '~/lib/utils';
 import { soundService } from '~/services/sound-service';
-import { SoundNames, TOWN_SFX_VOLUME } from '~/constants/audio';
+import { SoundNames, TOWN_SFX_VOLUME, INN_AMBIENCE_SOUND, INN_AMBIENCE_VOLUME } from '~/constants/audio';
 import { ToffecButton } from '~/components/ui-custom/toffec-button';
 import { KeyHintPill } from '~/components/ui-custom/key-hint-pill';
 import { FrostyRpgIcon } from '~/components/sprite-icons/frost-icons';
@@ -41,6 +42,11 @@ export default function Inn({
   const party = useParty();
   const resourcesActions = useResourcesActions();
   const resources = useResources();
+
+  // Tavern walla on entry (one-shot murmur, not a loop — the crowd beds in and fades).
+  useEffect(() => {
+    if (INN_AMBIENCE_SOUND) soundService.playSound(INN_AMBIENCE_SOUND, INN_AMBIENCE_VOLUME);
+  }, []);
 
   // Healing a single member scales with how hurt they are: a full-price heal
   // restores a member from 0 HP; a lightly-wounded member costs proportionally less.

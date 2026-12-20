@@ -25,7 +25,7 @@ import {
 import { CRAFTING_RARITY_BIAS, PITY_BIAS_STEP, PITY_MAX } from '~/constants/rarity';
 import { cn } from '~/lib/utils';
 import { soundService } from '~/services/sound-service';
-import { SoundNames, TOWN_SFX_VOLUME } from '~/constants/audio';
+import { SoundNames, TOWN_SFX_VOLUME, UPGRADE_SHARPEN_SOUND, UPGRADE_SHARPEN_VOLUME } from '~/constants/audio';
 import type { EquipmentItemData } from '~/types';
 import { FrostyRpgIcon } from '~/components/sprite-icons/frost-icons';
 import { BLACKSMITH_WELCOME_TEXT } from '~/constants/flavor-text/welcome-text';
@@ -148,6 +148,7 @@ export default function Blacksmith({
     const cost = getUpgradeCost(instance.rarity);
     if (!canUpgradeRarity(instance.rarity) || !canAfford(resources, cost)) return;
     soundService.playSound(SoundNames.clickCoin, TOWN_SFX_VOLUME.transaction);
+    if (UPGRADE_SHARPEN_SOUND) soundService.playSound(UPGRADE_SHARPEN_SOUND, UPGRADE_SHARPEN_VOLUME, 0.1, 0.05);
     resourcesActions.reduceResources(cost);
     const next = upgradeRarity(instance.rarity);
     inventoryActions.removeItem(instance.item.id, 1, instance.rarity);
