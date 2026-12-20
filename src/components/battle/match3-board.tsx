@@ -46,6 +46,7 @@ import {
 import { cn } from '~/lib/utils';
 import { ORB_TYPE_CLASSES, ORB_GLOW_CLASSES, ORB_HINT_CLASSES } from '~/constants/ui';
 import { soundService } from '~/services/sound-service';
+import { playClassActionSound } from '~/services/combat-audio';
 import { SoundNames, BOMB_EXPLOSION_SOUND, LINE_CLEAR_SOUND, LINE_CLEAR_SOUND_VOLUME } from '~/constants/audio';
 import { getMatchSoundVolume } from '~/lib/battle-system';
 import { triggerHitstop } from '~/lib/animation-strategies';
@@ -260,6 +261,16 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
       if (effect.isHeal) healParty({ amount: effect.amount, source: 'match' });
     }
     if (didDamage) damageEnemy({ hits, cascadeLevel });
+
+    // Every acting hero plays their class's action sound at the move's intensity — gray
+    // orbs have no owner, so a colorless match stays on the board's own match SFX alone.
+    // Read on demand like the match effect does, so the board never subscribes to the party.
+    const party = store.get(partyAtom);
+    for (const effect of effects) {
+      if (!effect.characterId) continue;
+      const character = party.find((char) => char.id === effect.characterId);
+      if (character) playClassActionSound(character.class, orbCount);
+    }
 
     // Every hero whose colour landed (attackers and the healer alike) plays their action motion.
     const actingIds = effects.flatMap((effect) => (effect.characterId ? [effect.characterId] : []));
