@@ -73,7 +73,15 @@ import { generateRandomResources, rollLootTableRarities } from '~/lib/loot';
 import { resolveChestVariant } from '~/lib/chest-sprite';
 import { CHEST_RARITY_BIAS } from '~/constants/rarity';
 import { soundService } from '~/services/sound-service';
-import { SoundNames } from '~/constants/audio';
+import {
+  BAD_TILE_SOUND,
+  BAD_TILE_SOUND_VOLUME,
+  CONTEXT_MENU_SOUND,
+  CONTEXT_MENU_VOLUME,
+  NODE_DISCOVERY_SOUND,
+  NODE_DISCOVERY_VOLUME,
+  SoundNames,
+} from '~/constants/audio';
 import type { InteractiveMapNode } from '~/types/map-node';
 import type { MapProgressState } from '~/stores/slices/map-progress.types';
 import { footstepSystem } from '~/services/footstep-system';
@@ -150,6 +158,9 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
   const [dialogueKey, setDialogueKey] = useState(0);
   const [currentNode, setCurrentNode] = useState<InteractiveMapNode | null>(null);
   const [showNodeMenu, setShowNodeMenu] = useState(false);
+  // Nodes whose interaction menu has opened this map visit — their first open chimes as a
+  // discovery instead of the plain click. Resets naturally because the map remounts per visit.
+  const discoveredNodesRef = useRef(new Set<string>());
   const [closingNode, setClosingNode] = useState<{ node: InteractiveMapNode; position: Position } | null>(null);
   const [currentLoot, setCurrentLoot] = useState<LootTable | null>(null);
   // The chest being opened; its loot moves to `currentLoot` once the ceremony ends.
@@ -292,6 +303,13 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
       const node = findNodeAt(map.nodes, row, col);
       if (node) {
         console.log('Standing on interactive node:', node);
+        // First contact with each node chimes as a discovery; revisits get the plain menu click.
+        if (!discoveredNodesRef.current.has(node.id)) {
+          discoveredNodesRef.current.add(node.id);
+          if (NODE_DISCOVERY_SOUND) soundService.playSound(NODE_DISCOVERY_SOUND, NODE_DISCOVERY_VOLUME, 0.1, 0.05);
+        } else if (CONTEXT_MENU_SOUND) {
+          soundService.playSound(CONTEXT_MENU_SOUND, CONTEXT_MENU_VOLUME, 0.1, 0.05);
+        }
         setCurrentNode(node);
         setShowNodeMenu(true);
       }
@@ -443,6 +461,9 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
     isReading: isMinimapOpen,
     onFootstep: ({ running }) => {
       footstepSystem.playFootstep(running ? footstepProfile.run : footstepProfile.walk);
+    },
+    onWallBump: () => {
+      if (BAD_TILE_SOUND) soundService.playSound(BAD_TILE_SOUND, BAD_TILE_SOUND_VOLUME, 0.1, 0.05);
     },
     onTileEnter: (row, col) => {
       setCharPosition({ row, col });

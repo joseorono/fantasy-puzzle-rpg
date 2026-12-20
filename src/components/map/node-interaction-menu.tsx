@@ -7,6 +7,8 @@ import { ToffecButton } from '~/components/ui-custom/toffec-button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '~/components/ui-custom/tooltip';
 import { cn } from '~/lib/utils';
 import { MAP_EXIT_NODE_TYPES, MAP_NODE_TYPE_LABELS } from '~/constants/map';
+import { soundService } from '~/services/sound-service';
+import { CONTEXT_MENU_SOUND, CONTEXT_MENU_VOLUME } from '~/constants/audio';
 
 interface NodeInteractionMenuProps {
   node: InteractiveMapNode;
@@ -52,6 +54,7 @@ export function NodeInteractionMenu({
 
   const handleAction = (actionFn?: () => void) => {
     if (!actionFn || isClosingInternal) return;
+    if (CONTEXT_MENU_SOUND) soundService.playSound(CONTEXT_MENU_SOUND, CONTEXT_MENU_VOLUME, 0.1, 0.05);
     setIsClosingInternal(true);
     setTimeout(() => {
       actionFn();

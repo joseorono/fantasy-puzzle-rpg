@@ -16,6 +16,8 @@ import {
   MOVEMENT_STEP_SECONDS,
   RUN_SPEED_MULTIPLIER,
   WALK_TILES_PER_SECOND,
+  WALL_BUMP_DISTANCE_EPSILON_PX,
+  WALL_BUMP_THROTTLE_MS,
 } from '~/constants/map-movement';
 import {
   RUN_FRAME_COUNT,
@@ -65,6 +67,12 @@ export interface UseCharacterMovementOptions {
    * Driven by distance covered, so it stops when walled in and speeds up when running.
    */
   onFootstep?: (footfall: { running: boolean }) => void;
+  /**
+   * Called when the player holds a direction but the character covers no ground —
+   * walled in on every axis. Throttled by the hook to `WALL_BUMP_THROTTLE_MS`, so
+   * consumers can play bump/bad-tile feedback directly without their own rate limit.
+   */
+  onWallBump?: () => void;
   /**
    * Called once per animation frame with the character's position — the renderer's cue
    * to move the camera, the sprite and the canvas in the same tick. Also called while
@@ -147,6 +155,8 @@ export function useCharacterMovement(options: UseCharacterMovementOptions) {
   const onTileEnterRef = useRef(onTileEnter);
   const onFootstepRef = useRef(options.onFootstep);
   onFootstepRef.current = options.onFootstep;
+  const onWallBumpRef = useRef(options.onWallBump);
+  onWallBumpRef.current = options.onWallBump;
   // Read during render: both close over the current camera, which the loop must see
   // on the very next frame.
   const onFrameRef = useRef(options.onFrame);
@@ -163,6 +173,8 @@ export function useCharacterMovement(options: UseCharacterMovementOptions) {
   const rafHandleRef = useRef(0);
   const animationDistanceRef = useRef(0);
   const isMovingRef = useRef(false);
+  // First bump is immediate (starts deep in the past), then throttled — see the loop.
+  const lastWallBumpAtRef = useRef(-Infinity);
   // Carried between frames so facing survives idle frames and the pointer's
   // walk↔run hysteresis has a previous value to compare against.
   const facingRef = useRef<NavDirection>('down');
@@ -304,6 +316,19 @@ export function useCharacterMovement(options: UseCharacterMovementOptions) {
           frameDistance += result.movedDistance;
           stepsSimulated++;
         }
+      }
+
+      // Walled in: input held and substeps ran, yet no ground was covered. Wall-slides
+      // move the character, so this only fires when every axis is clamped. Throttled
+      // here so consumers never have to rate-limit their own feedback.
+      if (
+        hasInput &&
+        stepsSimulated > 0 &&
+        frameDistance <= WALL_BUMP_DISTANCE_EPSILON_PX &&
+        timestamp - lastWallBumpAtRef.current >= WALL_BUMP_THROTTLE_MS
+      ) {
+        lastWallBumpAtRef.current = timestamp;
+        onWallBumpRef.current?.();
       }
 
       emitFrame(acceptedSeconds, timestamp, false, false);
