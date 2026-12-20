@@ -185,6 +185,56 @@ export default function AudioLicensesDialogContent() {
           Footsteps (footstep01–06) by GboxMikeFozzy — License: Creative Commons 0&nbsp;
           <a href="https://opengameart.org/content/footsteps-0">https://opengameart.org/content/footsteps-0</a>
         </p>
+
+        <p>
+          sword_throat_slitting_sound (swordSlashShorter, swordSlashCombo — edited versions) by Artninja — License:
+          Attribution 4.0&nbsp;
+          <a href="https://freesound.org/people/Artninja/sounds/873151/">
+            https://freesound.org/people/Artninja/sounds/873151/
+          </a>
+        </p>
+
+        <p>
+          Whoosh+Sword_Hit Armor.wav (swordHitImpact) by marb7e — License: Attribution 4.0&nbsp;
+          <a href="https://freesound.org/people/marb7e/sounds/620355/">
+            https://freesound.org/people/marb7e/sounds/620355/
+          </a>
+        </p>
+
+        <p>
+          Fire spell cast (fireSpellCast) by Wood Between Studio — License: Attribution 4.0&nbsp;
+          <a href="https://freesound.org/people/WoodBetweenStudio/sounds/879914/">
+            https://freesound.org/people/WoodBetweenStudio/sounds/879914/
+          </a>
+        </p>
+
+        <p>
+          Magic spell 02 (healSpell) by Universfield — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/sound-effects/film-special-effects-magic-spell-02-250240/">
+            https://pixabay.com/sound-effects/film-special-effects-magic-spell-02-250240/
+          </a>
+        </p>
+
+        <p>
+          Heal Restore (healRestore) by Chisper — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/sound-effects/heal-restore-638343/">
+            https://pixabay.com/sound-effects/heal-restore-638343/
+          </a>
+        </p>
+
+        <p>
+          Tree Falls and Burns Down (treeFallsBurning) by freesound_community — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/sound-effects/tree-falls-and-burns-down-100283/">
+            https://pixabay.com/sound-effects/tree-falls-and-burns-down-100283/
+          </a>
+        </p>
+
+        <p>
+          Punch Impact Hit (punchImpact) by Universfield — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/sound-effects/punch-impact-hit-567196/">
+            https://pixabay.com/sound-effects/punch-impact-hit-567196/
+          </a>
+        </p>
       </div>
     </>
   );

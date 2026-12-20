@@ -1,3 +1,5 @@
+import type { CharacterClass } from '~/types/rpg-elements';
+
 export enum SoundNames {
   bgNoiseMiner = 'bgNoiseMiner',
   bgNoiseFarmer = 'bgNoiseFarmer',
@@ -33,6 +35,14 @@ export enum SoundNames {
   footstep04 = 'footstep04',
   footstep05 = 'footstep05',
   footstep06 = 'footstep06',
+  swordSlashShorter = 'swordSlashShorter',
+  swordSlashCombo = 'swordSlashCombo',
+  swordHitImpact = 'swordHitImpact',
+  fireSpellCast = 'fireSpellCast',
+  treeFallsBurning = 'treeFallsBurning',
+  healSpell = 'healSpell',
+  healRestore = 'healRestore',
+  punchImpact = 'punchImpact',
 }
 
 /**
@@ -51,7 +61,7 @@ export const soundFiles = {
   [SoundNames.shimmeringSuccessShort]: '/assets/audio/ui/shimmering-success-short.ogg',
   [SoundNames.shimmeringSuccessShorter]: '/assets/audio/ui/shimmering-success-shorter.ogg',
   [SoundNames.match]: '/assets/audio/ui/match.ogg',
-  [SoundNames.gameOver]: '/assets/audio/ui/game-over.mp3',
+  [SoundNames.gameOver]: '/assets/audio/ui/game-over-shorter.wav',
   [SoundNames.beep]: '/assets/audio/ui/beep.ogg',
   [SoundNames.wrong]: '/assets/audio/ui/wrong.mp3',
   [SoundNames.bottleClink]: '/assets/audio/bg-noise/bottle-clink.ogg',
@@ -75,6 +85,14 @@ export const soundFiles = {
   [SoundNames.footstep04]: '/assets/audio/footsteps/04-footstep.ogg',
   [SoundNames.footstep05]: '/assets/audio/footsteps/05-footstep.ogg',
   [SoundNames.footstep06]: '/assets/audio/footsteps/06-footstep.ogg',
+  [SoundNames.swordSlashShorter]: '/assets/audio/combat/sword-slash-shorter.wav',
+  [SoundNames.swordSlashCombo]: '/assets/audio/combat/sword-slash-combo.wav',
+  [SoundNames.swordHitImpact]: '/assets/audio/combat/sword-hit-impact.wav',
+  [SoundNames.fireSpellCast]: '/assets/audio/combat/fire-spell-cast.wav',
+  [SoundNames.treeFallsBurning]: '/assets/audio/combat/tree-falls-and-burns-down.mp3',
+  [SoundNames.healSpell]: '/assets/audio/combat/heal-spell.wav',
+  [SoundNames.healRestore]: '/assets/audio/combat/heal-restore.mp3',
+  [SoundNames.punchImpact]: '/assets/audio/combat/punch-impact.mp3',
 };
 
 /** Map footstep sample pool. `footstep04` is left out: it is ~5 dB hotter than the rest. */
@@ -132,3 +150,182 @@ export const LINE_CLEAR_SOUND: SoundNames | null = SoundNames.metalSharpening;
 
 /** SFX gain for `LINE_CLEAR_SOUND`; the match SFX that follows it plays at its usual size-scaled level. */
 export const LINE_CLEAR_SOUND_VOLUME = 0.5;
+
+/**
+ * Buzz played when the player pushes into a wall or unwalkable tile on the map
+ * (the "Bzzt" bad-tile noise). Set to `null` to disable. `wrong.mp3` is a short error
+ * buzz otherwise unused in the game.
+ */
+export const BAD_TILE_SOUND: SoundNames | null = SoundNames.wrong;
+
+/** SFX gain for `BAD_TILE_SOUND`; an error buzz grates fast, so it sits under the footsteps. */
+export const BAD_TILE_SOUND_VOLUME = 0.25;
+
+// ─── Class attack sounds (match-3 hero actions) ─────────────────────────────
+
+/** How hard a hero's match action sounds, tiered by the orbs the move cleared. */
+export type MatchIntensity = 'light' | 'medium' | 'heavy';
+
+/** One sound of a class action: the file, its gain, and the pitch it plays at. */
+export interface AttackSoundSpec {
+  sound: SoundNames;
+  volume: number;
+  /** Playback speed — below 1 pitches down (reads heavier), above 1 pitches up (reads lighter). */
+  speed?: number;
+  volumeVariance?: number;
+  speedVariance?: number;
+}
+
+/**
+ * Orbs a move must clear to reach each attack tier. Ordinary matches start at 3, so
+ * light is the bread-and-butter tier; 6+ means a big line or a bomb-boosted clear.
+ */
+export const MEDIUM_ATTACK_MIN_ORBS = 4;
+export const HEAVY_ATTACK_MIN_ORBS = 6;
+
+/**
+ * Per-class action sounds by intensity. The healer's row is its *heal* — matching yellow
+ * never deals damage. First-pass tuning: warriors pitch one impact down for weight, rogues
+ * graduate from a single slash into the combo, mages escalate from cast to wildfire, and
+ * healers climb from a soft spell into the fuller restoration.
+ */
+export const CLASS_ATTACK_SOUNDS: Record<CharacterClass, Record<MatchIntensity, AttackSoundSpec>> = {
+  warrior: {
+    light: { sound: SoundNames.swordHitImpact, volume: 0.45, speed: 1.3 },
+    medium: { sound: SoundNames.swordHitImpact, volume: 0.6, speed: 1.0 },
+    heavy: { sound: SoundNames.swordHitImpact, volume: 0.75, speed: 0.75 },
+  },
+  rogue: {
+    light: { sound: SoundNames.swordSlashShorter, volume: 0.5, speed: 1.1 },
+    medium: { sound: SoundNames.swordSlashCombo, volume: 0.6, speed: 1.15 },
+    heavy: { sound: SoundNames.swordSlashCombo, volume: 0.7, speed: 0.95 },
+  },
+  mage: {
+    light: { sound: SoundNames.fireSpellCast, volume: 0.45, speed: 1.25 },
+    medium: { sound: SoundNames.fireSpellCast, volume: 0.55, speed: 1.0 },
+    heavy: { sound: SoundNames.treeFallsBurning, volume: 0.65, speed: 1.0 },
+  },
+  healer: {
+    light: { sound: SoundNames.healSpell, volume: 0.45, speed: 1.2 },
+    medium: { sound: SoundNames.healSpell, volume: 0.55, speed: 1.0 },
+    heavy: { sound: SoundNames.healRestore, volume: 0.65, speed: 1.0 },
+  },
+};
+
+// ─── Battle outcomes ────────────────────────────────────────────────────────
+
+/**
+ * Sting played when the party is defeated, as the combat music cuts out. Set to `null` to
+ * disable. `game-over-shorter.wav` is a user-trimmed cut of the original game-over jingle.
+ */
+export const GAME_OVER_SOUND: SoundNames | null = SoundNames.gameOver;
+export const GAME_OVER_SOUND_VOLUME = 0.8;
+
+/**
+ * Accent played when a damage number reads as a crit — skill hits, hits on a Broken enemy,
+ * or any hit above the big-damage threshold (same conditions that paint the number as
+ * "critical" in `enemy-display.tsx`). Set to `null` to disable.
+ */
+export const CRIT_SOUND: SoundNames | null = SoundNames.punchImpact;
+export const CRIT_SOUND_VOLUME = 0.55;
+
+/**
+ * One step of a sound sequence. The first step plays immediately; each later step fires
+ * `delayMs` after the previous one. Volume, speed and their variances resolve exactly as in
+ * `SoundService.playSound`.
+ */
+export interface SequenceSoundStep {
+  sound: SoundNames;
+  volume?: number;
+  /** Playback speed — below 1 pitches down, above 1 pitches up. */
+  speed?: number;
+  volumeVariance?: number;
+  speedVariance?: number;
+  /** Gap in milliseconds after the previous step. Omit (or 0) on the first step. */
+  delayMs?: number;
+}
+
+/**
+ * Enemy death spiral: a retro descending blip train played when an enemy's HP reaches zero.
+ * Placeholder — reuses the unused `beep` SFX pitched down in steps until a real monster
+ * death grunt exists. Set to `null` to disable.
+ */
+export const ENEMY_DEATH_SEQUENCE: SequenceSoundStep[] | null = [
+  { sound: SoundNames.beep, volume: 0.35, speed: 1.3 },
+  { sound: SoundNames.beep, volume: 0.35, speed: 0.95, delayMs: 110 },
+  { sound: SoundNames.beep, volume: 0.4, speed: 0.65, delayMs: 130 },
+];
+
+// ─── Battle items ───────────────────────────────────────────────────────────
+
+/**
+ * Pop played when a consumable is actually spent in battle (potions, ultimate fillers,
+ * fired line-clears). Set to `null` to disable. Thematic placeholder: the uncork SFX
+ * already serves as the bomb explosion, so bottle-adjacent items reuse it here.
+ */
+export const BATTLE_ITEM_SOUND: SoundNames | null = SoundNames.uncork;
+export const BATTLE_ITEM_SOUND_VOLUME = 0.5;
+
+// ─── Level up ───────────────────────────────────────────────────────────────
+
+/**
+ * Click played for each stat point placed or withdrawn on the level-up allocation screen
+ * (covers the respec editor too — both go through `useStatAllocation`). Set to `null` to
+ * disable. The pitch split makes adding a point read brighter than taking one back.
+ */
+export const STAT_ALLOC_CLICK_SOUND: SoundNames | null = SoundNames.mechanicalClick;
+export const STAT_ALLOC_CLICK_VOLUME = 0.3;
+export const STAT_ALLOC_INCREASE_SPEED = 1.1;
+export const STAT_ALLOC_DECREASE_SPEED = 0.85;
+
+/**
+ * Tick train played while an EXP bar fills on the battle rewards screen: one tick every
+ * `EXP_FILL_TICK_INTERVAL_MS`, pitch climbing from `EXP_FILL_TICK_SPEED_START` to
+ * `EXP_FILL_TICK_SPEED_END` across the fill — the classic JRPG charge-up rattle. Set the
+ * sound to `null` to disable.
+ */
+export const EXP_FILL_TICK_SOUND: SoundNames | null = SoundNames.mechanicalClick;
+export const EXP_FILL_TICK_VOLUME = 0.15;
+export const EXP_FILL_TICK_INTERVAL_MS = 55;
+export const EXP_FILL_TICK_SPEED_START = 0.9;
+export const EXP_FILL_TICK_SPEED_END = 1.5;
+
+// ─── Town ───────────────────────────────────────────────────────────────────
+
+/**
+ * Crowd murmur played once when entering the inn — the `forum` ambience doubling as a
+ * tavern walla until a dedicated recording exists. Set to `null` to disable.
+ */
+export const INN_AMBIENCE_SOUND: SoundNames | null = SoundNames.bgNoiseForum;
+export const INN_AMBIENCE_VOLUME = 0.12;
+
+/**
+ * Bottle clink layered over the coin click when buying consumables at the item store.
+ * Set to `null` to disable. `bottle-clink.ogg` was shipped but never played before.
+ */
+export const ITEM_BUY_CLINK_SOUND: SoundNames | null = SoundNames.bottleClink;
+export const ITEM_BUY_CLINK_VOLUME = 0.4;
+
+/**
+ * Sharpening swipe layered over the coin click when upgrading gear at the blacksmith —
+ * the smith honing the piece before handing it back. Set to `null` to disable.
+ */
+export const UPGRADE_SHARPEN_SOUND: SoundNames | null = SoundNames.metalSharpening;
+export const UPGRADE_SHARPEN_VOLUME = 0.5;
+
+// ─── Map menus ──────────────────────────────────────────────────────────────
+
+/**
+ * Low-volume click played when a node's interaction menu opens on the map, and when one of
+ * its action buttons is pressed. Set to `null` to disable.
+ */
+export const CONTEXT_MENU_SOUND: SoundNames | null = SoundNames.mechanicalClick;
+export const CONTEXT_MENU_VOLUME = 0.2;
+
+/**
+ * Chime played the first time each node's interaction menu opens on a map visit — the
+ * "landmark discovered" moment. Later openings of the same node fall back to the plain
+ * `CONTEXT_MENU_SOUND` click. Set to `null` to disable.
+ */
+export const NODE_DISCOVERY_SOUND: SoundNames | null = SoundNames.rhodesmasChime;
+export const NODE_DISCOVERY_VOLUME = 0.35;

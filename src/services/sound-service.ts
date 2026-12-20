@@ -2,7 +2,7 @@
 import { sound } from '@pixi/sound';
 import { betweenZeroAndOne, getRandomlyVariedValue } from '~/lib/math';
 import { SoundNames } from '~/constants/audio';
-import { soundFiles } from '~/constants/audio';
+import { soundFiles, type SequenceSoundStep } from '~/constants/audio';
 import { AUDIO_DEFAULTS, AUDIO_STORAGE_KEYS } from '~/constants/storage-keys';
 import { readPersistedValue, writePersistedValue } from '~/lib/storage';
 import { mutedSchema, volumePercentSchema, type AudioSettings } from '~/types/audio-types';
@@ -153,6 +153,32 @@ class SoundService {
 
   async asyncPlaySound(alias: SoundNames, volume: number = 1, volVariance: number = 0, spdVariance: number = 0) {
     this.playSound(alias, volume, volVariance, spdVariance);
+  }
+
+  /**
+   * Plays a list of sound steps in order: the first step fires immediately and each later
+   * step fires `delayMs` after the previous one. Steps are independent one-shots resolved
+   * exactly like `playSound` — nothing waits for a step's tail to finish, so tight delays
+   * overlap by design (flurries, tick trains).
+   */
+  playSoundSequence(steps: SequenceSoundStep[]) {
+    let elapsedMs = 0;
+    for (const step of steps) {
+      elapsedMs += step.delayMs ?? 0;
+      const play = () =>
+        this.playSound(
+          step.sound,
+          step.volume ?? 1,
+          step.volumeVariance ?? 0,
+          step.speedVariance ?? 0,
+          step.speed ?? 1,
+        );
+      if (elapsedMs === 0) {
+        play();
+      } else {
+        setTimeout(play, elapsedMs);
+      }
+    }
   }
 
   startMusic(alias: SoundNames, volume: number = 1, options?: MusicPlayOptions) {
