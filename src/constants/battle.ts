@@ -3,6 +3,13 @@ export const ENEMY_STANDBY_MIN_MS = 1000;
 export const ENEMY_STANDBY_MAX_MS = 3000;
 
 /**
+ * A hit for strictly more than this many HP paints its damage number as "critical" (alongside
+ * skill hits and hits on a Broken enemy) and plays the crit accent SFX. One knob for both —
+ * the sound must never disagree with the visual.
+ */
+export const CRIT_DAMAGE_THRESHOLD = 20;
+
+/**
  * Bonus damage multiplier applied when a hit lands on an enemy that is still on its
  * start-of-battle standby ("preemptive strike"). A small reward for catching them observing;
  * e.g. `0.25` = +25% damage.

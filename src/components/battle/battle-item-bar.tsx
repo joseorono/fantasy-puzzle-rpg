@@ -20,6 +20,8 @@ import { ConsumableItems } from '~/constants/inventory';
 import { describeConsumableAction, getItemQuantity } from '~/lib/inventory';
 import { pickBestLine } from '~/lib/line-clear';
 import { ITEM_COOLDOWN_LABEL_TICK_MS } from '~/constants/battle';
+import { soundService } from '~/services/sound-service';
+import { BATTLE_ITEM_SOUND, BATTLE_ITEM_SOUND_VOLUME } from '~/constants/audio';
 import { ToffecBeigeCornersWrapper } from '~/components/cursor/toffec-beige-corners-wrapper';
 import { Tooltip, TooltipTrigger, TooltipContent } from '~/components/ui-custom/tooltip';
 import { KeyHintPill } from '~/components/ui-custom/key-hint-pill';
@@ -89,6 +91,7 @@ export function BattleItemBar({ isBattlePaused }: BattleItemBarProps) {
     if (!isTraining) inventoryActions.removeItem(itemId);
     // Count this consumption for the victory rating (items used is a penalty).
     recordItemUsed();
+    if (BATTLE_ITEM_SOUND) soundService.playSound(BATTLE_ITEM_SOUND, BATTLE_ITEM_SOUND_VOLUME, 0.1, 0.05);
 
     // Start shared cooldown
     setCooldownEndsAt(Date.now() + cooldownDuration);

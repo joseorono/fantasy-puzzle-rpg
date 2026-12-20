@@ -13,8 +13,8 @@ import {
   standbyEnemyIdsAtom,
 } from '~/stores/battle-atoms';
 import { ENEMY_HP_THRESHOLD_BG, WEAK_CALLOUT_CLASSES } from '~/constants/ui';
-import { POISE_BREAK_CALLOUT_DURATION_MS } from '~/constants/battle';
-import { POISE_BREAK_SOUND } from '~/constants/audio';
+import { CRIT_DAMAGE_THRESHOLD, POISE_BREAK_CALLOUT_DURATION_MS } from '~/constants/battle';
+import { CRIT_SOUND, CRIT_SOUND_VOLUME, ENEMY_DEATH_SEQUENCE, POISE_BREAK_SOUND } from '~/constants/audio';
 import { cn } from '~/lib/utils';
 import { AdmurinEnemySprite } from '~/components/battle/admurin-enemy-sprite';
 import { useAdmurinEnemyMotion } from '~/hooks/use-admurin-enemy-motion';
@@ -99,11 +99,21 @@ function EnemySprite({ enemy, isSelected, isBattlePaused, onSelect }: EnemySprit
     const isHit =
       lastDamage?.target === 'enemy' && (lastDamage.enemyId === enemy.id || lastDamage.enemyIds?.includes(enemy.id));
     if (isHit) {
-      setDamageAmount(lastDamage.amountByEnemyId?.[enemy.id] ?? lastDamage.amount);
+      const amount = lastDamage.amountByEnemyId?.[enemy.id] ?? lastDamage.amount;
+      const weakness = lastDamage.weaknessByEnemyId?.[enemy.id] ?? null;
+      setDamageAmount(amount);
       setIsSkillHit(lastDamage.source === 'skill');
       // A hit landing while Broken (or the one that Breaks) reads as a crit.
       setIsVulnerableHit(isStaggeredRef.current);
-      setWeakSource(lastDamage.weaknessByEnemyId?.[enemy.id] ?? null);
+      setWeakSource(weakness);
+      // Same conditions that paint the number as "critical" below — weak hits never do.
+      if (
+        CRIT_SOUND &&
+        !weakness &&
+        (lastDamage.source === 'skill' || isStaggeredRef.current || amount > CRIT_DAMAGE_THRESHOLD)
+      ) {
+        soundService.playSound(CRIT_SOUND, CRIT_SOUND_VOLUME, 0.1, 0.1);
+      }
       setShowDamage(true);
       setIsRecoiling(true);
       setAnimationKey((prev) => prev + 1);
@@ -111,6 +121,17 @@ function EnemySprite({ enemy, isSelected, isBattlePaused, onSelect }: EnemySprit
       return () => clearTimeout(timer);
     }
   }, [lastDamage, enemy.id]);
+
+  // Death spiral: a descending blip train as this enemy's HP reaches zero. An enemy that
+  // mounts already dead (impossible in practice — battles reset on entry) stays silent.
+  const prevHpRef = useRef(enemy.currentHp);
+  useEffect(() => {
+    const wasAlive = prevHpRef.current > 0;
+    prevHpRef.current = enemy.currentHp;
+    if (wasAlive && enemy.currentHp <= 0 && ENEMY_DEATH_SEQUENCE) {
+      soundService.playSoundSequence(ENEMY_DEATH_SEQUENCE);
+    }
+  }, [enemy.currentHp]);
 
   // Pop a "FLINCHED!" callout when this enemy maxes out its per-cycle flinch (further hits this
   // cycle no longer delay its attack). Fires once per cap-out; the timestamp re-arms it next cycle.
@@ -211,7 +232,13 @@ function EnemySprite({ enemy, isSelected, isBattlePaused, onSelect }: EnemySprit
           >
             <DamageDisplay
               amount={damageAmount}
-              type={weakSource ? 'weak' : isSkillHit || isVulnerableHit || damageAmount > 20 ? 'critical' : 'damage'}
+              type={
+                weakSource
+                  ? 'weak'
+                  : isSkillHit || isVulnerableHit || damageAmount > CRIT_DAMAGE_THRESHOLD
+                    ? 'critical'
+                    : 'damage'
+              }
               className={isSkillHit ? 'text-2xl sm:text-3xl md:text-4xl' : 'text-xl sm:text-2xl md:text-3xl'}
             />
           </div>

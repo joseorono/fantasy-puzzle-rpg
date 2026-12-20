@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import {
   gameStatusAtom,
@@ -30,6 +30,8 @@ import { NarikRedwoodBitFont } from '~/components/bitmap-fonts/narik-redwood';
 import { ToffecButton } from '~/components/ui-custom/toffec-button';
 import { IndigolayDivider } from '~/components/dividers/indigolay-divider';
 import { SparkleLayer } from '~/components/effects/sparkle-layer';
+import { soundService } from '~/services/sound-service';
+import { GAME_OVER_SOUND, GAME_OVER_SOUND_VOLUME, SoundNames } from '~/constants/audio';
 
 export function BattleOverModal() {
   const gameStatus = useAtomValue(gameStatusAtom);
@@ -55,6 +57,15 @@ export function BattleOverModal() {
   const ratingRef = useRef<BattleRatingResult | null>(null);
   // handleContinue grants loot and navigates, so held-Enter auto-repeat must not run it twice.
   const hasContinuedRef = useRef(false);
+
+  // Defeat ceremony: the combat loop cuts out and the game-over sting plays. The effect only
+  // re-runs when the status value itself changes, so a playing→lost transition fires it once
+  // per loss without any further arming logic.
+  useEffect(() => {
+    if (gameStatus !== 'lost') return;
+    soundService.stopMusic(SoundNames.combatMusic);
+    if (GAME_OVER_SOUND) soundService.playSound(GAME_OVER_SOUND, GAME_OVER_SOUND_VOLUME);
+  }, [gameStatus]);
 
   // Enter/Space on the VICTORY card only. The rating phase binds its own handler, and defeat stays
   // mouse-only — its Continue wipes the run back to the start menu.
