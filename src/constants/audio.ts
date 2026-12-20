@@ -43,6 +43,9 @@ export enum SoundNames {
   healSpell = 'healSpell',
   healRestore = 'healRestore',
   punchImpact = 'punchImpact',
+  arrowSwish = 'arrowSwish',
+  multiArrows = 'multiArrows',
+  heavyImpactWeapon = 'heavyImpactWeapon',
 }
 
 /**
@@ -93,6 +96,9 @@ export const soundFiles = {
   [SoundNames.healSpell]: '/assets/audio/combat/heal-spell.wav',
   [SoundNames.healRestore]: '/assets/audio/combat/heal-restore.mp3',
   [SoundNames.punchImpact]: '/assets/audio/combat/punch-impact.mp3',
+  [SoundNames.arrowSwish]: '/assets/audio/combat/arrow-swish.mp3',
+  [SoundNames.multiArrows]: '/assets/audio/combat/multi-arrows.wav',
+  [SoundNames.heavyImpactWeapon]: '/assets/audio/combat/heavy-impact-weapon.wav',
 };
 
 /** Map footstep sample pool. `footstep04` is left out: it is ~5 dB hotter than the rest. */
@@ -185,20 +191,21 @@ export const HEAVY_ATTACK_MIN_ORBS = 6;
 
 /**
  * Per-class action sounds by intensity. The healer's row is its *heal* — matching yellow
- * never deals damage. First-pass tuning: warriors pitch one impact down for weight, rogues
- * graduate from a single slash into the combo, mages escalate from cast to wildfire, and
- * healers climb from a soft spell into the fuller restoration.
+ * never deals damage. First-pass tuning: warriors pitch one impact down for weight and
+ * finish on the heavy weapon impact, rogues graduate from a single arrow swish into the
+ * multi-arrow volley, mages escalate from cast to wildfire, and healers climb from a soft
+ * spell into the fuller restoration.
  */
 export const CLASS_ATTACK_SOUNDS: Record<CharacterClass, Record<MatchIntensity, AttackSoundSpec>> = {
   warrior: {
     light: { sound: SoundNames.swordHitImpact, volume: 0.45, speed: 1.3 },
     medium: { sound: SoundNames.swordHitImpact, volume: 0.6, speed: 1.0 },
-    heavy: { sound: SoundNames.swordHitImpact, volume: 0.75, speed: 0.75 },
+    heavy: { sound: SoundNames.heavyImpactWeapon, volume: 0.75, speed: 1.0 },
   },
   rogue: {
-    light: { sound: SoundNames.swordSlashShorter, volume: 0.5, speed: 1.1 },
-    medium: { sound: SoundNames.swordSlashCombo, volume: 0.6, speed: 1.15 },
-    heavy: { sound: SoundNames.swordSlashCombo, volume: 0.7, speed: 0.95 },
+    light: { sound: SoundNames.arrowSwish, volume: 0.5, speed: 1.1 },
+    medium: { sound: SoundNames.multiArrows, volume: 0.6, speed: 1.15 },
+    heavy: { sound: SoundNames.multiArrows, volume: 0.7, speed: 0.95 },
   },
   mage: {
     light: { sound: SoundNames.fireSpellCast, volume: 0.45, speed: 1.25 },

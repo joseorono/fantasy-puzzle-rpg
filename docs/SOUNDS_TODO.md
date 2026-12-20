@@ -65,11 +65,11 @@ Two sounds per weapon class; skills reuse them. Play them very quietly — they 
 Match attacks are wired: `landMatchEffects` in `match3-board.tsx` plays each acting hero's class sound via `playClassActionSound` (`src/services/combat-audio.ts`), tiered light/medium/heavy by orbs cleared (tunables in `CLASS_ATTACK_SOUNDS` and `MEDIUM_ATTACK_MIN_ORBS` / `HEAVY_ATTACK_MIN_ORBS`, `src/constants/audio.ts`). Skills still play the generic `shimmeringSuccessShort` for everyone.
 
 - [ ] Warrior — **Swords**:
-  - [x] Sword slash (match attack) — `swordHitImpact`, pitch-tiered 1.3 / 1.0 / 0.75
-  - [ ] Heavy sword impact (Smash, Whirlwind, Overwhelm)
+  - [x] Sword slash (match attack) — `swordHitImpact` pitch-tiered light/medium, `heavyImpactWeapon` on heavy
+  - [ ] Heavy sword impact on skills (Smash, Whirlwind, Overwhelm) — asset exists (`heavyImpactWeapon`), skills not wired per-class yet
 - [ ] Rogue — **Bows**:
-  - [ ] Bow shot: twang + arrow thunk (match attack, Aimed Shot, Shadow Strike) — interim: `swordSlashShorter` until bow sounds are decided
-  - [ ] Arrow volley (Multishot, Arrow Storm) — interim: `swordSlashCombo` on medium/heavy matches
+  - [x] Bow shot: twang + swish (match attack) — `arrowSwish`; skill reuse (Aimed Shot, Shadow Strike) pending
+  - [x] Arrow volley (match attack) — `multiArrows` on medium/heavy matches; skill reuse (Multishot, Arrow Storm) pending
 - [ ] Mage — **Staves**:
   - [x] Magic bolt (match attack) — `fireSpellCast`; heavy matches escalate to `treeFallsBurning`
   - [ ] Spell blast (Fireball, Chain Lightning, Meteor)
@@ -132,6 +132,9 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 - `healSpell` → `/assets/audio/combat/heal-spell.wav`
 - `healRestore` → `/assets/audio/combat/heal-restore.mp3`
 - `punchImpact` → `/assets/audio/combat/punch-impact.mp3`
+- `arrowSwish` → `/assets/audio/combat/arrow-swish.mp3`
+- `multiArrows` → `/assets/audio/combat/multi-arrows.wav`
+- `heavyImpactWeapon` → `/assets/audio/combat/heavy-impact-weapon.wav`
 
 ## Active Sound Hooks
 
@@ -163,15 +166,15 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 
 Specs per pending sound, for hunting on freesound.org or similar. Prefer **CC0** (or CC-BY, which needs a line in `src/components/licenses/audio-licenses.tsx` — every file there is already attributed this way). Short one-shots can ship as WAV/MP3 directly (the `combat/` batch does); **Ogg Vorbis** is the compressed target for anything large, and WAVs can be converted with `npm run assets:audio-write` (`scripts/convert-audio.mjs`). One-shots should be short (0.2–1.5s) and dry (no long reverb tail) so pitch-shifting with `baseSpeed` stays usable.
 
-Already covered by the `combat/` batch (December batch): rogue sword slashes (interim), warrior sword impact, mage fire cast + burning-tree escalation, healer spell + restoration.
+Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior sword impact + heavy weapon impact, mage fire cast + burning-tree escalation, healer spell + restoration, crit punch.
 
 ### Combat — class attacks
 
 | Need | What to look for | Search terms |
 | --- | --- | --- |
-| Rogue bow shot | Bowstring twang with a short arrow thunk/whistle | "bow shot", "arrow release", "crossbow fire" |
-| Rogue arrow volley | Several arrows loosed in quick succession | "arrow volley", "multishot bow", "arrows flying" |
-| Warrior heavy impact | Deep heavy weapon hit for skills — axe/club weight | "heavy impact weapon", "axe hit", "club smash" |
+| ~~Rogue bow shot~~ — covered by `arrowSwish` | (kept for reference) | — |
+| ~~Rogue arrow volley~~ — covered by `multiArrows` | (kept for reference) | — |
+| ~~Warrior heavy impact~~ — covered by `heavyImpactWeapon` | (kept for reference — wiring it into skills is still open) | — |
 | Mage spell blast | Big cast impact for ultimates — explosion of magic, not just fire | "magic explosion", "spell blast", "arcane burst" |
 | Healer holy burst | Fuller holy/magic burst for big heals and resurrection | "holy light spell", "restoration magic", "blessing chime" |
 | ~~Crit~~ — covered by `punchImpact` | (kept for reference) | — |

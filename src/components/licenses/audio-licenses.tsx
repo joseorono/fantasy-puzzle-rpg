@@ -235,6 +235,20 @@ export default function AudioLicensesDialogContent() {
             https://pixabay.com/sound-effects/punch-impact-hit-567196/
           </a>
         </p>
+
+        <p>
+          Arrow Swish_03 (arrowSwish) by DJARTMUSIC — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/sound-effects/film-special-effects-arrow-swish-03-306040/">
+            https://pixabay.com/sound-effects/film-special-effects-arrow-swish-03-306040/
+          </a>
+        </p>
+
+        <p>
+          Multiarrows (multiArrows) by DJARTMUSIC — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/djartmusic-46653586/">https://pixabay.com/users/djartmusic-46653586/</a>
+        </p>
+
+        <p>Heavy impact weapon (heavyImpactWeapon) by Yodguard — License: Pixabay Content License</p>
       </div>
     </>
   );
