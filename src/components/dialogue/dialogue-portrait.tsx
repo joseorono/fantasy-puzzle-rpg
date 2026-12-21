@@ -23,6 +23,7 @@ export function DialoguePortrait({
         alt={character.name || 'Character'}
         className={cn('dialogue-portrait__image', rotate90deg && 'dialogue-portrait__image--rotated')}
       />
+      {character.name && <div className="dialogue-portrait__name">{character.name}</div>}
     </div>
   );
 }
