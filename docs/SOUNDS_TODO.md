@@ -23,8 +23,8 @@
   - [x] Combat background music (`combatMusic`)
   - [x] Victory rating screen tally SFX (`clickCoin`, `clickChangeTab`)
 - [ ] Ally Death Voicelines
-- [x] Generic Enemy Death Sounds (`ENEMY_DEATH_SEQUENCE` — descending `beep` spiral placeholder until a real monster grunt exists)
-- [ ] Victory fanfare
+- [x] Generic Enemy Death Sounds (`ENEMY_DEATH_SEQUENCE` — real monster grunt `monsterDeathGrunt` replacing the `beep` spiral placeholder)
+- [x] Victory fanfare (`VICTORY_FANFARE_SOUND` — combat music cuts out and the fanfare plays on the won transition in `battle-over-modal.tsx`)
 - [x] Game over sound/Defeat sound (`gameOver` — now the trimmed `game-over-shorter.wav` — plays on defeat in `battle-over-modal.tsx` and the combat music cuts out)
 - [ ] Map:
   - [x] Bzzt - bad tile noise (`wrong` via `BAD_TILE_SOUND`, plays on wall bumps)
@@ -62,20 +62,20 @@
 
 Two sounds per weapon class; skills reuse them. Play them very quietly — they fire on every match and must sit under the `match` SFX and music.
 
-Match attacks are wired: `landMatchEffects` in `match3-board.tsx` plays each acting hero's class sound via `playClassActionSound` (`src/services/combat-audio.ts`), tiered light/medium/heavy by orbs cleared (tunables in `CLASS_ATTACK_SOUNDS` and `MEDIUM_ATTACK_MIN_ORBS` / `HEAVY_ATTACK_MIN_ORBS`, `src/constants/audio.ts`). Skills still play the generic `shimmeringSuccessShort` for everyone.
+Match attacks are wired: `landMatchEffects` in `match3-board.tsx` plays each acting hero's class sound via `playClassActionSound` (`src/services/combat-audio.ts`), tiered light/medium/heavy by orbs cleared (tunables in `CLASS_ATTACK_SOUNDS` and `MEDIUM_ATTACK_MIN_ORBS` / `HEAVY_ATTACK_MIN_ORBS`, `src/constants/audio.ts`). Skill activations are wired too: `party-display.tsx` plays the class ultimate sound via `playClassSkillSound` (`CLASS_SKILL_SOUNDS`, with per-skill `SKILL_SOUND_OVERRIDES` for the rogue's single-target shots).
 
-- [ ] Warrior — **Swords**:
+- [x] Warrior — **Swords**:
   - [x] Sword slash (match attack) — `swordHitImpact` pitch-tiered light/medium, `heavyImpactWeapon` on heavy
-  - [ ] Heavy sword impact on skills (Smash, Whirlwind, Overwhelm) — asset exists (`heavyImpactWeapon`), skills not wired per-class yet
-- [ ] Rogue — **Bows**:
-  - [x] Bow shot: twang + swish (match attack) — `arrowSwish`; skill reuse (Aimed Shot, Shadow Strike) pending
-  - [x] Arrow volley (match attack) — `multiArrows` on medium/heavy matches; skill reuse (Multishot, Arrow Storm) pending
-- [ ] Mage — **Staves**:
+  - [x] Heavy sword impact on skills (Smash, Whirlwind, Overwhelm) — `heavyImpactWeapon` via `CLASS_SKILL_SOUNDS`
+- [x] Rogue — **Bows**:
+  - [x] Bow shot: twang + swish (match attack) — `arrowSwish`; single-target skills (Aimed Shot, Shadow Strike) reuse it via `SKILL_SOUND_OVERRIDES`
+  - [x] Arrow volley (match attack) — `multiArrows` on medium/heavy matches; volley skills (Multishot, Arrow Storm) use the class default
+- [x] Mage — **Staves**:
   - [x] Magic bolt (match attack) — `fireSpellCast`; heavy matches escalate to `treeFallsBurning`
-  - [ ] Spell blast (Fireball, Chain Lightning, Meteor)
-- [ ] Healer — **Rods**:
+  - [x] Spell blast (Fireball, Chain Lightning, Meteor) — `mageSpellBlast` via `CLASS_SKILL_SOUNDS`
+- [x] Healer — **Rods**:
   - [x] Heal chime (match heal) — `healSpell`; heavy matches escalate to `healRestore`
-  - [ ] Holy burst (Heal, Light Judgment, Resurrection)
+  - [x] Holy burst (Heal, Light Judgment, Resurrection) — `healerHolyBurst` via `CLASS_SKILL_SOUNDS`
 - [x] Crit (`CRIT_SOUND` → `punchImpact`, plays where the damage number reads as critical — skill hits, Broken-enemy hits, damage over `CRIT_DAMAGE_THRESHOLD`)
 
 ## Save & Load Sounds
@@ -135,6 +135,10 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 - `arrowSwish` → `/assets/audio/combat/arrow-swish.mp3`
 - `multiArrows` → `/assets/audio/combat/multi-arrows.wav`
 - `heavyImpactWeapon` → `/assets/audio/combat/heavy-impact-weapon.wav`
+- `monsterDeathGrunt` → `/assets/audio/combat/monster-death-grunt.mp3`
+- `mageSpellBlast` → `/assets/audio/combat/mage-spell-blast.wav`
+- `healerHolyBurst` → `/assets/audio/combat/healer-holy-burst.wav`
+- `victoryFanfare` → `/assets/audio/ui/victory-fanfare.mp3`
 
 ## Active Sound Hooks
 
@@ -146,17 +150,15 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
    - Background music: `combatMusic` loops during battle.
    - Match-3 matches: `match` scaled with match size via `getMatchSoundVolume`.
    - Match hero actions: per-class attack/heal sounds tiered light/medium/heavy by orbs cleared (`CLASS_ATTACK_SOUNDS` via `playClassActionSound`).
-   - Skill activation: `shimmeringSuccessShort`.
+   - Skill activation: per-class ultimate sound via `playClassSkillSound` (`CLASS_SKILL_SOUNDS` + `SKILL_SOUND_OVERRIDES`).
    - Consumables: `BATTLE_ITEM_SOUND` (`uncork`) when an item is actually spent.
    - Crit accent: `CRIT_SOUND` (`punchImpact`) when a damage number reads as critical.
-   - Enemy death: `ENEMY_DEATH_SEQUENCE` descending blip train as an enemy's HP reaches zero.
-     **Playtest finding (v4.0): imperceptible in battle** even after the 220ms opening delay + volume
-     bump. Prime suspect is the `beep` placeholder itself (a thin synthetic blip — no body against the
-     mix). Diagnosis path: audition `beep` at speed 0.65 in the sound-test view — if it's weak in
-     isolation the asset is confirmed as the problem; if it sounds fine, check whether `prevHpRef` in
-     `enemy-display.tsx` catches every death path (bombs / line-clears don't go through direct damage).
-     Real fix is most likely the monster death grunt from the shopping list below.
-   - Defeat: the combat music cuts out and `gameOver` plays; victory keeps the music for the rating tally.
+   - Enemy death: `ENEMY_DEATH_SEQUENCE` plays the `monsterDeathGrunt` as an enemy's HP reaches zero,
+     after a 220ms opening delay so it clears the killing blow's own noise. The real grunt replaces
+     the `beep` spiral the v4.0 playtest found imperceptible — **re-playtest to confirm it reads in
+     the mix** (volume is the tunable if it's still buried).
+   - Defeat: the combat music cuts out and `gameOver` plays. Victory: the combat music cuts out and
+     `victoryFanfare` plays, then the rating tally clicks over its tail.
    - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`uncork`) on 3×3 explosions.
    - Row/Column Clear: `LINE_CLEAR_SOUND` (`metalSharpening`) ahead of the match SFX.
    - Guard meter block: `blacksmithShorter` on incoming damage mitigation.
@@ -193,13 +195,13 @@ Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior s
 | --- | --- | --- |
 | ~~Rogue bow shot~~ — covered by `arrowSwish` | (kept for reference) | — |
 | ~~Rogue arrow volley~~ — covered by `multiArrows` | (kept for reference) | — |
-| ~~Warrior heavy impact~~ — covered by `heavyImpactWeapon` | (kept for reference — wiring it into skills is still open) | — |
-| Mage spell blast | Big cast impact for ultimates — explosion of magic, not just fire | "magic explosion", "spell blast", "arcane burst" |
-| Healer holy burst | Fuller holy/magic burst for big heals and resurrection | "holy light spell", "restoration magic", "blessing chime" |
+| ~~Warrior heavy impact~~ — covered by `heavyImpactWeapon` | (kept for reference) | — |
+| ~~Mage spell blast~~ — covered by `mageSpellBlast` | (kept for reference) | — |
+| ~~Healer holy burst~~ — covered by `healerHolyBurst` | (kept for reference) | — |
 | ~~Crit~~ — covered by `punchImpact` | (kept for reference) | — |
-| Enemy death | Monster/creature death grunt or body-crunch fall — interim `beep` spiral wired, replace `ENEMY_DEATH_SEQUENCE` when this lands | "monster death", "creature death grunt", "goblin die", "body fall thud" |
+| ~~Enemy death~~ — covered by `monsterDeathGrunt` | (kept for reference — wired as `ENEMY_DEATH_SEQUENCE`, needs playtest verification that it's audible in the mix) | — |
 | Ally death voicelines | Human voice grunts/cries (needs actual voice files — the library has none) | "male grunt death", "character hurt voice", "rpg death cry" |
-| Victory fanfare | Short triumphant jingle, 2–5s, brass/retro | "victory fanfare short", "rpg win jingle", "triumph sting" |
+| ~~Victory fanfare~~ — covered by `victoryFanfare` | (kept for reference) | — |
 
 ### Map
 
