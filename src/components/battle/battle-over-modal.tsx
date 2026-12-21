@@ -30,6 +30,7 @@ import { NarikRedwoodBitFont } from '~/components/bitmap-fonts/narik-redwood';
 import { ToffecButton } from '~/components/ui-custom/toffec-button';
 import { IndigolayDivider } from '~/components/dividers/indigolay-divider';
 import { SparkleLayer } from '~/components/effects/sparkle-layer';
+import { DefeatEpilogue } from '~/components/battle/defeat-epilogue';
 import { soundService } from '~/services/sound-service';
 import { GAME_OVER_SOUND, GAME_OVER_SOUND_VOLUME, SoundNames } from '~/constants/audio';
 
@@ -57,6 +58,8 @@ export function BattleOverModal() {
   const ratingRef = useRef<BattleRatingResult | null>(null);
   // handleContinue grants loot and navigates, so held-Enter auto-repeat must not run it twice.
   const hasContinuedRef = useRef(false);
+  // Defeat fades to black for a Game Master line before the reset drops the player on the title.
+  const [isEpilogueShown, setIsEpilogueShown] = useState(false);
 
   // Defeat ceremony: the combat loop cuts out and the game-over sting plays. The effect only
   // re-runs when the status value itself changes, so a playing→lost transition fires it once
@@ -116,15 +119,19 @@ export function BattleOverModal() {
       const { lootTable, expReward } = combineLootFromEnemies(enemies, lootMultiplier);
       goToBattleRewards({ lootTable, expReward, lootMultiplier });
     } else {
-      // Defeat: auto-heal the party, reset combat + navigation, and return to the start menu.
-      // Also tear down any active dungeon run so re-entry starts fresh at Floor 1
-      // (harmless outside a dungeon — the atoms are already at their defaults).
-      fullyHealParty();
-      resetBattle();
-      resetDungeonRun();
-      resetRouter();
-      setGameStarted(false);
+      setIsEpilogueShown(true);
     }
+  }
+
+  function finishDefeat() {
+    // Defeat: auto-heal the party, reset combat + navigation, and return to the start menu.
+    // Also tear down any active dungeon run so re-entry starts fresh at Floor 1
+    // (harmless outside a dungeon — the atoms are already at their defaults).
+    fullyHealParty();
+    resetBattle();
+    resetDungeonRun();
+    resetRouter();
+    setGameStarted(false);
   }
 
   return (
@@ -182,6 +189,8 @@ export function BattleOverModal() {
           </ToffecButton>
         </div>
       </div>
+
+      {isEpilogueShown && <DefeatEpilogue onDone={finishDefeat} />}
     </div>
   );
 }

@@ -129,7 +129,7 @@ const BATTLE_DEMOS: {
     className: 'bg-teal-600 hover:bg-teal-700',
     location: 'Castle Garden',
     title:
-      'Rider: the Castle Garden FOE — fast (spd 50), very sturdy (500 HP, hard to stagger), weak to the rogue\'s green orbs. Attacks: Trample, then a heavy Leap.',
+      "Rider: the Castle Garden FOE — fast (spd 50), very sturdy (500 HP, hard to stagger), weak to the rogue's green orbs. Attacks: Trample, then a heavy Leap.",
     enemies: [{ ...RIDER, id: 'rider-1' }],
   },
   {
@@ -167,6 +167,20 @@ const BATTLE_DEMOS: {
     title:
       'Minotaur: a horned brute elite (400 HP, ~3.1s swings, very hard to stagger). Attacks: Cleave, then a heavy Gore.',
     enemies: [{ ...MINOTAUR, id: 'minotaur-1' }],
+  },
+  {
+    id: 'total-gank',
+    label: 'Total Gank (4 elites)',
+    className: 'bg-red-900 hover:bg-red-950',
+    location: 'Forest',
+    title:
+      'The four highest-DPS enemies at once, a full 4-enemy row: Badger, Giant Frog, Stone Golem, Rider. For testing defeat.',
+    enemies: [
+      { ...BADGER, id: 'gank-badger' },
+      { ...GIANT_FROG, id: 'gank-giant-frog' },
+      { ...STONE_GOLEM, id: 'gank-stone-golem' },
+      { ...RIDER, id: 'gank-rider' },
+    ],
   },
 ];
 
