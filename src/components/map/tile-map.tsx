@@ -933,7 +933,9 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
           tileSize={tileSize}
           characterPoint={movement.getMapPosition()}
           markerStatus={markerStatus}
-          foePoints={foes.getFoes().map((foe) => ({ id: foe.definition.id, x: foe.x, y: foe.y }))}
+          foePoints={foes
+            .getFoes()
+            .map((foe) => ({ id: foe.definition.id, x: foe.x, y: foe.y, isElite: foe.definition.isElite === true }))}
           onClose={closeMinimap}
         />
       )}

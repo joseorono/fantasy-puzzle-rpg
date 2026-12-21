@@ -216,6 +216,15 @@
   opacity: 0.45;
 }
 
+/* An elite FOE keeps its colour skull, ringed in the same ember as its outline on the map. */
+.map-minimap__pin--foe-elite,
+.map-minimap__legend-elite {
+  display: flex;
+  border-radius: 50%;
+  background: rgba(176, 69, 44, 0.22);
+  box-shadow: 0 0 0 1px #b0452c;
+}
+
 .map-minimap__pin--floorLoot {
   width: 5px;
   height: 5px;
