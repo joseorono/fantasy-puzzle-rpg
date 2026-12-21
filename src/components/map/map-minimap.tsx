@@ -16,7 +16,7 @@ import { useElementSize } from '~/hooks/use-element-size';
 import { useWindowKeyDown } from '~/hooks/use-window-keydown';
 import { isCancelKey, isMinimapKey, isTutorialKey } from '~/constants/keyboard';
 import { MINIMAP_INK_WOBBLE_TILES } from '~/constants/minimap';
-import { FOE_MARKER_STYLE } from '~/constants/foe';
+import { ELITE_FOE_MARKER_STYLE, FOE_MARKER_STYLE } from '~/constants/foe';
 import { MAP_NODE_TYPE_LABELS } from '~/constants/map';
 import { KeyHintPill } from '~/components/ui-custom/key-hint-pill';
 import { JirbySymbolIcon } from '~/components/sprite-icons/jirby-symbol-icons';
@@ -28,6 +28,7 @@ export interface FoeMinimapPoint {
   id: string;
   x: number;
   y: number;
+  isElite: boolean;
 }
 
 interface MapMinimapProps {
@@ -89,6 +90,8 @@ export function MapMinimap({
   const legend = getMinimapLegend(markers);
   const player = mapPointToMinimapPercent(characterPoint, cols, rows, tileSize);
   const hasWobble = MINIMAP_INK_WOBBLE_TILES > 0;
+  const hasCommonFoes = foePoints.some((foe) => !foe.isElite);
+  const hasEliteFoes = foePoints.some((foe) => foe.isElite);
 
   // Claimed in the capture phase, so Esc closes the overview without also opening the
   // pause menu, and Tab never reaches the map's own handler (which would reopen it).
@@ -181,10 +184,17 @@ export function MapMinimap({
                 return (
                   <span
                     key={foe.id}
-                    className="map-minimap__pin map-minimap__pin--foe map-minimap__pin--inked"
+                    className={cn(
+                      'map-minimap__pin map-minimap__pin--foe',
+                      foe.isElite ? 'map-minimap__pin--foe-elite' : 'map-minimap__pin--inked',
+                    )}
                     style={{ left: `${left}%`, top: `${top}%` }}
                   >
-                    <JirbySymbolIcon tone="white" name={FOE_MARKER_STYLE.symbol} isOutlined={false} />
+                    {foe.isElite ? (
+                      <JirbySymbolIcon name={ELITE_FOE_MARKER_STYLE.symbol} isOutlined={false} />
+                    ) : (
+                      <JirbySymbolIcon tone="white" name={FOE_MARKER_STYLE.symbol} isOutlined={false} />
+                    )}
                   </span>
                 );
               })}
@@ -210,7 +220,7 @@ export function MapMinimap({
                   {MAP_NODE_TYPE_LABELS[type]}
                 </li>
               ))}
-              {foePoints.length > 0 && (
+              {hasCommonFoes && (
                 <li>
                   <JirbySymbolIcon
                     tone="white"
@@ -219,6 +229,14 @@ export function MapMinimap({
                     className="map-minimap__inked"
                   />
                   FOE
+                </li>
+              )}
+              {hasEliteFoes && (
+                <li>
+                  <span className="map-minimap__legend-elite" aria-hidden="true">
+                    <JirbySymbolIcon name={ELITE_FOE_MARKER_STYLE.symbol} isOutlined={false} />
+                  </span>
+                  {ELITE_FOE_MARKER_STYLE.label}
                 </li>
               )}
             </ul>

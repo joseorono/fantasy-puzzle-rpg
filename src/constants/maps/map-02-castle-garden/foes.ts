@@ -11,6 +11,7 @@ export const CASTLE_GARDEN_FOES: FoeDefinition[] = [
     id: 'castle_garden_foe_1',
     name: 'Rider',
     ...RIDER_FOE_LOOK,
+    isElite: true,
     // The central plaza, sweeping the main crossing on horseback.
     patrol: [
       { row: 52, col: 48 },

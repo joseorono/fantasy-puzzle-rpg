@@ -1,5 +1,7 @@
 import type { FoeDefinition, FoeMapStrip } from '~/types/foe';
 import {
+  ELITE_FOE_OUTLINE_STYLE,
+  ELITE_FOE_SKULL_STYLE,
   FOE_DEFAULT_WALK_TWEEN,
   FOE_MOVE_ANIM_REFERENCE_TILES_PER_SECOND,
   FOE_STRIP_IDLE_ROW,
@@ -57,6 +59,29 @@ export function getFoeStripFrame(
     return Math.floor(strideDistancePx / distancePerFramePx) % move.frames;
   }
   return Math.floor(timestampMs / idle.frameDurationMs) % idle.frames;
+}
+
+/**
+ * Opacity of an elite FOE's outline at a moment: a sine pulse between the style's
+ * `alphaMin` and `alphaMax`.
+ *
+ * @param timestampMs The frame's timestamp.
+ */
+export function getEliteOutlineAlpha(timestampMs: number): number {
+  const { alphaMin, alphaMax, pulseRadiansPerSecond } = ELITE_FOE_OUTLINE_STYLE;
+  const wave = 0.5 + 0.5 * Math.sin((timestampMs / 1000) * pulseRadiansPerSecond);
+  return alphaMin + (alphaMax - alphaMin) * wave;
+}
+
+/**
+ * Vertical offset of an elite FOE's floating skull, in whole map pixels so it stays on
+ * the pixel grid. Negative is up.
+ *
+ * @param timestampMs The frame's timestamp.
+ */
+export function getEliteSkullBobPx(timestampMs: number): number {
+  const { bobPx, bobRadiansPerSecond } = ELITE_FOE_SKULL_STYLE;
+  return Math.round(Math.sin((timestampMs / 1000) * bobRadiansPerSecond) * bobPx);
 }
 
 /** 0 on the ground, 1 at the top of a hop. */

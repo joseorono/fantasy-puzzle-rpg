@@ -75,6 +75,8 @@ export interface FoeDefinition {
   encounterId?: string;
   /** Per-FOE overrides of `FOE_DEFAULT_TUNABLES`. */
   overrides?: Partial<FoeTunables>;
+  /** A much harder fight than the map around it; drawn with an outline and a skull. */
+  isElite?: boolean;
 }
 
 /** How a kind of FOE looks on the map, shared by every FOE of that kind. */

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  getEliteOutlineAlpha,
+  getEliteSkullBobPx,
   getFoeStripFrame,
   getFoeStripRow,
   getFoeWalkLiftPx,
@@ -8,6 +10,8 @@ import {
 } from './foe-sprite';
 import type { FoeDefinition, FoeMapStrip } from '~/types/foe';
 import {
+  ELITE_FOE_OUTLINE_STYLE,
+  ELITE_FOE_SKULL_STYLE,
   FOE_DEFAULT_WALK_TWEEN,
   FOE_MOVE_ANIM_REFERENCE_TILES_PER_SECOND,
   FOE_STRIP_IDLE_ROW,
@@ -100,5 +104,35 @@ describe('walk tween', () => {
     expect(getFoeWalkScaleY(hopPx / 2, TILE, 1)).toBeCloseTo(1 + FOE_WALK_TWEEN_STYLE.squash);
     expect(getFoeWalkScaleY(0, TILE, 1)).toBeCloseTo(1 - FOE_WALK_TWEEN_STYLE.squash);
     expect(getFoeWalkScaleY(hopPx / 2, TILE, 0.5)).toBeCloseTo(1 + FOE_WALK_TWEEN_STYLE.squash / 2);
+  });
+});
+
+describe('elite FOE flourishes', () => {
+  // One full pulse/bob period sampled every millisecond.
+  function sampleOver(radiansPerSecond: number, sample: (timestampMs: number) => number): number[] {
+    const periodMs = Math.ceil((2 * Math.PI * 1000) / radiansPerSecond);
+    return Array.from({ length: periodMs }, (_, ms) => sample(ms));
+  }
+
+  it('pulses the outline between its alpha bounds, reaching both', () => {
+    const { alphaMin, alphaMax, pulseRadiansPerSecond } = ELITE_FOE_OUTLINE_STYLE;
+    const alphas = sampleOver(pulseRadiansPerSecond, getEliteOutlineAlpha);
+    for (const alpha of alphas) {
+      expect(alpha).toBeGreaterThanOrEqual(alphaMin);
+      expect(alpha).toBeLessThanOrEqual(alphaMax);
+    }
+    expect(Math.min(...alphas)).toBeCloseTo(alphaMin, 3);
+    expect(Math.max(...alphas)).toBeCloseTo(alphaMax, 3);
+  });
+
+  it('bobs the skull in whole pixels within its amplitude', () => {
+    const { bobPx, bobRadiansPerSecond } = ELITE_FOE_SKULL_STYLE;
+    const offsets = sampleOver(bobRadiansPerSecond, getEliteSkullBobPx);
+    for (const offset of offsets) {
+      expect(Number.isInteger(offset)).toBe(true);
+      expect(Math.abs(offset)).toBeLessThanOrEqual(bobPx);
+    }
+    expect(Math.min(...offsets)).toBe(-bobPx);
+    expect(Math.max(...offsets)).toBe(bobPx);
   });
 });
