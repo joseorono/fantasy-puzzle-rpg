@@ -63,8 +63,8 @@ export function BattleOverModal() {
   const hasContinuedRef = useRef(false);
   // Defeat fades to black for a Game Master line before the reset drops the player on the title.
   const [isEpilogueShown, setIsEpilogueShown] = useState(false);
-  // The DEFEAT card shows up mid-fight, often under a tile click already on its way, so it ignores
-  // every click (Continue included) until this arms. Then a click anywhere dismisses it.
+  // The DEFEAT card shows up mid-fight with Continue over the board, so Continue and Enter are
+  // ignored until this arms; tile clicks still landing as the party falls can't dismiss it unseen.
   const [isDefeatInputArmed, setIsDefeatInputArmed] = useState(false);
 
   // Defeat ceremony: the combat loop cuts out and the game-over sting plays. The effect only
@@ -83,12 +83,16 @@ export function BattleOverModal() {
     return () => clearTimeout(timeoutId);
   }, [gameStatus]);
 
-  // Enter/Space on the VICTORY card only. The rating phase binds its own handler, and defeat stays
-  // mouse-only — its Continue wipes the run back to the start menu.
+  // Enter/Space presses Continue on the VICTORY and DEFEAT cards (the rating phase binds its own
+  // handler). Defeat waits for isDefeatInputArmed inside handleContinue.
   useWindowKeyDown((event) => {
-    if (gameStatus !== 'won' || victoryPhase !== 'summary') return;
+    if (gameStatus === 'won' && victoryPhase !== 'summary') return;
+    if (gameStatus !== 'won' && gameStatus !== 'lost') return;
+    if (isEpilogueShown) return;
     if (!isConfirmKey(event.key)) return;
     event.preventDefault();
+    // A key held since the fight must not ride auto-repeat through the arming delay.
+    if (gameStatus === 'lost' && event.repeat) return;
     handleContinue();
   });
 
@@ -148,12 +152,8 @@ export function BattleOverModal() {
     setGameStarted(false);
   }
 
-  function handleBackdropClick() {
-    if (!isVictory) handleContinue();
-  }
-
   return (
-    <div className="gom-backdrop" onClick={handleBackdropClick}>
+    <div className="gom-backdrop">
       {/* Ambient drifting sparkles across the backdrop, behind the card —
           gold for victory, red for defeat */}
       <SparkleLayer count={20} variant={isVictory ? 'gold' : 'red'} zIndex={0} />

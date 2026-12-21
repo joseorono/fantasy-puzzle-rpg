@@ -40,7 +40,8 @@ export function DefeatEpilogue({ setting, onDone }: DefeatEpilogueProps) {
   useWindowKeyDown((event) => {
     if (!isConfirmKey(event.key) && event.key !== KeyboardKeys.Escape) return;
     event.preventDefault();
-    skip();
+    // The Enter that pressed Continue, if held, must not auto-repeat through the line.
+    if (!event.repeat) skip();
   });
 
   function handleAnimationEnd(event: AnimationEvent<HTMLDivElement>) {
