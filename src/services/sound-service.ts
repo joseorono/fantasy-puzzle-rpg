@@ -44,9 +44,30 @@ class SoundService {
       this.audioLoaded = false;
       this.isPreloading = false;
       this.initVolumeFromStorage();
+      this.initTabReturnRecovery();
       SoundService.instance = this;
     }
     return SoundService.instance;
+  }
+
+  /**
+   * pixi-sound 6.x auto-pauses everything when the window blurs, but its focus handler never
+   * resumes the real AudioContext when the browser also suspended it while the tab was hidden —
+   * the sound system then stays dead until something else resumes the context. Fixed upstream
+   * in 6.1.0; until the upgrade lands, force both layers back to life when the tab returns.
+   */
+  private initTabReturnRecovery() {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      const ctx = sound.context;
+      const state = ctx.audioContext.state as AudioContextState | 'interrupted';
+      if (state === 'suspended' || state === 'interrupted') {
+        void ctx.audioContext.resume();
+      }
+      if (!ctx.paused) return;
+      ctx.paused = false;
+      (ctx as { refreshPaused?: () => void }).refreshPaused?.();
+    });
   }
 
   /**
