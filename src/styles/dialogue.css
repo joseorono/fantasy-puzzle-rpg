@@ -1,5 +1,26 @@
 /* Dialogue System Styles - Retro 16-bit JRPG Aesthetic */
 
+/* Tunables: scene staging proportions. Portraits stand on the box's top edge, each side stacking inward from its end. */
+:root {
+  --dialogue-box-max-width: 960px;
+  /* SNES-era proportions. Larger alternative: min(60vh, 560px). */
+  --dialogue-portrait-height: min(50vh, 460px);
+  /* Gap between the box's side edge and that side's outermost portrait. */
+  --dialogue-stage-edge-inset: 2rem;
+  /* How far a stacked portrait slides under its neighbour, as a fraction of portrait height. */
+  --dialogue-portrait-overlap-ratio: 0.2;
+  /* How much of the portrait hides behind the box, as a fraction of portrait height. Keep it under the box's height. */
+  --dialogue-portrait-tuck-ratio: 0.28;
+  /* The speaker steps up by this much. */
+  --dialogue-portrait-speaking-lift: 6px;
+  --dialogue-portrait-listening-filter: brightness(0.55) saturate(0.8);
+  --dialogue-portrait-transition: 0.2s ease;
+
+  /* Narrow screens (<= 768px). */
+  --dialogue-portrait-height-compact: 240px;
+  --dialogue-stage-edge-inset-compact: 0.5rem;
+}
+
 /* Disable page scrolling when dialogue is active */
 body.dialogue-active {
   overflow: hidden;
@@ -35,50 +56,74 @@ body.dialogue-active {
   pointer-events: auto;
 }
 
-/* Portrait container */
-.dialogue-portraits {
+/* Stage: spans the box and sits on its top edge, inside .dialogue-container so the box paints over it. */
+.dialogue-container > .dialogue-stage {
+  pointer-events: none;
+}
+
+.dialogue-stage {
+  --dialogue-portrait-overlap: calc(var(--dialogue-portrait-height) * var(--dialogue-portrait-overlap-ratio));
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  /* The container's 1rem padding sits between its top and the box. */
+  bottom: calc(100% - 1rem - var(--dialogue-portrait-height) * var(--dialogue-portrait-tuck-ratio));
+  width: min(calc(100% - 2rem), var(--dialogue-box-max-width));
+  transform: translateX(-50%);
+}
+
+.dialogue-stage__side {
+  position: absolute;
+  bottom: 0;
   display: flex;
-  justify-content: center;
   align-items: flex-end;
-  width: 100%;
-  max-width: 900px;
-  margin-bottom: 1.5rem;
-  gap: 2rem;
-  position: relative;
+}
+
+.dialogue-stage__side--left {
+  left: var(--dialogue-stage-edge-inset);
+}
+
+.dialogue-stage__side--right {
+  right: var(--dialogue-stage-edge-inset);
+  flex-direction: row-reverse;
+}
+
+.dialogue-stage__side--center {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.dialogue-stage__side > * + * {
+  margin-inline-start: calc(var(--dialogue-portrait-overlap) * -1);
+}
+
+/* row-reverse flips the inline start, so right-side stacks overlap from the other edge. */
+.dialogue-stage__side--right > * + * {
+  margin-inline-start: 0;
+  margin-inline-end: calc(var(--dialogue-portrait-overlap) * -1);
 }
 
 /* Individual portrait */
 .dialogue-portrait {
   position: relative;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 1;
+  transition:
+    filter var(--dialogue-portrait-transition),
+    transform var(--dialogue-portrait-transition);
 }
 
-.dialogue-portrait--left {
-  align-self: flex-end;
+.dialogue-portrait--listening {
+  filter: var(--dialogue-portrait-listening-filter);
 }
 
-.dialogue-portrait--right {
-  align-self: flex-end;
-}
-
-.dialogue-portrait--center {
-  align-self: flex-end;
-}
-
-.dialogue-portrait--inactive {
-  opacity: 0.5;
-  filter: brightness(0.7);
-}
-
-.dialogue-portrait--active {
-  opacity: 1;
-  filter: brightness(1);
-  animation: portrait-pulse 0.3s ease;
+.dialogue-portrait--speaking {
+  z-index: 2;
+  transform: translateY(calc(var(--dialogue-portrait-speaking-lift) * -1));
 }
 
 .dialogue-portrait__image {
   display: block;
-  max-height: 300px;
+  height: var(--dialogue-portrait-height);
   width: auto;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
 }
@@ -87,45 +132,12 @@ body.dialogue-active {
   transform: scaleX(-1);
 }
 
-.dialogue-portrait__name {
-  position: absolute;
-  bottom: -1.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  background-image: url('/assets/bg/looping/bg-board-2.png');
-  background-repeat: repeat;
-  background-size: 5%;
-  color: #f5e6c8;
-  padding: 0.2rem 1.25rem;
-  border: 1px solid #5e3a1a;
-  font-family: var(--font-body);
-  font-weight: normal;
-  font-size: 0.65rem;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.8);
-  box-shadow:
-    inset 0 0 0 1px #2a1a0e,
-    0 4px 8px rgba(0, 0, 0, 0.6);
-}
-
-@keyframes portrait-pulse {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.05);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
 /* Dialogue box */
 .dialogue-box {
   position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 800px;
+  max-width: var(--dialogue-box-max-width);
   background-image: url('/assets/bg/looping/bg-board.png');
   background-repeat: repeat;
   background-size: 24px;
@@ -283,13 +295,9 @@ body.dialogue-active {
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
-  .dialogue-portraits {
-    max-width: 100%;
-    gap: 1rem;
-  }
-
-  .dialogue-portrait__image {
-    max-height: 200px;
+  .dialogue-stage {
+    --dialogue-portrait-height: var(--dialogue-portrait-height-compact);
+    --dialogue-stage-edge-inset: var(--dialogue-stage-edge-inset-compact);
   }
 
   .dialogue-box {

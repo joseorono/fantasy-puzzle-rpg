@@ -1,5 +1,8 @@
 export type DialogueSide = 'left' | 'right' | 'center';
 
+/** Speaking: the current line's speaker. Listening: someone else on stage speaks. Idle: an off-stage voice speaks. */
+export type DialoguePortraitState = 'speaking' | 'listening' | 'idle';
+
 /** Every authored dialogue speaker. Party ids match `CharacterData.id`. */
 export type DialogueCharacterId =
   | 'warrior'
