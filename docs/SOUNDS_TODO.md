@@ -150,6 +150,12 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
    - Consumables: `BATTLE_ITEM_SOUND` (`uncork`) when an item is actually spent.
    - Crit accent: `CRIT_SOUND` (`punchImpact`) when a damage number reads as critical.
    - Enemy death: `ENEMY_DEATH_SEQUENCE` descending blip train as an enemy's HP reaches zero.
+     **Playtest finding (v4.0): imperceptible in battle** even after the 220ms opening delay + volume
+     bump. Prime suspect is the `beep` placeholder itself (a thin synthetic blip — no body against the
+     mix). Diagnosis path: audition `beep` at speed 0.65 in the sound-test view — if it's weak in
+     isolation the asset is confirmed as the problem; if it sounds fine, check whether `prevHpRef` in
+     `enemy-display.tsx` catches every death path (bombs / line-clears don't go through direct damage).
+     Real fix is most likely the monster death grunt from the shopping list below.
    - Defeat: the combat music cuts out and `gameOver` plays; victory keeps the music for the rating tally.
    - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`uncork`) on 3×3 explosions.
    - Row/Column Clear: `LINE_CLEAR_SOUND` (`metalSharpening`) ahead of the match SFX.
