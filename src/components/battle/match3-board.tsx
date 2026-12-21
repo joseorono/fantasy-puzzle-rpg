@@ -237,6 +237,7 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
   const [isProcessingSwap, setIsProcessingSwap] = useState(false);
   const [newOrbIds, setNewOrbIds] = useState<Set<string>>(new Set());
   const processingTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const resolutionTimerRef = useRef<NodeJS.Timeout | null>(null);
   const previousBoardRef = useRef<Orb[][]>(board);
   // Cascade depth for the current chain: 0 = initial post-swap match, 1+ = cascades
   const cascadeLevelRef = useRef(0);
@@ -415,7 +416,10 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
     });
 
     // Show highlight for a moment, then resolve every matched color's effect together.
-    setTimeout(() => landMatchEffects(effects, cascadeLevel, matches.size), MATCH_RESOLVE_DELAY_MS);
+    resolutionTimerRef.current = setTimeout(
+      () => landMatchEffects(effects, cascadeLevel, matches.size),
+      MATCH_RESOLVE_DELAY_MS,
+    );
 
     // Advance the cascade chain so the next refill-driven match scores higher.
     cascadeLevelRef.current = cascadeLevel + 1;
@@ -430,6 +434,11 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
     return () => {
       if (processingTimerRef.current) {
         clearTimeout(processingTimerRef.current);
+      }
+      // Always fires before the removal timer changes the board, so clearing it here only
+      // ever cancels a resolution orphaned by unmount — no battle sounds into dead views.
+      if (resolutionTimerRef.current) {
+        clearTimeout(resolutionTimerRef.current);
       }
     };
   }, [board, damageEnemy, removeMatchedOrbs]);

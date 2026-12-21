@@ -27,6 +27,12 @@ class SoundService {
   public sfxVolume: number = 1; //between 0 and 1;
 
   private activeMusicInstances = new Map<SoundNames, { mediaInstance: { volume: number }; baseVolume: number }>();
+  /**
+   * Generation counter per music alias. `stopMusic` bumps it, so a `sound.play` promise that
+   * resolves *after* the stop (still decoding when navigation happens) kills its instance
+   * instead of leaking a loop nothing can silence.
+   */
+  private musicGenerations = new Map<SoundNames, number>();
   private preloadPromise: Promise<boolean> | null = null;
 
   constructor() {
@@ -184,11 +190,21 @@ class SoundService {
   startMusic(alias: SoundNames, volume: number = 1, options?: MusicPlayOptions) {
     volume = betweenZeroAndOne(volume, 'volume');
 
+    // Never stack the same track twice: a strict-mode remount or a quick exit-and-return
+    // would otherwise layer two loops of the same music into an echo.
+    this.stopMusic(alias);
+
     const fadeIn = options?.fadeIn ?? false;
     const fadeInDurationMs = options?.fadeInDurationMs ?? 1000;
     const adjustedVolume = volume * this.musicVolume;
+    const generation = this.musicGenerations.get(alias) ?? 0;
 
-    const trackInstance = (mediaInstance: { volume: number }) => {
+    const trackInstance = (mediaInstance: { volume: number; stop?: () => void }) => {
+      if (this.musicGenerations.get(alias) !== generation) {
+        // A stopMusic landed while this instance was still decoding — kill it before it sounds.
+        mediaInstance.stop?.();
+        return;
+      }
       this.activeMusicInstances.set(alias, { mediaInstance, baseVolume: volume });
     };
 
@@ -231,6 +247,7 @@ class SoundService {
   }
 
   stopMusic(alias: SoundNames) {
+    this.musicGenerations.set(alias, (this.musicGenerations.get(alias) ?? 0) + 1);
     sound.stop(alias);
     this.activeMusicInstances.delete(alias);
   }
