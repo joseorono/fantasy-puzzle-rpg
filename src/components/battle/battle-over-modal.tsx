@@ -32,7 +32,7 @@ import { IndigolayDivider } from '~/components/dividers/indigolay-divider';
 import { SparkleLayer } from '~/components/effects/sparkle-layer';
 import { DefeatEpilogue } from '~/components/battle/defeat-epilogue';
 import { soundService } from '~/services/sound-service';
-import { GAME_OVER_SOUND, GAME_OVER_SOUND_VOLUME, SoundNames } from '~/constants/audio';
+import { GAME_OVER_SOUND, GAME_OVER_SOUND_VOLUME, VICTORY_FANFARE_SOUND, VICTORY_FANFARE_VOLUME, SoundNames } from '~/constants/audio';
 import { DEFEAT_EPILOGUE_TIMING } from '~/constants/defeat-epilogue';
 
 export function BattleOverModal() {
@@ -67,13 +67,14 @@ export function BattleOverModal() {
   // ignored until this arms; tile clicks still landing as the party falls can't dismiss it unseen.
   const [isDefeatInputArmed, setIsDefeatInputArmed] = useState(false);
 
-  // Defeat ceremony: the combat loop cuts out and the game-over sting plays. The effect only
-  // re-runs when the status value itself changes, so a playing→lost transition fires it once
-  // per loss without any further arming logic.
+  // Battle-end ceremony: the combat loop cuts out and the outcome sting plays — game-over on
+  // defeat, fanfare on victory. The effect only re-runs when the status value itself changes,
+  // so a playing→won/lost transition fires it once per ending without any further arming logic.
   useEffect(() => {
-    if (gameStatus !== 'lost') return;
+    if (gameStatus !== 'won' && gameStatus !== 'lost') return;
     soundService.stopMusic(SoundNames.combatMusic);
-    if (GAME_OVER_SOUND) soundService.playSound(GAME_OVER_SOUND, GAME_OVER_SOUND_VOLUME);
+    if (gameStatus === 'lost' && GAME_OVER_SOUND) soundService.playSound(GAME_OVER_SOUND, GAME_OVER_SOUND_VOLUME);
+    if (gameStatus === 'won' && VICTORY_FANFARE_SOUND) soundService.playSound(VICTORY_FANFARE_SOUND, VICTORY_FANFARE_VOLUME);
   }, [gameStatus]);
 
   // A JS timer, not the fade-in's animationend, so reduced motion can't shrink the delay to 1ms.

@@ -8,8 +8,10 @@
 import { soundService } from './sound-service';
 import {
   CLASS_ATTACK_SOUNDS,
+  CLASS_SKILL_SOUNDS,
   HEAVY_ATTACK_MIN_ORBS,
   MEDIUM_ATTACK_MIN_ORBS,
+  SKILL_SOUND_OVERRIDES,
   type MatchIntensity,
 } from '~/constants/audio';
 import type { CharacterClass } from '~/types/rpg-elements';
@@ -40,6 +42,25 @@ export function getMatchIntensity(orbCount: number): MatchIntensity {
  */
 export function playClassActionSound(characterClass: CharacterClass, orbCount: number): void {
   const spec = CLASS_ATTACK_SOUNDS[characterClass][getMatchIntensity(orbCount)];
+  soundService.playSound(
+    spec.sound,
+    spec.volume,
+    spec.volumeVariance ?? DEFAULT_VOLUME_VARIANCE,
+    spec.speedVariance ?? DEFAULT_SPEED_VARIANCE,
+    spec.speed ?? 1,
+  );
+}
+
+/**
+ * Plays the ultimate-activation sound for one hero: their class's skill sound, unless the
+ * skill itself has an override (the rogue's single-target shots fire one arrow, not the
+ * class volley).
+ *
+ * @param characterClass - The acting hero's class
+ * @param skillId - The fired skill's stable id, e.g. `rogue-aimed-shot`
+ */
+export function playClassSkillSound(characterClass: CharacterClass, skillId: string): void {
+  const spec = SKILL_SOUND_OVERRIDES[skillId] ?? CLASS_SKILL_SOUNDS[characterClass];
   soundService.playSound(
     spec.sound,
     spec.volume,

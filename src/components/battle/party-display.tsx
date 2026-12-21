@@ -31,6 +31,7 @@ import { triggerHitstop } from '~/lib/animation-strategies';
 import { isReducedMotion } from '~/lib/reduced-motion';
 import { BattleHpBar } from '~/components/battle/battle-hp-bar';
 import { soundService } from '~/services/sound-service';
+import { playClassSkillSound } from '~/services/combat-audio';
 import { SoundNames } from '~/constants/audio';
 import NumberFlow from '@number-flow/react';
 import { SNAPPY_SPIN_TIMING, SNAPPY_TRANSFORM_TIMING, SNAPPY_OPACITY_TIMING } from '~/constants/number-flow';
@@ -60,7 +61,7 @@ function CharacterSprite({ character, onActivateSkill }: CharacterSpriteProps) {
   function handleClick() {
     if (isDead || !isSkillReady || !onActivateSkill) return;
     onActivateSkill(character.id);
-    soundService.playSound(SoundNames.shimmeringSuccessShort);
+    playClassSkillSound(character.class, skill.id);
     setIsActivating(true);
     setTimeout(() => setIsActivating(false), 600);
     // Freeze-frame on damaging casts (heals get their feedback over the party instead).
