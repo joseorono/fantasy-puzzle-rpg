@@ -1,6 +1,6 @@
 # Remaining Work Checklist
 
-Audit of open work as of 2026-09-13, based on the many planning docs already in the repo plus a pass over the actual code (TODO/FIXME grep, view stubs, wiring checks). Excludes "add more maps/levels/content" — that's out of scope by design.
+Audit of open work as of 2026-09-13 (open items re-checked against the code 2026-12-21), based on the many planning docs already in the repo plus a pass over the actual code (TODO/FIXME grep, view stubs, wiring checks). Excludes "add more maps/levels/content" — that's out of scope by design.
 
 ## Combat depth (biggest gap)
 
@@ -18,13 +18,13 @@ Audit of open work as of 2026-09-13, based on the many planning docs already in 
 ## Progression & economy
 
 - [ ] **Deeper loot tables** — most tables still lean on coins/resources; equipable/consumable drop pools are thin outside chests.
-- [ ] **Animated treasure-chest reveal.**
+- [x] **Animated treasure-chest reveal** — done: `chest-opening-overlay.tsx` runs a shake → open → loot parade → reveal ceremony with sparkles, burst particles and rarity colours (timings in `CHEST_OPENING`, `src/constants/chest.ts`).
 - [ ] **Gambling minigame** at the tavern.
 
 ## Map/story systems
 
 - [ ] **Wire up the `emotion` field on dialogue lines** — it's defined in data but never actually swaps portraits.
-- [ ] **Tutorial/onboarding encounter** — the game currently drops the player at title/debug with no guided first battle.
+- [x] **Tutorial/onboarding** — done: new games start on the Apprentice Forge (`STARTER_MAP_ID`), whose auto-playing tutorial events teach exploring, matching, skills, items, FOEs, victory and towns in walking order before its weak FOE packs (`TUTORIAL_TOPICS` in `src/constants/tutorial.ts`). Topics replay from the pause menu's Tutorial tab. There is no scripted, hand-held first battle — the fights are ordinary ones.
 
 ## UI/UX & accessibility
 
@@ -93,14 +93,16 @@ Measured 2026-09-14 with `npm run visualize-bundle:json` (`vite-bundle-visualize
 
 ## Audio content gaps (`docs/SOUNDS_TODO.md`)
 
-- [ ] Per-class combat SFX: Rogue melee/flurry/ranged, Warrior medium/heavy melee, Mage fireball tiers, Healer heal tiers, crit sound.
+- [x] Per-class **match-attack** SFX and crit — done: every class plays its own light/medium/heavy sound by orbs cleared (`CLASS_ATTACK_SOUNDS` via `playClassActionSound`), plus `CRIT_SOUND`.
+- [ ] Per-class **skill** SFX — skills still all play the generic `shimmeringSuccessShort`.
 - [ ] Ally-death voicelines.
-- [ ] Generic enemy-death sounds.
+- [x] Generic enemy-death sounds — wired as the `ENEMY_DEATH_SEQUENCE` `beep` placeholder, but the v4.0 playtest found it **imperceptible**; a real monster death grunt is still wanted (see `docs/SOUNDS_TODO.md`).
 - [ ] Victory fanfare.
-- [ ] Map "bad tile" buzz and battle-start sound.
-- [ ] Chest-open sound(s).
-- [ ] Level-up bar-fill sound.
-- [ ] Dedicated Inn ambience track (only Blacksmith and Item Store currently have location-specific ambience).
+- [x] Map "bad tile" buzz — done (`BAD_TILE_SOUND` on wall bumps).
+- [ ] Battle-start sound.
+- [x] Chest-open sounds — done (rattles, open chime and per-item sounds in `chest-opening-overlay.tsx`).
+- [x] Level-up bar-fill sound — wired (`EXP_FILL_TICK_SOUND`) and deliberately left `null`: redundant with the level-up jingle per playtesting.
+- [ ] Dedicated Inn ambience track — only an interim `bgNoiseForum` walla plays on entry (`INN_AMBIENCE_SOUND`); still needs a real tavern crowd and music loop.
 
 ## Testing / tech debt
 
