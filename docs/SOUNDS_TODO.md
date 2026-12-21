@@ -168,6 +168,19 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 9. **Dialogue**: Advancing dialogue lines plays `mechanicalClick`.
 10. **Dungeon**: Chest events play `rhodesmasChime`; resting plays `shimmeringSuccessShorter`; the clear screen plays `shimmeringSuccess` plus a tally; Leave Dungeon plays `runningUpStairs` through the `stairs-ascent` global animation.
 
+## Infra notes (lifecycle fixes, v4.0)
+
+- `startMusic` is idempotent per track (stops any running instance first) and `stopMusic` bumps a
+  per-alias generation counter so a `play()` promise resolving after the stop kills its instance
+  instead of leaking a loop — this was combat music echoing in battle and persisting onto the overworld.
+- The match-resolution timeout in `match3-board.tsx` is tracked and cleared on unmount, so a battle
+  left mid-resolution can't fire its SFX into dead views.
+- `visibilitychange` recovery in `sound-service.ts`: pixi-sound 6.0.1 auto-pauses on window blur but
+  never resumes the real AudioContext when the browser suspends it in the background — the listener
+  forces context resume + unpause when the tab returns. **Pending: evaluate upgrading to pixi-sound
+  6.1.0**, which fixes this properly upstream but ships behavior changes in pause/blur handling that
+  need their own playtest.
+
 ## Wanted Assets (shopping list for new audio)
 
 Specs per pending sound, for hunting on freesound.org or similar. Prefer **CC0** (or CC-BY, which needs a line in `src/components/licenses/audio-licenses.tsx` — every file there is already attributed this way). Short one-shots can ship as WAV/MP3 directly (the `combat/` batch does); **Ogg Vorbis** is the compressed target for anything large, and WAVs can be converted with `npm run assets:audio-write` (`scripts/convert-audio.mjs`). One-shots should be short (0.2–1.5s) and dry (no long reverb tail) so pitch-shifting with `baseSpeed` stays usable.
