@@ -11,10 +11,24 @@
   gap: 3px;
 }
 
+/* Sized like the HP label below it. A tight 1px outline replaces `.pixel-font`'s soft
+   2px shadow, which smears into glyphs this small, so it reads over a bright backdrop. */
 .enemy-weakness-badges__label {
-  font-size: 6px;
-  color: #c9b48a;
+  font-size: 7px;
+  color: #f1e4c3;
   text-transform: uppercase;
+  text-shadow:
+    1px 0 0 #1a0e08,
+    -1px 0 0 #1a0e08,
+    0 1px 0 #1a0e08,
+    0 -1px 0 #1a0e08,
+    1px 1px 0 #1a0e08;
+}
+
+@media (min-width: 40rem) {
+  .enemy-weakness-badges__label {
+    font-size: 8px;
+  }
 }
 
 .enemy-weakness-badges__orb {
