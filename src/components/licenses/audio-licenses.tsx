@@ -249,6 +249,24 @@ export default function AudioLicensesDialogContent() {
         </p>
 
         <p>Heavy impact weapon (heavyImpactWeapon) by Yodguard — License: Pixabay Content License</p>
+
+        <p>
+          Monster Death Grunt (monsterDeathGrunt) by 666HeroHero — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/sound-effects/monster-death-grunt-131480/">
+            https://pixabay.com/sound-effects/monster-death-grunt-131480/
+          </a>
+        </p>
+
+        <p>
+          Level Up Fanfare (victoryFanfare) by Universfield — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/sound-effects/level-up-fanfare-151765/">
+            https://pixabay.com/sound-effects/level-up-fanfare-151765/
+          </a>
+        </p>
+
+        <p>Mage spell blast (mageSpellBlast) by DRAGON-STUDIO — License: Pixabay Content License</p>
+
+        <p>Healer holy burst (healerHolyBurst) by DRAGON-STUDIO — License: Pixabay Content License</p>
       </div>
     </>
   );

@@ -20,6 +20,7 @@ export enum SoundNames {
   jingle = 'jingle',
   beep = 'beep',
   gameOver = 'gameOver',
+  victoryFanfare = 'victoryFanfare',
   combatMusic = 'combatMusic',
   startMenuMusic = 'startMenuMusic',
   bossFight = 'bossFight',
@@ -46,6 +47,9 @@ export enum SoundNames {
   arrowSwish = 'arrowSwish',
   multiArrows = 'multiArrows',
   heavyImpactWeapon = 'heavyImpactWeapon',
+  monsterDeathGrunt = 'monsterDeathGrunt',
+  mageSpellBlast = 'mageSpellBlast',
+  healerHolyBurst = 'healerHolyBurst',
 }
 
 /**
@@ -65,6 +69,7 @@ export const soundFiles = {
   [SoundNames.shimmeringSuccessShorter]: '/assets/audio/ui/shimmering-success-shorter.ogg',
   [SoundNames.match]: '/assets/audio/ui/match.ogg',
   [SoundNames.gameOver]: '/assets/audio/ui/game-over-shorter.wav',
+  [SoundNames.victoryFanfare]: '/assets/audio/ui/victory-fanfare.mp3',
   [SoundNames.beep]: '/assets/audio/ui/beep.ogg',
   [SoundNames.wrong]: '/assets/audio/ui/wrong.mp3',
   [SoundNames.bottleClink]: '/assets/audio/bg-noise/bottle-clink.ogg',
@@ -99,6 +104,9 @@ export const soundFiles = {
   [SoundNames.arrowSwish]: '/assets/audio/combat/arrow-swish.mp3',
   [SoundNames.multiArrows]: '/assets/audio/combat/multi-arrows.wav',
   [SoundNames.heavyImpactWeapon]: '/assets/audio/combat/heavy-impact-weapon.wav',
+  [SoundNames.monsterDeathGrunt]: '/assets/audio/combat/monster-death-grunt.mp3',
+  [SoundNames.mageSpellBlast]: '/assets/audio/combat/mage-spell-blast.wav',
+  [SoundNames.healerHolyBurst]: '/assets/audio/combat/healer-holy-burst.wav',
 };
 
 /** Map footstep sample pool. `footstep04` is left out: it is ~5 dB hotter than the rest. */
@@ -219,6 +227,28 @@ export const CLASS_ATTACK_SOUNDS: Record<CharacterClass, Record<MatchIntensity, 
   },
 };
 
+/**
+ * Per-class ultimate sounds, played when a skill fires from the party display. Skills are
+ * a class's big moment, so martial classes reuse the heavy end of their match palette —
+ * warrior the heavy weapon impact, rogue the full volley — while mage and healer ultimates
+ * get their dedicated blast and burst.
+ */
+export const CLASS_SKILL_SOUNDS: Record<CharacterClass, AttackSoundSpec> = {
+  warrior: { sound: SoundNames.heavyImpactWeapon, volume: 0.75 },
+  rogue: { sound: SoundNames.multiArrows, volume: 0.7, speed: 0.95 },
+  mage: { sound: SoundNames.mageSpellBlast, volume: 0.7 },
+  healer: { sound: SoundNames.healerHolyBurst, volume: 0.7 },
+};
+
+/**
+ * Per-skill overrides for ultimates whose read differs from the class default: the rogue's
+ * single-target shots fire one arrow, not the volley.
+ */
+export const SKILL_SOUND_OVERRIDES: Record<string, AttackSoundSpec> = {
+  'rogue-aimed-shot': { sound: SoundNames.arrowSwish, volume: 0.65, speed: 0.9 },
+  'rogue-shadow-strike': { sound: SoundNames.arrowSwish, volume: 0.65, speed: 0.85 },
+};
+
 // ─── Battle outcomes ────────────────────────────────────────────────────────
 
 /**
@@ -227,6 +257,14 @@ export const CLASS_ATTACK_SOUNDS: Record<CharacterClass, Record<MatchIntensity, 
  */
 export const GAME_OVER_SOUND: SoundNames | null = SoundNames.gameOver;
 export const GAME_OVER_SOUND_VOLUME = 0.8;
+
+/**
+ * Fanfare played when the party wins, as the combat music cuts out — the classic JRPG
+ * victory sting. One-shot: the star-rating tally clicks play over its tail. Set to
+ * `null` to disable.
+ */
+export const VICTORY_FANFARE_SOUND: SoundNames | null = SoundNames.victoryFanfare;
+export const VICTORY_FANFARE_VOLUME = 0.8;
 
 /**
  * Accent played when a damage number reads as a crit — skill hits, hits on a Broken enemy,
@@ -253,16 +291,13 @@ export interface SequenceSoundStep {
 }
 
 /**
- * Enemy death spiral: a retro descending blip train played when an enemy's HP reaches zero.
- * The opening step waits a beat so the spiral starts after the killing blow's own noise
- * (match SFX, class attack, crit punch) instead of drowning underneath it. Placeholder —
- * reuses the unused `beep` SFX pitched down in steps until a real monster death grunt
- * exists. Set to `null` to disable.
+ * Enemy death grunt played when an enemy's HP reaches zero. The opening step waits a beat
+ * so the grunt starts after the killing blow's own noise (match SFX, class attack, crit
+ * punch) instead of drowning underneath it. Real monster grunt replacing the `beep` spiral
+ * placeholder, which playtesting found imperceptible against the mix. Set to `null` to disable.
  */
 export const ENEMY_DEATH_SEQUENCE: SequenceSoundStep[] | null = [
-  { sound: SoundNames.beep, volume: 0.45, speed: 1.3, delayMs: 220 },
-  { sound: SoundNames.beep, volume: 0.45, speed: 0.95, delayMs: 110 },
-  { sound: SoundNames.beep, volume: 0.5, speed: 0.65, delayMs: 130 },
+  { sound: SoundNames.monsterDeathGrunt, volume: 0.7, speedVariance: 0.06, delayMs: 220 },
 ];
 
 // ─── Battle items ───────────────────────────────────────────────────────────
