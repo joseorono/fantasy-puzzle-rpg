@@ -43,7 +43,7 @@
   - [x] Leave Dungeon (`runningUpStairs` via the `stairs-ascent` global animation)
 - [ ] Level up:
   - [x] Level up sound (`levelUp`)
-  - [x] Bar fill sound (`EXP_FILL_TICK_SOUND` — tick train with pitch climbing across the fill in `use-exp-gain-animation`)
+  - [x] Bar fill sound (`EXP_FILL_TICK_SOUND` wiring in `use-exp-gain-animation` — currently disabled/`null`: redundant with the level-up jingle per playtesting; set a sound to re-audition)
   - [x] mechanicalClick for allocation buttons (`STAT_ALLOC_CLICK_SOUND` in `useStatAllocation` — covers level-up and respec; pitch splits increase vs decrease)
 - [ ] Save / Load (journal rework — see [Save & Load Sounds](#save--load-sounds)):
   - [x] Save chime (`saveChime`)
@@ -156,7 +156,7 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
    - Guard meter block: `blacksmithShorter` on incoming damage mitigation.
    - Enemy Break: `POISE_BREAK_SOUND` (`blacksmithShorter`).
    - Victory rating: Star reveal and loot bonus tally play `clickChangeTab` and `clickCoin`.
-6. **Progression & Skills**: Level-up screen transition plays `levelUp`; purchasing active/passive skills plays `shimmeringSuccess`. On the rewards screen the EXP bars rattle a pitch-climbing tick train while filling (`EXP_FILL_TICK_SOUND`), and on the allocation screen each point placed or withdrawn clicks (`STAT_ALLOC_CLICK_SOUND`, brighter up, duller down).
+6. **Progression & Skills**: Level-up screen transition plays `levelUp`; purchasing active/passive skills plays `shimmeringSuccess`. On the allocation screen each point placed or withdrawn clicks (`STAT_ALLOC_CLICK_SOUND`, brighter up, duller down); the EXP fill tick train is wired but disabled (`EXP_FILL_TICK_SOUND` is `null` — redundant with the level-up jingle).
 7. **Save & Load**: Saving progress plays `saveChime` (quieter for autosave); loading a save file plays `loadChime`.
 8. **Pause Menu & Modals**: Tab switching and cursor moves play `clickChangeTab`; menu selections and dialog buttons play `mechanicalClick`.
 9. **Dialogue**: Advancing dialogue lines plays `mechanicalClick`.

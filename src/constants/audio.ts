@@ -288,10 +288,13 @@ export const STAT_ALLOC_DECREASE_SPEED = 0.85;
 /**
  * Tick train played while an EXP bar fills on the battle rewards screen: one tick every
  * `EXP_FILL_TICK_INTERVAL_MS`, pitch climbing from `EXP_FILL_TICK_SPEED_START` to
- * `EXP_FILL_TICK_SPEED_END` across the fill — the classic JRPG charge-up rattle. Set the
- * sound to `null` to disable.
+ * `EXP_FILL_TICK_SPEED_END` across the fill — the classic JRPG charge-up rattle.
+ *
+ * Currently `null` — disabled after playtesting: the level-up jingle already marks the
+ * moment that matters, and the rattle read as noise on top of it. The wiring stays in
+ * `use-exp-gain-animation.ts`; set a sound here to re-audition it.
  */
-export const EXP_FILL_TICK_SOUND: SoundNames | null = SoundNames.mechanicalClick;
+export const EXP_FILL_TICK_SOUND: SoundNames | null = null;
 export const EXP_FILL_TICK_VOLUME = 0.15;
 export const EXP_FILL_TICK_INTERVAL_MS = 55;
 export const EXP_FILL_TICK_SPEED_START = 0.9;
