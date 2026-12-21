@@ -600,7 +600,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
    * map frozen, then navigate under it. A fought node is only marked pending here; the rewards
    * screen completes it on victory.
    */
-  async function startBattle(nodeId: string, foughtNode?: InteractiveMapNode) {
+  async function startBattle(nodeId: string, foughtNode?: InteractiveMapNode, isBossFight = false) {
     const encounter = map.encounters?.[nodeId];
     if (!encounter) {
       console.warn('No encounter found for node:', nodeId);
@@ -611,7 +611,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
     setupBattle({ enemies: encounter.enemies, party: partyMembers });
     setIsTransitioning(true);
     await enterBattle();
-    routerActions.goToBattleDemo({ enemyId: nodeId, location: displayMapName });
+    routerActions.goToBattleDemo({ enemyId: nodeId, location: displayMapName, isBossFight });
   }
 
   /** A FOE caught the player: note which one so the rewards screen can retire it, then fight. */
@@ -619,7 +619,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
     setShowNodeMenu(false);
     setCurrentNode(null);
     mapProgressActions.setPendingFoeBattle(foe.id);
-    void startBattle(foe.encounterId ?? foe.id);
+    void startBattle(foe.encounterId ?? foe.id, undefined, foe.isElite === true);
   }
 
   /** Walk into a town: checkpoint, cover transition with the map frozen, then the hub. */

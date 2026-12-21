@@ -17,8 +17,8 @@ import {
 import { BattleRatingScreen } from '~/components/battle/battle-rating-screen';
 import { computeBattleRating, computeHpKeptPct, type BattleRatingResult } from '~/lib/battle-rating';
 import { VICTORY_FLAVOR_BY_STARS } from '~/constants/battle-rating';
-import { resetDungeonRunAtom } from '~/stores/dungeon-atoms';
-import { useRouterActions, usePartyActions } from '~/stores/game-store';
+import { activeDungeonIdAtom, resetDungeonRunAtom } from '~/stores/dungeon-atoms';
+import { useRouterActions, usePartyActions, useViewData } from '~/stores/game-store';
 import { isGameStartedAtom } from '~/stores/app-atoms';
 import { isConfirmKey } from '~/constants/keyboard';
 import { useWindowKeyDown } from '~/hooks/use-window-keydown';
@@ -33,6 +33,7 @@ import { SparkleLayer } from '~/components/effects/sparkle-layer';
 import { DefeatEpilogue } from '~/components/battle/defeat-epilogue';
 import { soundService } from '~/services/sound-service';
 import { GAME_OVER_SOUND, GAME_OVER_SOUND_VOLUME, SoundNames } from '~/constants/audio';
+import { DEFEAT_EPILOGUE_TIMING } from '~/constants/defeat-epilogue';
 
 export function BattleOverModal() {
   const gameStatus = useAtomValue(gameStatusAtom);
@@ -47,6 +48,8 @@ export function BattleOverModal() {
   const startingHpTotal = useAtomValue(battleStartingHpTotalAtom);
   const resetBattle = useSetAtom(resetBattleAtom);
   const resetDungeonRun = useSetAtom(resetDungeonRunAtom);
+  const isInDungeonRun = useAtomValue(activeDungeonIdAtom) !== null;
+  const isBossFight = useViewData('battle-demo')?.isBossFight === true;
   const setLastRating = useSetAtom(lastBattleRatingAtom);
   const setGameStarted = useSetAtom(isGameStartedAtom);
   const { goToBattleRewards, reset: resetRouter } = useRouterActions();
@@ -60,6 +63,9 @@ export function BattleOverModal() {
   const hasContinuedRef = useRef(false);
   // Defeat fades to black for a Game Master line before the reset drops the player on the title.
   const [isEpilogueShown, setIsEpilogueShown] = useState(false);
+  // The DEFEAT card shows up mid-fight, often under a tile click already on its way, so it ignores
+  // every click (Continue included) until this arms. Then a click anywhere dismisses it.
+  const [isDefeatInputArmed, setIsDefeatInputArmed] = useState(false);
 
   // Defeat ceremony: the combat loop cuts out and the game-over sting plays. The effect only
   // re-runs when the status value itself changes, so a playing→lost transition fires it once
@@ -68,6 +74,13 @@ export function BattleOverModal() {
     if (gameStatus !== 'lost') return;
     soundService.stopMusic(SoundNames.combatMusic);
     if (GAME_OVER_SOUND) soundService.playSound(GAME_OVER_SOUND, GAME_OVER_SOUND_VOLUME);
+  }, [gameStatus]);
+
+  // A JS timer, not the fade-in's animationend, so reduced motion can't shrink the delay to 1ms.
+  useEffect(() => {
+    if (gameStatus !== 'lost') return;
+    const timeoutId = setTimeout(() => setIsDefeatInputArmed(true), DEFEAT_EPILOGUE_TIMING.cardInputDelayMs);
+    return () => clearTimeout(timeoutId);
   }, [gameStatus]);
 
   // Enter/Space on the VICTORY card only. The rating phase binds its own handler, and defeat stays
@@ -106,6 +119,7 @@ export function BattleOverModal() {
     (ratingRef.current && VICTORY_FLAVOR_BY_STARS[ratingRef.current.stars]) ?? 'You live to fight another day!';
 
   function handleContinue() {
+    if (!isVictory && !isDefeatInputArmed) return;
     if (hasContinuedRef.current) return;
     hasContinuedRef.current = true;
     if (isVictory) {
@@ -134,8 +148,12 @@ export function BattleOverModal() {
     setGameStarted(false);
   }
 
+  function handleBackdropClick() {
+    if (!isVictory) handleContinue();
+  }
+
   return (
-    <div className="gom-backdrop">
+    <div className="gom-backdrop" onClick={handleBackdropClick}>
       {/* Ambient drifting sparkles across the backdrop, behind the card —
           gold for victory, red for defeat */}
       <SparkleLayer count={20} variant={isVictory ? 'gold' : 'red'} zIndex={0} />
@@ -190,7 +208,9 @@ export function BattleOverModal() {
         </div>
       </div>
 
-      {isEpilogueShown && <DefeatEpilogue onDone={finishDefeat} />}
+      {isEpilogueShown && (
+        <DefeatEpilogue setting={isBossFight ? 'boss' : isInDungeonRun ? 'dungeon' : 'map'} onDone={finishDefeat} />
+      )}
     </div>
   );
 }

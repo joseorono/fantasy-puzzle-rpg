@@ -2,33 +2,39 @@ import { useEffect, useState } from 'react';
 import type { AnimationEvent, CSSProperties } from 'react';
 import { cn, getRandomElement } from '~/lib/utils';
 import { DEFEAT_EPILOGUE_TIMING } from '~/constants/defeat-epilogue';
-import { DEFEAT_GM_LINES } from '~/constants/flavor-text/defeat-lines';
+import { DEFEAT_GM_LINES_BY_SETTING } from '~/constants/flavor-text/defeat-lines';
 import { GM_CHAR } from '~/constants/dialogue/characters';
 import { KeyboardKeys, isConfirmKey } from '~/constants/keyboard';
 import { useWindowKeyDown } from '~/hooks/use-window-keydown';
 import { IndigolayDivider } from '~/components/dividers/indigolay-divider';
-
-type EpiloguePhase = 'fading' | 'speaking' | 'leaving';
+import type { DefeatEpiloguePhase, DefeatSetting } from '~/types/defeat-epilogue';
 
 interface DefeatEpilogueProps {
+  /** Where the party fell; picks the pool the line is drawn from. */
+  setting: DefeatSetting;
   /** Called once the line has faded out and the screen is black again. */
   onDone: () => void;
 }
 
 /** Fades the defeated battle to black and lets the Game Master say a line before the title screen. */
-export function DefeatEpilogue({ onDone }: DefeatEpilogueProps) {
-  const [line] = useState(() => getRandomElement(DEFEAT_GM_LINES));
-  const [phase, setPhase] = useState<EpiloguePhase>('fading');
+export function DefeatEpilogue({ setting, onDone }: DefeatEpilogueProps) {
+  const [line] = useState(() => getRandomElement(DEFEAT_GM_LINES_BY_SETTING[setting]));
+  const [phase, setPhase] = useState<DefeatEpiloguePhase>('fading');
+  const [isSkipArmed, setIsSkipArmed] = useState(false);
 
-  // A JS timer, not a keyframe, so reduced motion drops the fades but keeps the hold.
+  // JS timers, not keyframes, so reduced motion drops the fades but keeps the hold and the skip delay.
   useEffect(() => {
     if (phase !== 'speaking') return;
-    const timeoutId = setTimeout(() => setPhase('leaving'), DEFEAT_EPILOGUE_TIMING.holdMs);
-    return () => clearTimeout(timeoutId);
+    const armId = setTimeout(() => setIsSkipArmed(true), DEFEAT_EPILOGUE_TIMING.lineSkipDelayMs);
+    const holdId = setTimeout(() => setPhase('leaving'), DEFEAT_EPILOGUE_TIMING.holdMs);
+    return () => {
+      clearTimeout(armId);
+      clearTimeout(holdId);
+    };
   }, [phase]);
 
   function skip() {
-    if (phase === 'speaking') setPhase('leaving');
+    if (phase === 'speaking' && isSkipArmed) setPhase('leaving');
   }
 
   useWindowKeyDown((event) => {

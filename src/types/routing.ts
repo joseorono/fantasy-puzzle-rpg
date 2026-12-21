@@ -39,6 +39,8 @@ export interface BattleViewData {
   canFlee?: boolean;
   /** Background image URL for the battle panels; falls back to the default art. */
   bgImage?: string;
+  /** A dungeon boss floor or an elite FOE; a defeat here gets the boss send-off. */
+  isBossFight?: boolean;
 }
 
 /**
