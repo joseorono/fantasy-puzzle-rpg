@@ -169,8 +169,8 @@ const BATTLE_DEMOS: {
     enemies: [{ ...MINOTAUR, id: 'minotaur-1' }],
   },
   {
-    id: 'total-gank',
-    label: 'Total Gank (4 elites)',
+    id: 'gank-squad',
+    label: 'Gank Squad (4 elites)',
     className: 'bg-red-900 hover:bg-red-950',
     location: 'Forest',
     title:
