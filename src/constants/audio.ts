@@ -254,13 +254,15 @@ export interface SequenceSoundStep {
 
 /**
  * Enemy death spiral: a retro descending blip train played when an enemy's HP reaches zero.
- * Placeholder — reuses the unused `beep` SFX pitched down in steps until a real monster
- * death grunt exists. Set to `null` to disable.
+ * The opening step waits a beat so the spiral starts after the killing blow's own noise
+ * (match SFX, class attack, crit punch) instead of drowning underneath it. Placeholder —
+ * reuses the unused `beep` SFX pitched down in steps until a real monster death grunt
+ * exists. Set to `null` to disable.
  */
 export const ENEMY_DEATH_SEQUENCE: SequenceSoundStep[] | null = [
-  { sound: SoundNames.beep, volume: 0.35, speed: 1.3 },
-  { sound: SoundNames.beep, volume: 0.35, speed: 0.95, delayMs: 110 },
-  { sound: SoundNames.beep, volume: 0.4, speed: 0.65, delayMs: 130 },
+  { sound: SoundNames.beep, volume: 0.45, speed: 1.3, delayMs: 220 },
+  { sound: SoundNames.beep, volume: 0.45, speed: 0.95, delayMs: 110 },
+  { sound: SoundNames.beep, volume: 0.5, speed: 0.65, delayMs: 130 },
 ];
 
 // ─── Battle items ───────────────────────────────────────────────────────────
