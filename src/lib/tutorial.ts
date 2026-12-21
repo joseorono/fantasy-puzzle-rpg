@@ -1,21 +1,25 @@
-import type { DialogueScene } from '~/types/dialogue';
-import type { TutorialTopicId } from '~/types/tutorial';
-import { NARRATOR_CHAR } from '~/constants/dialogue/characters';
+import type { DialogueScene, ScriptLine } from '~/types/dialogue';
+import type { TutorialBanter, TutorialTopicId } from '~/types/tutorial';
 import { TUTORIAL_TOPICS } from '~/constants/tutorial';
+import { buildDialogueScene } from './dialogue-scene';
 
 /**
- * Builds a narrated dialogue scene from tutorial topics, so map events reuse the exact
- * text the pause menu's Tutorial tab shows.
+ * Builds a tutorial event from tutorial topics, so map events reuse the exact text the pause
+ * menu's Tutorial tab shows. Each topic is spoken by its `teacher`, wrapped in optional banter.
  *
  * @param sceneId The scene's id; also the key it's registered under in a map's `dialogueScenes`.
- * @param topicIds Topics to narrate, in order.
- * @returns A scene with one narrator line per topic line, ids `${sceneId}-${n}`.
+ * @param topicIds Topics to teach, in order.
+ * @param banter Lines played before and after the lesson.
+ * @returns A scene with ids `${sceneId}-${n}`: intro, then every topic line, then outro.
  */
-export function buildTutorialScene(sceneId: string, topicIds: readonly TutorialTopicId[]): DialogueScene {
-  const texts = topicIds.flatMap((topicId) => TUTORIAL_TOPICS[topicId].lines);
-  return {
-    id: sceneId,
-    characters: [NARRATOR_CHAR],
-    lines: texts.map((text, index) => ({ id: `${sceneId}-${index + 1}`, speakerId: NARRATOR_CHAR.id, text })),
-  };
+export function buildTutorialScene(
+  sceneId: string,
+  topicIds: readonly TutorialTopicId[],
+  banter: TutorialBanter = {},
+): DialogueScene {
+  const lesson = topicIds.flatMap((topicId) => {
+    const { teacher, lines } = TUTORIAL_TOPICS[topicId];
+    return lines.map((text): ScriptLine => ({ speakerId: teacher, text }));
+  });
+  return buildDialogueScene(sceneId, [...(banter.intro ?? []), ...lesson, ...(banter.outro ?? [])]);
 }

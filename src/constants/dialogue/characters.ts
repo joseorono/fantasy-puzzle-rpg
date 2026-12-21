@@ -1,42 +1,44 @@
-import type { DialogueCharacter } from '~/types/dialogue';
+import type { DialogueCharacter, DialogueCharacterId } from '~/types/dialogue';
+import { CHARACTER_SPRITES } from '~/constants/party';
 
-export type DialogueCharacterId =
-  | 'innkeeper'
-  | 'witch'
-  | 'knight'
-  | 'mage'
-  | 'narrator'
-  | 'mystery'
-  | 'blacksmith'
-  | 'shopkeeper'
-  | 'trainer';
-
-export const INNKEEPER_CHAR: DialogueCharacter = {
-  id: 'innkeeper',
-  name: 'Innkeeper',
-  portrait: '/assets/portraits/innkeeper-2.png',
-  side: 'left',
-};
-
-export const WITCH_CHAR: DialogueCharacter = {
-  id: 'witch',
-  name: 'Mysterious Witch',
-  portrait: '/assets/portraits/Witch_03.png',
-  side: 'right',
-};
-
-export const KNIGHT_CHAR: DialogueCharacter = {
-  id: 'knight',
-  name: 'Sir Roland',
-  portrait: '/assets/portraits/Innkeeper_02.png',
-  side: 'left',
-};
+// ─── Party ───────────────────────────────────────────────────────────
+// Mira is the player's stand-in, so she takes the left; the rest of the table faces her.
 
 export const MAGE_CHAR: DialogueCharacter = {
   id: 'mage',
-  name: 'Elara',
-  portrait: '/assets/portraits/Witch_03.png',
+  name: 'Mira',
+  portrait: CHARACTER_SPRITES.mage.face,
+  side: 'left',
+};
+
+export const WARRIOR_CHAR: DialogueCharacter = {
+  id: 'warrior',
+  name: 'Leon',
+  portrait: CHARACTER_SPRITES.warrior.face,
   side: 'right',
+};
+
+export const ROGUE_CHAR: DialogueCharacter = {
+  id: 'rogue',
+  name: 'Robin',
+  portrait: CHARACTER_SPRITES.rogue.face,
+  side: 'right',
+};
+
+export const HEALER_CHAR: DialogueCharacter = {
+  id: 'healer',
+  name: 'Ivy',
+  portrait: CHARACTER_SPRITES.healer.face,
+  side: 'right',
+};
+
+// ─── The table ───────────────────────────────────────────────────────
+
+/** Runs the campaign: sets scenes, calls for fights, rules on the odd argument. */
+export const GM_CHAR: DialogueCharacter = {
+  id: 'gm',
+  name: 'Game Master',
+  side: 'center',
 };
 
 export const NARRATOR_CHAR: DialogueCharacter = {
@@ -48,6 +50,15 @@ export const MYSTERY_CHAR: DialogueCharacter = {
   id: 'mystery',
   name: '???',
   side: 'center',
+};
+
+// ─── Townsfolk ───────────────────────────────────────────────────────
+
+export const INNKEEPER_CHAR: DialogueCharacter = {
+  id: 'innkeeper',
+  name: 'Innkeeper',
+  portrait: '/assets/portraits/innkeeper-2.png',
+  side: 'left',
 };
 
 export const BLACKSMITH_CHAR: DialogueCharacter = {
@@ -71,14 +82,17 @@ export const TRAINER_CHAR: DialogueCharacter = {
   side: 'left',
 };
 
-export const CharacterList: DialogueCharacterId[] = [
-  'innkeeper',
-  'witch',
-  'knight',
-  'mage',
-  'narrator',
-  'mystery',
-  'blacksmith',
-  'shopkeeper',
-  'trainer',
-];
+/** Every speaker by id, for scenes authored as `ScriptLine`s. */
+export const DIALOGUE_CHARACTERS: Record<DialogueCharacterId, DialogueCharacter> = {
+  warrior: WARRIOR_CHAR,
+  rogue: ROGUE_CHAR,
+  mage: MAGE_CHAR,
+  healer: HEALER_CHAR,
+  gm: GM_CHAR,
+  narrator: NARRATOR_CHAR,
+  mystery: MYSTERY_CHAR,
+  innkeeper: INNKEEPER_CHAR,
+  blacksmith: BLACKSMITH_CHAR,
+  shopkeeper: SHOPKEEPER_CHAR,
+  trainer: TRAINER_CHAR,
+};

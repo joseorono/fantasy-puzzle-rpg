@@ -1,5 +1,19 @@
 export type DialogueSide = 'left' | 'right' | 'center';
 
+/** Every authored dialogue speaker. Party ids match `CharacterData.id`. */
+export type DialogueCharacterId =
+  | 'warrior'
+  | 'rogue'
+  | 'mage'
+  | 'healer'
+  | 'gm'
+  | 'narrator'
+  | 'mystery'
+  | 'innkeeper'
+  | 'blacksmith'
+  | 'shopkeeper'
+  | 'trainer';
+
 export interface DialogueCharacter {
   id: string;
   name?: string;
@@ -15,6 +29,13 @@ export interface DialogueLine {
   showPortrait?: boolean; // default: true
   rotate90deg?: boolean; // default: false (rotate portrait 90 degrees; assumes all portraits face right)
   // could also store additional metadata like sound effects, animation cues, etc.
+}
+
+/** A line as authored: `buildDialogueScene` assigns its id and resolves its speaker. */
+export interface ScriptLine {
+  speakerId: DialogueCharacterId;
+  text: string;
+  emotion?: string;
 }
 
 export interface DialogueScene {
