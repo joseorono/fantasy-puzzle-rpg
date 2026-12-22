@@ -30,6 +30,8 @@ interface SaveLoadMenuProps {
   onLoaded?: () => void;
   /** Takes over the load itself, for a host that has to play its exit first. */
   onLoadSlot?: (slotId: SaveSlotId) => void;
+  /** The slot being loaded while the host plays its exit: it reacts, and the others fade. */
+  chosenSlotId?: SaveSlotId | null;
 }
 
 /**
@@ -46,6 +48,7 @@ export function SaveLoadMenu({
   confirmLoad,
   onLoaded,
   onLoadSlot,
+  chosenSlotId = null,
 }: SaveLoadMenuProps) {
   const { slots } = useSaveSlots();
   const { saveToSlot, loadSlot, deleteSlot } = useSaveGameActions();
@@ -160,10 +163,14 @@ export function SaveLoadMenu({
           <SaveSlotCard
             key={slotId}
             variant={variant}
+            className={cn(
+              chosenSlotId === slotId && 'save-slot-card-wrapper--chosen',
+              chosenSlotId !== null && chosenSlotId !== slotId && 'save-slot-card-wrapper--passed-over',
+            )}
             slotId={slotId}
             save={slots[slotId]}
             mode={mode}
-            selected={selection.isSelected(slotId)}
+            selected={selection.isSelected(slotId) || chosenSlotId === slotId}
             disabled={mode === 'load' && slots[slotId] === null}
             onActivate={() => void handleActivate(slotId)}
             onDelete={slotId === 'autosave' ? undefined : () => void handleDelete(slotId)}
