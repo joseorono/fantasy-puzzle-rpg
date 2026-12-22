@@ -437,6 +437,38 @@
 
 .save-load-menu--book .save-slot-card-wrapper {
   height: 100%;
+  transition: opacity calc(var(--defeat-epilogue-press-ms, 240ms) * 0.75) ease-out;
+}
+
+/* Picking a slot: it dips under a warm wash of ink while the others fade. */
+.save-load-menu--book .save-slot-card-wrapper--passed-over {
+  opacity: 0;
+}
+
+.save-load-menu--book .save-slot-card-wrapper--chosen .save-slot-card {
+  animation: save-slot-book-press var(--defeat-epilogue-press-ms, 240ms) ease-out;
+}
+
+.save-load-menu--book .save-slot-card-wrapper--chosen .save-slot-card::after {
+  animation: save-slot-book-wash var(--defeat-epilogue-press-ms, 240ms) ease-out;
+}
+
+@keyframes save-slot-book-press {
+  0% {
+    transform: scale(0.95);
+  }
+  40% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes save-slot-book-wash {
+  40% {
+    background: rgba(190, 96, 30, 0.38);
+  }
 }
 
 .save-slot-card--book {
@@ -453,6 +485,10 @@
 .save-slot-card--book.save-slot-card--selected::after {
   inset: 0;
   background: rgba(122, 59, 30, 0.1);
+}
+
+.save-slot-card--book:active:not(.save-slot-card--disabled) {
+  transform: scale(0.98);
 }
 
 .save-slot-card--book.save-slot-card--disabled {

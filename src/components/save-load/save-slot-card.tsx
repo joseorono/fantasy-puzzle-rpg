@@ -37,6 +37,7 @@ export type SaveSlotCardVariant = NonNullable<VariantProps<typeof saveSlotCardVa
 
 interface SaveSlotCardProps {
   variant?: SaveSlotCardVariant;
+  className?: string;
   slotId: SaveSlotId;
   /** The slot's contents, or null when empty. */
   save: SaveGame | null;
@@ -102,6 +103,7 @@ function SaveSlotTimes({ summary }: { summary: SaveSummary }) {
  */
 export function SaveSlotCard({
   variant = 'scroll',
+  className,
   slotId,
   save,
   mode,
@@ -114,7 +116,7 @@ export function SaveSlotCard({
   const isBook = variant === 'book';
 
   return (
-    <ToffecBeigeCornersWrapper className="save-slot-card-wrapper" forceDisplay={selected}>
+    <ToffecBeigeCornersWrapper className={cn('save-slot-card-wrapper', className)} forceDisplay={selected}>
       <div
         role="button"
         tabIndex={disabled ? -1 : 0}
