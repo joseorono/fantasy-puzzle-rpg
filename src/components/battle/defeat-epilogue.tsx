@@ -1,53 +1,157 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AnimationEvent, CSSProperties } from 'react';
 import { cn, getRandomElement } from '~/lib/utils';
+import { SoundNames } from '~/constants/audio';
+import { BOOK_LIBRARY_IMAGE, BOOK_MAP_IMAGE } from '~/constants/magic-book';
 import { DEFEAT_EPILOGUE_TIMING } from '~/constants/defeat-epilogue';
 import { DEFEAT_GM_LINES_BY_SETTING } from '~/constants/flavor-text/defeat-lines';
 import { GM_CHAR } from '~/constants/dialogue/characters';
-import { KeyboardKeys, isConfirmKey } from '~/constants/keyboard';
+import { getNavDirection, isCancelKey, isConfirmKey } from '~/constants/keyboard';
+import type { SaveSlotId } from '~/constants/storage-keys';
+import { useKeyboardSelection } from '~/hooks/use-keyboard-selection';
+import { useSaveSlots } from '~/hooks/use-save-game';
 import { useWindowKeyDown } from '~/hooks/use-window-keydown';
+import { soundService } from '~/services/sound-service';
+import { MagicBook } from '~/components/book/magic-book';
+import { ToffecBeigeCornersWrapper } from '~/components/cursor/toffec-beige-corners-wrapper';
 import { IndigolayDivider } from '~/components/dividers/indigolay-divider';
-import type { DefeatEpiloguePhase, DefeatSetting } from '~/types/defeat-epilogue';
+import { SaveLoadMenu } from '~/components/save-load/save-load-menu';
+import { ToffecSquareButton } from '~/components/ui-custom/toffec-square-button';
+import type {
+  DefeatEpilogueChoice,
+  DefeatEpiloguePage,
+  DefeatEpiloguePhase,
+  DefeatSetting,
+} from '~/types/defeat-epilogue';
+import type { BookPlayback } from '~/types/magic-book';
+
+const PAGE_TITLES: Record<DefeatEpiloguePage, string> = {
+  menu: 'Game Over',
+  saves: 'Load a Save',
+};
+
+const CHOICES: readonly { id: DefeatEpilogueChoice; label: string; icon: string }[] = [
+  { id: 'continue', label: 'Continue', icon: '/assets/icons/indigolay/Icon_history.png' },
+  { id: 'load', label: 'Load a Save', icon: '/assets/icons/indigolay/icon-autosave.png' },
+  { id: 'main-menu', label: 'Main Menu', icon: '/assets/icons/indigolay/icon-move-to-start.png' },
+];
 
 interface DefeatEpilogueProps {
   /** Where the party fell; picks the pool the line is drawn from. */
   setting: DefeatSetting;
-  /** Called once the line has faded out and the screen is black again. */
-  onDone: () => void;
+  /** Both are called once the screen is black again. */
+  onLoadSlot: (slotId: SaveSlotId) => void;
+  onMainMenu: () => void;
 }
 
-/** Fades the defeated battle to black and lets the Game Master say a line before the title screen. */
-export function DefeatEpilogue({ setting, onDone }: DefeatEpilogueProps) {
+/**
+ * The game over screen: the Game Master's book opens on a library desk with a line about the
+ * defeat and a choice of where to go next. Saves are listed on the page after it.
+ */
+export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilogueProps) {
   const [line] = useState(() => getRandomElement(DEFEAT_GM_LINES_BY_SETTING[setting]));
   const [phase, setPhase] = useState<DefeatEpiloguePhase>('fading');
-  const [isSkipArmed, setIsSkipArmed] = useState(false);
+  const [page, setPage] = useState<DefeatEpiloguePage>('menu');
+  const [playback, setPlayback] = useState<BookPlayback | null>(null);
+  const [isInputArmed, setIsInputArmed] = useState(false);
+  /** What to do once the screen is black. */
+  const exitRef = useRef<(() => void) | null>(null);
+  const { mostRecentSlotId } = useSaveSlots();
 
-  // JS timers, not keyframes, so reduced motion drops the fades but keeps the hold and the skip delay.
+  const choices = CHOICES.filter(({ id }) => id !== 'continue' || mostRecentSlotId !== null);
+  function isChoiceDisabled(id: DefeatEpilogueChoice) {
+    return id === 'load' && mostRecentSlotId === null;
+  }
+  const selection = useKeyboardSelection(
+    choices.map(({ id }) => [{ id, disabled: isChoiceDisabled(id) }]),
+    { onMove: () => soundService.playSound(SoundNames.clickChangeTab, 0.35, 0.1, 0.05) },
+  );
+
+  const canAct = phase === 'idle' && isInputArmed;
+
   useEffect(() => {
-    if (phase !== 'speaking') return;
-    const armId = setTimeout(() => setIsSkipArmed(true), DEFEAT_EPILOGUE_TIMING.lineSkipDelayMs);
-    const holdId = setTimeout(() => setPhase('leaving'), DEFEAT_EPILOGUE_TIMING.holdMs);
+    if (phase !== 'idle') return;
+    const timeoutId = setTimeout(() => setIsInputArmed(true), DEFEAT_EPILOGUE_TIMING.pageInputDelayMs);
     return () => {
-      clearTimeout(armId);
-      clearTimeout(holdId);
+      clearTimeout(timeoutId);
+      setIsInputArmed(false);
     };
-  }, [phase]);
+  }, [phase, page]);
 
-  function skip() {
-    if (phase === 'speaking' && isSkipArmed) setPhase('leaving');
+  function leave(onBlack: () => void) {
+    exitRef.current = onBlack;
+    setPhase('leaving');
   }
 
-  useWindowKeyDown((event) => {
-    if (!isConfirmKey(event.key) && event.key !== KeyboardKeys.Escape) return;
-    event.preventDefault();
-    // The Enter that pressed Continue, if held, must not auto-repeat through the line.
-    if (!event.repeat) skip();
-  });
+  function turnPage() {
+    soundService.playSound(SoundNames.mechanicalClick, 0.5);
+    selection.clear();
+    setPlayback({ clip: 'turn', isReversed: page === 'saves' });
+    setPhase('turning');
+  }
+
+  function handleChoice(id: DefeatEpilogueChoice) {
+    if (!canAct || isChoiceDisabled(id)) return;
+    if (id === 'load') {
+      turnPage();
+    } else if (id === 'continue') {
+      if (mostRecentSlotId === null) return;
+      soundService.playSound(SoundNames.mechanicalClick, 0.5);
+      leave(() => onLoadSlot(mostRecentSlotId));
+    } else {
+      soundService.playSound(SoundNames.mechanicalClick, 0.5);
+      setPlayback({ clip: 'open', isReversed: true });
+      setPhase('closing');
+    }
+  }
+
+  function handleBack() {
+    if (canAct && page === 'saves') turnPage();
+  }
+
+  function handlePlaybackEnd() {
+    if (phase === 'closing') {
+      leave(onMainMenu);
+      return;
+    }
+    if (phase === 'turning') setPage(page === 'menu' ? 'saves' : 'menu');
+    setPlayback(null);
+    setPhase('idle');
+  }
 
   function handleAnimationEnd(event: AnimationEvent<HTMLDivElement>) {
-    if (event.animationName === 'defeat-epilogue-cover-in') setPhase('speaking');
-    if (event.animationName === 'defeat-epilogue-text-out') onDone();
+    if (event.animationName === 'defeat-epilogue-cover-in') {
+      setPlayback({ clip: 'open', isReversed: false, delayMs: DEFEAT_EPILOGUE_TIMING.bookRestMs });
+      setPhase('opening');
+    }
+    if (event.animationName === 'defeat-epilogue-scene-out') exitRef.current?.();
   }
+
+  // The saves page drives its own list; this only takes it back to the menu.
+  useWindowKeyDown((event) => {
+    if (event.defaultPrevented) return;
+    if (page === 'saves') {
+      if (!isCancelKey(event.key)) return;
+      event.preventDefault();
+      if (!event.repeat) handleBack();
+      return;
+    }
+
+    const direction = getNavDirection(event.key);
+    if (direction === 'up' || direction === 'down') {
+      event.preventDefault();
+      if (canAct) selection.move(direction);
+    } else if (isConfirmKey(event.key)) {
+      event.preventDefault();
+      if (event.repeat || selection.selectedId === null) return;
+      handleChoice(selection.selectedId as DefeatEpilogueChoice);
+    }
+  });
+
+  const isTurningAway = phase === 'turning' || phase === 'closing';
+  // Leaving by Main Menu: the book is already shut, so there is no page to write on.
+  const isBookShut = phase === 'leaving' && playback !== null;
+  const hasContent = phase === 'idle' || isTurningAway || (phase === 'leaving' && !isBookShut);
 
   return (
     <div
@@ -55,21 +159,105 @@ export function DefeatEpilogue({ setting, onDone }: DefeatEpilogueProps) {
       style={
         {
           '--defeat-epilogue-cover-ms': `${DEFEAT_EPILOGUE_TIMING.fadeToBlackMs}ms`,
-          '--defeat-epilogue-text-ms': `${DEFEAT_EPILOGUE_TIMING.textFadeMs}ms`,
+          '--defeat-epilogue-scene-ms': `${DEFEAT_EPILOGUE_TIMING.sceneFadeMs}ms`,
+          '--defeat-epilogue-page-in-ms': `${DEFEAT_EPILOGUE_TIMING.pageFadeInMs}ms`,
+          '--defeat-epilogue-page-out-ms': `${DEFEAT_EPILOGUE_TIMING.pageFadeOutMs}ms`,
         } as CSSProperties
       }
       onAnimationEnd={handleAnimationEnd}
-      onClick={skip}
-      role="status"
-      aria-live="polite"
+      role="dialog"
+      aria-label="Game over"
     >
       {phase !== 'fading' && (
-        <div className={cn('defeat-epilogue__text', phase === 'leaving' && 'defeat-epilogue__text--leaving')}>
-          <p className="defeat-epilogue__speaker pixel-font">{GM_CHAR.name}</p>
-          <IndigolayDivider variant="defeat" className="my-2" />
-          <p className="defeat-epilogue__line pixel-font">{line}</p>
+        <div className={cn('defeat-epilogue__scene', phase === 'leaving' && 'defeat-epilogue__scene--leaving')}>
+          <img src={BOOK_LIBRARY_IMAGE} alt="" className="defeat-epilogue__library" draggable={false} />
+          <div className="defeat-epilogue__dim" />
+
+          <MagicBook playback={playback} onPlaybackEnd={handlePlaybackEnd} className="defeat-epilogue__book">
+            {hasContent && (
+              <div
+                key={page}
+                className={cn(
+                  'defeat-epilogue__content',
+                  isTurningAway && 'defeat-epilogue__content--leaving',
+                  !canAct && 'defeat-epilogue__content--inert',
+                )}
+              >
+                <h2 className="defeat-epilogue__banner title-sign title-sign--large title-sign--text-gold indigolay-art">
+                  <span className="title-sign__text pixel-font">{PAGE_TITLES[page]}</span>
+                </h2>
+
+                {page === 'menu' && (
+                  <>
+                    <div className="defeat-epilogue__page defeat-epilogue__page--left">
+                      <img src={BOOK_MAP_IMAGE} alt="" className="defeat-epilogue__map" draggable={false} />
+                      <GameMasterLine line={line} />
+                    </div>
+
+                    <div className="defeat-epilogue__page defeat-epilogue__page--right">
+                      {/* Narrow windows only show this page, so the line comes along. */}
+                      <div className="defeat-epilogue__narrow-line" aria-hidden>
+                        <GameMasterLine line={line} />
+                      </div>
+                      {choices.map(({ id, label, icon }) => (
+                        <ToffecBeigeCornersWrapper
+                          key={id}
+                          forceDisplay={selection.isSelected(id)}
+                          className="defeat-epilogue__choice-corners"
+                        >
+                          <button
+                            type="button"
+                            className="defeat-epilogue__choice pixel-font"
+                            disabled={isChoiceDisabled(id)}
+                            onClick={() => handleChoice(id)}
+                          >
+                            <img src={icon} alt="" className="defeat-epilogue__choice-icon" />
+                            {label}
+                          </button>
+                        </ToffecBeigeCornersWrapper>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {page === 'saves' && (
+                  <>
+                    <div className="defeat-epilogue__saves">
+                      <SaveLoadMenu
+                        variant="book"
+                        mode="load"
+                        keyboardActive={canAct}
+                        onLoadSlot={(slotId) => {
+                          if (!canAct) return;
+                          soundService.playSound(SoundNames.mechanicalClick, 0.5);
+                          leave(() => onLoadSlot(slotId));
+                        }}
+                      />
+                    </div>
+                    <ToffecSquareButton
+                      className="defeat-epilogue__back"
+                      variant="medieval1"
+                      hasBg
+                      aria-label="Back"
+                      onClick={handleBack}
+                    />
+                  </>
+                )}
+              </div>
+            )}
+          </MagicBook>
         </div>
       )}
     </div>
+  );
+}
+
+function GameMasterLine({ line }: { line: string }) {
+  return (
+    <>
+      <p className="defeat-epilogue__speaker pixel-font">{GM_CHAR.name}</p>
+      <IndigolayDivider variant="bronze" className="my-2" />
+      <p className="defeat-epilogue__line pixel-font">{line}</p>
+    </>
   );
 }
