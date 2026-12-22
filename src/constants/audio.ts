@@ -259,6 +259,13 @@ export const GAME_OVER_SOUND: SoundNames | null = SoundNames.gameOver;
 export const GAME_OVER_SOUND_VOLUME = 0.8;
 
 /**
+ * Played as the game over book opens, closes or turns a page. A stand-in: there is no page or
+ * book sound in the project yet. Set to `null` to disable.
+ */
+export const BOOK_MOVE_SOUND: SoundNames | null = SoundNames.clickChangeTab;
+export const BOOK_MOVE_SOUND_VOLUME = 0.5;
+
+/**
  * Fanfare played when the party wins, as the combat music cuts out — the classic JRPG
  * victory sting. One-shot: the star-rating tally clicks play over its tail. Set to
  * `null` to disable.
