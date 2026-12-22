@@ -29,6 +29,7 @@
 - [ ] Game over book (`magic-book.tsx`) — interim wired: `BOOK_MOVE_SOUND` → `clickChangeTab` for every book movement; split it per movement once the real sounds exist (same assets as the [journal](#save--load-sounds)):
   - [ ] Book opening (0.9s animation) and closing (Main Menu)
   - [ ] Page turn (0.65s animation, to and from the saves page)
+  - [ ] Page riffle when loading a save (0.8s; interim: the placeholder ticks once per flip, 4 in a row)
 - [ ] Map:
   - [x] Bzzt - bad tile noise (`wrong` via `BAD_TILE_SOUND`, plays on wall bumps)
   - [x] Contextual menus play `mechanicalClick` at low volume (`CONTEXT_MENU_SOUND` — menu open + action buttons in `node-interaction-menu.tsx`)
@@ -163,7 +164,7 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
    - Defeat: the combat music cuts out and `gameOver` plays. Victory: the combat music cuts out and
      `victoryFanfare` plays, then the rating tally clicks over its tail.
    - Game over book: `BOOK_MOVE_SOUND` (`clickChangeTab`, placeholder) as it opens, closes or turns a
-     page; its choices play `mechanicalClick`, arrow-key moves play `clickChangeTab`, and loading a
+     page, and four quick ones as the pages riffle on loading; its choices play `mechanicalClick`, arrow-key moves play `clickChangeTab`, and loading a
      save plays `loadChime`.
    - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`uncork`) on 3×3 explosions.
    - Row/Column Clear: `LINE_CLEAR_SOUND` (`metalSharpening`) ahead of the match SFX.
@@ -234,6 +235,7 @@ Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior s
 | --- | --- | --- |
 | Book open/close (journal + game over) | Hardcover thump, cover creak; under ~0.9s to fit the game over animation | "book close thump", "hardcover book open", "book cover creak" |
 | Page turn (journal + game over) | Soft single page flip; under ~0.65s | "page turn soft", "book page flip", "paper turn" |
+| Page riffle (game over, loading a save) | Several pages flicked past in one go; ~0.8s | "pages riffle", "flipping through book", "book pages flick" |
 | Quill writing | Scratchy quill strokes, short and long versions | "quill writing", "pen scratching paper", "writing parchment" |
 | Page tear | Single page torn out, not too violent | "page tear", "paper rip single", "tear out page" |
 
