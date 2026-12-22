@@ -476,6 +476,11 @@
   gap: 0.7cqw;
 }
 
+/* Four two-digit levels have to share one line. */
+.save-slot-card--book .save-slot-card__party {
+  gap: 0.3rem;
+}
+
 .save-slot-card--book .save-slot-card__side {
   display: block;
   padding: 0;

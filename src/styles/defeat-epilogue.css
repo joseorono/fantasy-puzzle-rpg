@@ -25,8 +25,17 @@
   /* The room left inside the window frame. */
   --stage-width: calc(100vw - 2 * var(--frame-thickness, 0px) - 1rem);
   --stage-height: calc(100dvh - 2 * var(--frame-thickness, 0px) - 0.5rem);
-  /* Largest book that fits both ways, in the art's 1464:985 proportions. */
-  --book-width: min(var(--stage-width), calc(var(--stage-height) * 1.4863), 76rem);
+  /* The animation frames' own width: any larger and the art is stretched and goes soft. */
+  --book-max-width: 732px;
+  /* Smaller windows keep some library around the book, until its text would stop fitting (40rem);
+     past that it takes whatever room there is. 1.4863 is the art's 1464:985. */
+  --book-width: min(
+    var(--book-max-width),
+    var(--stage-width),
+    calc(var(--stage-height) * 1.4863),
+    max(40rem, 78vw),
+    max(40rem, calc(70dvh * 1.4863))
+  );
 
   position: absolute;
   inset: 0;
@@ -159,7 +168,7 @@
 /* Dark ink: .pixel-font's offset shadow only muddies it on parchment. */
 .defeat-epilogue__speaker.pixel-font {
   margin: 0;
-  font-size: clamp(8px, 1cqw, 12px);
+  font-size: max(8px, 1.2cqw);
   letter-spacing: 0.1em;
   text-align: center;
   text-transform: uppercase;
@@ -169,7 +178,7 @@
 
 .defeat-epilogue__line.pixel-font {
   margin: 0;
-  font-size: clamp(8px, 1.1cqw, 13px);
+  font-size: max(8px, 1.3cqw);
   line-height: 1.8;
   text-align: center;
   text-shadow: none;
@@ -208,7 +217,7 @@
   border-image-repeat: stretch;
   background: none;
   image-rendering: auto;
-  font-size: clamp(8px, 1.15cqw, 14px);
+  font-size: max(8px, 1.25cqw);
   white-space: nowrap;
   text-shadow: 1px 1px 0 rgba(40, 10, 8, 0.8);
   color: #f1e4c3;
@@ -247,11 +256,11 @@
 
 /* ── Narrow windows ── */
 
-/* Two pages would be unreadable, so the book grows until its right page fills the window and
+/* Two pages would be unreadable, so the book runs past the window's edges, up to its full size, and
    slides over to centre on it (the page's middle is at 71.75%). */
 @media (max-width: 40rem) {
   .defeat-epilogue__scene {
-    --book-width: calc(var(--stage-width) / 0.4);
+    --book-width: min(var(--book-max-width), calc(var(--stage-width) / 0.4));
   }
 
   .defeat-epilogue__book {
