@@ -3,6 +3,15 @@ import { getCachedImage } from '~/lib/image-cache';
 import type { BookClip } from '~/types/magic-book';
 
 /**
+ * How long a clip takes from start to finish, every pass included.
+ *
+ * @param clip The clip being played.
+ */
+export function getBookClipLength(clip: BookClip): number {
+  return clip.durationMs * (clip.passes ?? 1);
+}
+
+/**
  * Which frame of a clip shows at a given moment. Holds the first frame before the clip starts
  * and the last one after it ends.
  *
@@ -12,7 +21,8 @@ import type { BookClip } from '~/types/magic-book';
  */
 export function getBookClipFrame(elapsedMs: number, clip: BookClip, isReversed: boolean): number {
   const lastFrame = clip.frameCount - 1;
-  const step = Math.floor((elapsedMs / clip.durationMs) * clip.frameCount);
+  const passElapsedMs = elapsedMs < getBookClipLength(clip) ? elapsedMs % clip.durationMs : clip.durationMs;
+  const step = Math.floor((passElapsedMs / clip.durationMs) * clip.frameCount);
   const frame = Math.min(lastFrame, Math.max(0, step));
   return isReversed ? lastFrame - frame : frame;
 }

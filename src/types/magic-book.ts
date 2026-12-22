@@ -5,9 +5,11 @@ export interface BookClip {
   cols: number;
   /** One pass through every frame. */
   durationMs: number;
+  /** Passes played back to back. Default 1. */
+  passes?: number;
 }
 
-export type BookClipName = 'open' | 'turn';
+export type BookClipName = 'open' | 'turn' | 'riffle';
 
 /** A single run of a clip. A new object starts a new run. */
 export interface BookPlayback {
