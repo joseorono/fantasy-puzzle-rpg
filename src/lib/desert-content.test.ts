@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAP_REGISTRY } from '~/constants/maps';
+import { PHARAOHS_TOMB } from '~/constants/dungeons';
 import { MAX_ENEMIES_PER_BATTLE } from '~/constants/party';
 import { buildWalkableMask, isMaskWalkable } from './tilemap-collision';
 import { findDialogueTriggerAt, findFloorLootAt, findNodeAt, getNodePositions } from './map-content';
@@ -31,8 +32,8 @@ describe('Desert gates', () => {
 
   it('open the main path one zone at a time', () => {
     const steps: [string[], string, string][] = [
-      [[], 'desert_treasure_3', 'desert_town_2'],
-      [[canyon], 'desert_town_2', 'desert_town_3'],
+      [[], 'desert_treasure_3', 'desert_dungeon_1'],
+      [[canyon], 'desert_dungeon_1', 'desert_town_3'],
       [[canyon, pass], 'desert_town_3', 'desert_treasure_7'],
       [[canyon, pass, obelisks], 'desert_treasure_8', 'desert_next_map'],
       [[canyon, pass, obelisks, guardian], 'desert_next_map', 'desert_treasure_5'],
@@ -81,8 +82,11 @@ describe('Desert content', () => {
     }
   });
 
-  it('fields 3 to 4 distinct enemies per fight', () => {
-    for (const { enemies } of Object.values(desert.encounters ?? {})) {
+  it('fields 3 to 4 distinct enemies per fight, on the map and in the tomb', () => {
+    const tombFights = PHARAOHS_TOMB.floors.flatMap((floor) =>
+      floor.events.flatMap((event) => (event.type === 'combat' ? [event.encounter] : [])),
+    );
+    for (const { enemies } of [...Object.values(desert.encounters ?? {}), ...tombFights]) {
       expect(enemies.length).toBeGreaterThanOrEqual(3);
       expect(enemies.length).toBeLessThanOrEqual(MAX_ENEMIES_PER_BATTLE);
       expect(new Set(enemies.map((enemy) => enemy.id)).size).toBe(enemies.length);

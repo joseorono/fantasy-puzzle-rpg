@@ -153,6 +153,19 @@ export const DESERT_NODES: InteractiveMapNode[] = [
     blocksMovement: false,
     description: 'The dead stand guard between two holes in the wall',
   },
+  // Both holes in the ruins’ south wall lead into the same tomb.
+  {
+    id: 'desert_dungeon_1',
+    type: 'Dungeon',
+    position: [
+      { row: 29, col: 24 },
+      { row: 29, col: 35 },
+    ],
+    name: 'Pharaoh’s Tomb',
+    dungeonId: 'pharaohs-tomb',
+    blocksMovement: false,
+    description: 'A hole broken through the ruins’ wall. The air inside is cold',
+  },
   {
     id: 'desert_battle_10',
     type: 'Battle',

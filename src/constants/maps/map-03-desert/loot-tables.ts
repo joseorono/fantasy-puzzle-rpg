@@ -244,3 +244,62 @@ export const OBELISK_HOARD_LOOT: LootTable = {
     probability: 1 as ProbabilityNumber,
   },
 };
+
+/**
+ * Loot table for the Offering Room chest, the breather before the boss of the Pharaoh’s Tomb
+ */
+export const TOMB_OFFERING_LOOT: LootTable = {
+  equipableItems: [],
+  consumableItems: [
+    {
+      item: ConsumableItems.find((item) => item.id === 'high-potion')!,
+      probability: 1 as ProbabilityNumber,
+    },
+    {
+      item: ConsumableItems.find((item) => item.id === 'energy-potion')!,
+      probability: 1 as ProbabilityNumber,
+    },
+    {
+      item: ConsumableItems.find((item) => item.id === 'row-clear')!,
+      probability: 1 as ProbabilityNumber,
+    },
+  ],
+  resources: {
+    item: {
+      coins: 300,
+      gold: 0,
+      copper: 0,
+      silver: 4,
+      iron: 4,
+    },
+    probability: 1 as ProbabilityNumber,
+  },
+};
+
+/**
+ * Loot table for the Royal Chamber chest, behind the Pharaoh
+ */
+export const PHARAOHS_TREASURE_LOOT: LootTable = {
+  equipableItems: [
+    {
+      item: EquipmentItems.find((item) => item.id === 'golden-plate-armor')!,
+      probability: 1 as ProbabilityNumber,
+    },
+  ],
+  consumableItems: [
+    {
+      item: ConsumableItems.find((item) => item.id === 'energy-potion')!,
+      probability: 1 as ProbabilityNumber,
+    },
+  ],
+  resources: {
+    item: {
+      coins: 600,
+      gold: 4,
+      copper: 0,
+      silver: 6,
+      iron: 0,
+    },
+    probability: 1 as ProbabilityNumber,
+  },
+};
