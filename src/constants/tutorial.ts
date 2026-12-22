@@ -9,7 +9,7 @@ export const TUTORIAL_TOPICS: Record<TutorialTopicId, TutorialTopic> = {
     teacher: 'mage',
     lines: [
       'Move with WASD or the arrow keys. Hold Shift to run.',
-      'Step on a marker to fight, open a chest, or travel.',
+      'Step on a marker, then press Enter to fight, open a chest, or travel.',
       'Tab shows the map. Esc opens the menu. H or ? reopens these tutorials.',
     ],
   },

@@ -15,6 +15,9 @@ export const KeyboardKeys = {
   Tutorial: '?',
   /** Opens and closes the map overview. Its focus traversal is suppressed only when it does. */
   Tab: 'Tab',
+  /** Step through a menu's actions where the arrows and WASD are taken, as on the map. */
+  CyclePrevious: 'q',
+  CycleNext: 'e',
   ArrowUp: 'ArrowUp',
   ArrowDown: 'ArrowDown',
   ArrowLeft: 'ArrowLeft',
@@ -65,6 +68,14 @@ export function isTutorialKey(key: string): boolean {
 /** Whether a key toggles the map overview. */
 export function isMinimapKey(key: string): boolean {
   return key === KeyboardKeys.Tab;
+}
+
+/** The step a key takes through a menu's actions: Q back, E forward, `null` for any other key. */
+export function getCycleStep(key: string): 1 | -1 | null {
+  const normalized = key.toLowerCase();
+  if (normalized === KeyboardKeys.CycleNext) return 1;
+  if (normalized === KeyboardKeys.CyclePrevious) return -1;
+  return null;
 }
 
 /** Whether a key confirms/activates the current selection (Enter or Space). */
