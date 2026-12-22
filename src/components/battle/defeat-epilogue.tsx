@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { AnimationEvent, CSSProperties } from 'react';
+import type { AnimationEvent, CSSProperties, KeyboardEvent } from 'react';
 import { cn, getRandomElement } from '~/lib/utils';
 import { SoundNames } from '~/constants/audio';
 import { BOOK_LIBRARY_IMAGE, BOOK_MAP_IMAGE } from '~/constants/magic-book';
@@ -157,15 +157,33 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
     if (event.animationName === 'defeat-epilogue-scene-out') exitRef.current?.();
   }
 
-  // The saves page drives its own list; this only takes it back to the menu.
-  useWindowKeyDown((event) => {
-    if (event.defaultPrevented) return;
-    if (page === 'saves') {
+  /**
+   * Enter and Space belong to the focused button, not to the arrow-key selection the window handlers
+   * act on. Moving that selection drops the focus, so the two never disagree.
+   */
+  function handleButtonKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    const direction = getNavDirection(event.key);
+    if (direction === 'up' || direction === 'down') event.currentTarget.blur();
+    if (!isConfirmKey(event.key)) return;
+    event.stopPropagation();
+    if (event.repeat) event.preventDefault();
+  }
+
+  // Claimed in the capture phase: the pause menu's own cancel binding would otherwise take the key first.
+  useWindowKeyDown(
+    (event) => {
       if (!isCancelKey(event.key)) return;
       event.preventDefault();
+      event.stopImmediatePropagation();
       if (!event.repeat) handleBack();
-      return;
-    }
+    },
+    page === 'saves',
+    { capture: true },
+  );
+
+  // The saves page drives its own list.
+  useWindowKeyDown((event) => {
+    if (event.defaultPrevented || page !== 'menu') return;
 
     const direction = getNavDirection(event.key);
     if (direction === 'up' || direction === 'down') {
@@ -249,6 +267,7 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
                             className="defeat-epilogue__choice pixel-font"
                             disabled={isChoiceDisabled(id)}
                             onClick={() => handleChoice(id)}
+                            onKeyDown={handleButtonKeyDown}
                           >
                             <img src={icon} alt="" className="defeat-epilogue__choice-icon" />
                             {label}
@@ -276,6 +295,7 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
                       hasBg
                       aria-label="Back"
                       onClick={handleBack}
+                      onKeyDown={handleButtonKeyDown}
                     />
                   </>
                 )}

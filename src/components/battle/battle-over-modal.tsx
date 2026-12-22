@@ -225,7 +225,10 @@ export function BattleOverModal() {
         // still mounted. The load replaces everything else, and the next battle re-arms itself.
         <DefeatEpilogue
           setting={isBossFight ? 'boss' : isInDungeonRun ? 'dungeon' : 'map'}
-          onLoadSlot={loadSlot}
+          onLoadSlot={(slotId) => {
+            // The save is gone: leave for the title screen rather than stay on black.
+            if (!loadSlot(slotId)) finishDefeat();
+          }}
           onMainMenu={finishDefeat}
         />
       )}

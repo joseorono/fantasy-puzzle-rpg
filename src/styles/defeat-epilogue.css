@@ -290,7 +290,8 @@
   width: 73.5%;
 }
 
-.defeat-epilogue__back {
+/* Both classes, to beat the button's own `position: relative`. */
+.defeat-epilogue__back.toffec-square-btn {
   position: absolute;
   top: 15%;
   right: 3.5%;
@@ -328,7 +329,7 @@
     width: 34.5%;
   }
 
-  .defeat-epilogue__back {
+  .defeat-epilogue__back.toffec-square-btn {
     top: 17%;
     right: 9.5%;
   }

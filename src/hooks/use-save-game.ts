@@ -78,10 +78,12 @@ export function useSaveGameActions() {
    * Under `DEBUG_MODE` it is then re-seeded with a single debug entry, which is what keeps
    * the map's back button visible — it hides itself when `canGoBack()` is false. For players
    * the map is the entry view with nothing behind it, so the button stays hidden.
+   *
+   * @returns Whether the slot held a save. Another tab may have cleared it since it was picked.
    */
-  function loadSlot(slotId: SaveSlotId): void {
+  function loadSlot(slotId: SaveSlotId): boolean {
     const save = store.get(saveSlotAtoms[slotId]);
-    if (!save) return;
+    if (!save) return false;
 
     store.set(resetDungeonRunAtom);
     hydrateGameFromSave(save);
@@ -96,6 +98,7 @@ export function useSaveGameActions() {
     }
     store.set(isGameStartedAtom, true);
     soundService.playSound(SoundNames.loadChime, 0.7);
+    return true;
   }
 
   /** Empties a slot, removing its localStorage key entirely. */
