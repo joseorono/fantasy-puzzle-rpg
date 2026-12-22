@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { cn } from '~/lib/utils';
 import { getCachedImage, isImageReady } from '~/lib/image-cache';
-import { getBookClipFrame, getBookFrameOrigin } from '~/lib/magic-book';
+import { getBookClipFrame, getBookClipLength, getBookFrameOrigin } from '~/lib/magic-book';
 import { isReducedMotion } from '~/lib/reduced-motion';
 import { BOOK_CLIPS, BOOK_FRAME_HEIGHT_PX, BOOK_FRAME_WIDTH_PX, BOOK_OPEN_IMAGE } from '~/constants/magic-book';
 import { BOOK_MOVE_SOUND, BOOK_MOVE_SOUND_VOLUME } from '~/constants/audio';
@@ -32,6 +32,7 @@ export function MagicBook({ playback, onPlaybackEnd, className, children }: Magi
 
     const { isReversed, delayMs = 0 } = playback;
     const clip = BOOK_CLIPS[playback.clip];
+    const lengthMs = getBookClipLength(clip);
     const sheet = getCachedImage(clip.sheet);
 
     let drawnFrame = -1;
@@ -57,23 +58,23 @@ export function MagicBook({ playback, onPlaybackEnd, className, children }: Magi
     // Without a sheet to draw there is nothing to wait for: go straight to the end.
     const isReady = isImageReady(sheet);
     if (!isReady || isReducedMotion()) {
-      if (isReady) draw(clip.durationMs);
+      if (isReady) draw(lengthMs);
       onPlaybackEndRef.current();
       return;
     }
 
     const startMs = performance.now() + delayMs;
-    let hasSounded = false;
+    let soundedPasses = 0;
     let rafId = 0;
 
     function tick(nowMs: number) {
       const elapsedMs = nowMs - startMs;
-      if (elapsedMs >= 0 && !hasSounded) {
-        hasSounded = true;
+      if (elapsedMs >= soundedPasses * clip.durationMs && elapsedMs < lengthMs) {
+        soundedPasses = Math.floor(elapsedMs / clip.durationMs) + 1;
         if (BOOK_MOVE_SOUND) soundService.playSound(BOOK_MOVE_SOUND, BOOK_MOVE_SOUND_VOLUME, 0.05, 0.05);
       }
       draw(elapsedMs);
-      if (elapsedMs >= clip.durationMs) {
+      if (elapsedMs >= lengthMs) {
         onPlaybackEndRef.current();
         return;
       }
