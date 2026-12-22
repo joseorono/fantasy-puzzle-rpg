@@ -32,16 +32,8 @@ import { IndigolayDivider } from '~/components/dividers/indigolay-divider';
 import { SparkleLayer } from '~/components/effects/sparkle-layer';
 import { DefeatEpilogue } from '~/components/battle/defeat-epilogue';
 import { soundService } from '~/services/sound-service';
-import {
-  GAME_OVER_SOUND,
-  GAME_OVER_SOUND_VOLUME,
-  VICTORY_FANFARE_SOUND,
-  VICTORY_FANFARE_VOLUME,
-  SoundNames,
-} from '~/constants/audio';
+import { GAME_OVER_SOUND, GAME_OVER_SOUND_VOLUME, VICTORY_FANFARE_SOUND, VICTORY_FANFARE_VOLUME, SoundNames } from '~/constants/audio';
 import { DEFEAT_EPILOGUE_TIMING } from '~/constants/defeat-epilogue';
-import { useSaveGameActions } from '~/hooks/use-save-game';
-import { warmUpBookClips } from '~/lib/magic-book';
 
 export function BattleOverModal() {
   const gameStatus = useAtomValue(gameStatusAtom);
@@ -62,7 +54,6 @@ export function BattleOverModal() {
   const setGameStarted = useSetAtom(isGameStartedAtom);
   const { goToBattleRewards, reset: resetRouter } = useRouterActions();
   const { syncBattleHp, fullyHealParty } = usePartyActions();
-  const { loadSlot } = useSaveGameActions();
 
   // On victory, show the arcade rating first; the VICTORY card follows once dismissed.
   const [victoryPhase, setVictoryPhase] = useState<'rating' | 'summary'>('rating');
@@ -70,7 +61,7 @@ export function BattleOverModal() {
   const ratingRef = useRef<BattleRatingResult | null>(null);
   // handleContinue grants loot and navigates, so held-Enter auto-repeat must not run it twice.
   const hasContinuedRef = useRef(false);
-  // Defeat fades to black, then the game over book asks where to go next.
+  // Defeat fades to black for a Game Master line before the reset drops the player on the title.
   const [isEpilogueShown, setIsEpilogueShown] = useState(false);
   // The DEFEAT card shows up mid-fight with Continue over the board, so Continue and Enter are
   // ignored until this arms; tile clicks still landing as the party falls can't dismiss it unseen.
@@ -83,14 +74,12 @@ export function BattleOverModal() {
     if (gameStatus !== 'won' && gameStatus !== 'lost') return;
     soundService.stopMusic(SoundNames.combatMusic);
     if (gameStatus === 'lost' && GAME_OVER_SOUND) soundService.playSound(GAME_OVER_SOUND, GAME_OVER_SOUND_VOLUME);
-    if (gameStatus === 'won' && VICTORY_FANFARE_SOUND)
-      soundService.playSound(VICTORY_FANFARE_SOUND, VICTORY_FANFARE_VOLUME);
+    if (gameStatus === 'won' && VICTORY_FANFARE_SOUND) soundService.playSound(VICTORY_FANFARE_SOUND, VICTORY_FANFARE_VOLUME);
   }, [gameStatus]);
 
   // A JS timer, not the fade-in's animationend, so reduced motion can't shrink the delay to 1ms.
   useEffect(() => {
     if (gameStatus !== 'lost') return;
-    warmUpBookClips();
     const timeoutId = setTimeout(() => setIsDefeatInputArmed(true), DEFEAT_EPILOGUE_TIMING.cardInputDelayMs);
     return () => clearTimeout(timeoutId);
   }, [gameStatus]);
@@ -221,13 +210,7 @@ export function BattleOverModal() {
       </div>
 
       {isEpilogueShown && (
-        // Loading doesn't reset the battle: that would set the lost fight playing again while it's
-        // still mounted. The load replaces everything else, and the next battle re-arms itself.
-        <DefeatEpilogue
-          setting={isBossFight ? 'boss' : isInDungeonRun ? 'dungeon' : 'map'}
-          onLoadSlot={loadSlot}
-          onMainMenu={finishDefeat}
-        />
+        <DefeatEpilogue setting={isBossFight ? 'boss' : isInDungeonRun ? 'dungeon' : 'map'} onDone={finishDefeat} />
       )}
     </div>
   );

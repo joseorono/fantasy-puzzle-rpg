@@ -1,10 +1,8 @@
 import { useRef, useState } from 'react';
-import { useAtom } from 'jotai';
 import { soundService } from '~/services/sound-service';
 import { SoundNames } from '~/constants/audio';
 import { isConfirmKey } from '~/constants/keyboard';
 import { useWindowKeyDown } from '~/hooks/use-window-keydown';
-import { isPressStartDismissedAtom } from '~/stores/app-atoms';
 import { MainMenu } from './main-menu';
 
 interface StartMenuProps {
@@ -12,9 +10,7 @@ interface StartMenuProps {
 }
 
 export function StartMenu({ onStartClick }: StartMenuProps) {
-  const [showMainMenu, setShowMainMenu] = useAtom(isPressStartDismissedAtom);
-  // Coming back from a game over, which ends on black: fade the menu in from it.
-  const [isReturning] = useState(showMainMenu);
+  const [showMainMenu, setShowMainMenu] = useState(false);
   const hasStartedRef = useRef(false);
 
   // Guarded so the button click, Enter/Space keydown, and focus activation
@@ -36,12 +32,7 @@ export function StartMenu({ onStartClick }: StartMenuProps) {
 
   // Load and Credits are handled inside the menu itself, so only New Game bubbles up.
   if (showMainMenu) {
-    return (
-      <>
-        <MainMenu onNewGame={onStartClick} />
-        {isReturning && <div className="start-menu__cover start-menu__cover--over-menu" />}
-      </>
-    );
+    return <MainMenu onNewGame={onStartClick} />;
   }
 
   return (

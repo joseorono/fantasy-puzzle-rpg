@@ -7,16 +7,13 @@ import { useKeyboardSelection } from '~/hooks/use-keyboard-selection';
 import { useSaveGameActions, useSaveSlots } from '~/hooks/use-save-game';
 import { useWindowKeyDown } from '~/hooks/use-window-keydown';
 import { soundService } from '~/services/sound-service';
-import { cn } from '~/lib/utils';
-import { SaveSlotCard, type SaveSlotCardVariant } from './save-slot-card';
+import { SaveSlotCard } from './save-slot-card';
 import { FrostyRpgIcon } from '../sprite-icons/frost-icons';
 
 /** Load offers the autosave first — it's usually the newest thing on disk. */
 const LOAD_SLOT_ORDER: readonly SaveSlotId[] = ['autosave', ...MANUAL_SAVE_SLOT_IDS];
 
 interface SaveLoadMenuProps {
-  /** `scroll` lists scrolls on a board; `book` writes the slots onto an open book, two per page. */
-  variant?: SaveSlotCardVariant;
   mode: 'save' | 'load';
   /** Host's title (e.g. a NarikHeading), rendered in one bottom-aligned row with the hint. */
   heading?: React.ReactNode;
@@ -28,10 +25,6 @@ interface SaveLoadMenuProps {
   confirmLoad?: boolean;
   /** Fired after a successful load, so the host can close itself. */
   onLoaded?: () => void;
-  /** Takes over the load itself, for a host that has to play its exit first. */
-  onLoadSlot?: (slotId: SaveSlotId) => void;
-  /** The slot being loaded while the host plays its exit: it reacts, and the others fade. */
-  chosenSlotId?: SaveSlotId | null;
 }
 
 /**
@@ -40,15 +33,12 @@ interface SaveLoadMenuProps {
  * autosave. Destructive actions (overwrite, load-over-progress, delete) all confirm.
  */
 export function SaveLoadMenu({
-  variant = 'scroll',
   mode,
   heading,
   keyboardActive = false,
   onExitToSidebar,
   confirmLoad,
   onLoaded,
-  onLoadSlot,
-  chosenSlotId = null,
 }: SaveLoadMenuProps) {
   const { slots } = useSaveSlots();
   const { saveToSlot, loadSlot, deleteSlot } = useSaveGameActions();
@@ -95,11 +85,6 @@ export function SaveLoadMenu({
         variant: 'danger',
       });
       if (!ok) return;
-    }
-
-    if (onLoadSlot) {
-      onLoadSlot(slotId);
-      return;
     }
 
     loadSlot(slotId);
@@ -149,28 +134,21 @@ export function SaveLoadMenu({
   }, keyboardActive);
 
   return (
-    <div className={cn('save-load-menu', variant === 'book' && 'save-load-menu--book')}>
-      {variant !== 'book' && (
-        <div className="save-load-menu__header">
-          <span className="save-load-menu__title">{heading}</span>
-          <p className="save-load-menu__hint pixel-font">
-            {mode === 'save' ? 'Choose a slot to save your progress.' : 'Choose a save to load.'}
-          </p>
-        </div>
-      )}
+    <div className="save-load-menu">
+      <div className="save-load-menu__header">
+        <span className="save-load-menu__title">{heading}</span>
+        <p className="save-load-menu__hint pixel-font">
+          {mode === 'save' ? 'Choose a slot to save your progress.' : 'Choose a save to load.'}
+        </p>
+      </div>
       <div className="save-load-menu__list">
         {slotIds.map((slotId) => (
           <SaveSlotCard
             key={slotId}
-            variant={variant}
-            className={cn(
-              chosenSlotId === slotId && 'save-slot-card-wrapper--chosen',
-              chosenSlotId !== null && chosenSlotId !== slotId && 'save-slot-card-wrapper--passed-over',
-            )}
             slotId={slotId}
             save={slots[slotId]}
             mode={mode}
-            selected={selection.isSelected(slotId) || chosenSlotId === slotId}
+            selected={selection.isSelected(slotId)}
             disabled={mode === 'load' && slots[slotId] === null}
             onActivate={() => void handleActivate(slotId)}
             onDelete={slotId === 'autosave' ? undefined : () => void handleDelete(slotId)}

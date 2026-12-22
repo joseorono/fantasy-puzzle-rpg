@@ -1,9 +1,8 @@
-import { cva, type VariantProps } from 'class-variance-authority';
 import { CHARACTER_COLORS, CHARACTER_ICONS } from '~/constants/party';
 import { RESOURCE_DISPLAY_ORDER, RESOURCE_ICON_NAMES, RESOURCE_LABELS } from '~/constants/resources';
 import { SAVE_SLOT_LABELS, type SaveSlotId } from '~/constants/storage-keys';
 import { SAVE_SLOT_TOOLTIP_DELAY_MS } from '~/constants/ui';
-import { deriveSaveSummary, formatPlaytime, type SaveSummary } from '~/lib/save-game';
+import { deriveSaveSummary, formatPlaytime } from '~/lib/save-game';
 import { cn } from '~/lib/utils';
 import type { SaveGame } from '~/types/save-game';
 import { ToffecBeigeCornersWrapper } from '~/components/cursor/toffec-beige-corners-wrapper';
@@ -19,25 +18,7 @@ const PLAQUE_CIRCLE_ICONS = {
   autosave: '/assets/icons/indigolay/icon-autosave.png',
 } as const;
 
-const saveSlotCardVariants = cva('save-slot-card', {
-  variants: {
-    variant: {
-      /** Its own parchment scroll, for dark menus. */
-      scroll: '',
-      /** Ink straight on a book page: no scroll, resources or delete button. */
-      book: 'save-slot-card--book',
-    },
-  },
-  defaultVariants: {
-    variant: 'scroll',
-  },
-});
-
-export type SaveSlotCardVariant = NonNullable<VariantProps<typeof saveSlotCardVariants>['variant']>;
-
 interface SaveSlotCardProps {
-  variant?: SaveSlotCardVariant;
-  className?: string;
   slotId: SaveSlotId;
   /** The slot's contents, or null when empty. */
   save: SaveGame | null;
@@ -50,79 +31,22 @@ interface SaveSlotCardProps {
   disabled?: boolean;
 }
 
-/** The brown label pinned to a slot: its icon and name. */
-function SaveSlotPlaque({ slotId }: { slotId: SaveSlotId }) {
-  return (
-    <span className="save-slot-card__plaque pixel-font">
-      <img
-        src={PLAQUE_CIRCLE_ICONS[slotId === 'autosave' ? 'autosave' : 'manual']}
-        alt=""
-        className="save-slot-card__plaque-icon"
-      />
-      {SAVE_SLOT_LABELS[slotId]}
-    </span>
-  );
-}
-
-function SaveSlotParty({ party }: { party: SaveSummary['party'] }) {
-  return (
-    <div className="save-slot-card__party">
-      {party.map((member) => {
-        const Icon = CHARACTER_ICONS[member.class];
-        return (
-          <span key={member.id} className="save-slot-card__member" title={member.name}>
-            <Icon className={cn('save-slot-card__member-icon', CHARACTER_COLORS[member.class].icon)} />
-            <span className="save-slot-card__member-level pixel-font">Lv{member.level}</span>
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
-/** When the slot was written, and how long that run had been played. */
-function SaveSlotTimes({ summary }: { summary: SaveSummary }) {
-  return (
-    <div className="save-slot-card__details">
-      <span className="save-slot-card__timestamp pixel-font">
-        <img src="/assets/icons/indigolay/Icon_clock-fill.png" alt="" className="save-slot-card__detail-icon" />
-        {timestampFormatter.format(summary.savedAt)}
-      </span>
-      <span className="save-slot-card__playtime pixel-font">
-        <img src="/assets/icons/indigolay/Icon_history.png" alt="" className="save-slot-card__detail-icon" />
-        {formatPlaytime(summary.playtimeMs)}
-      </span>
-    </div>
-  );
-}
-
 /**
  * One row in the save/load list: a party-and-progress summary of what's in the slot,
  * or an empty placeholder. Selection uses the app-standard corner brackets so keyboard
  * and pointer highlighting look identical to every other menu.
  */
-export function SaveSlotCard({
-  variant = 'scroll',
-  className,
-  slotId,
-  save,
-  mode,
-  selected,
-  onActivate,
-  onDelete,
-  disabled,
-}: SaveSlotCardProps) {
+export function SaveSlotCard({ slotId, save, mode, selected, onActivate, onDelete, disabled }: SaveSlotCardProps) {
   const summary = save ? deriveSaveSummary(save) : null;
-  const isBook = variant === 'book';
 
   return (
-    <ToffecBeigeCornersWrapper className={cn('save-slot-card-wrapper', className)} forceDisplay={selected}>
+    <ToffecBeigeCornersWrapper className="save-slot-card-wrapper" forceDisplay={selected}>
       <div
         role="button"
         tabIndex={disabled ? -1 : 0}
         aria-disabled={disabled}
         className={cn(
-          saveSlotCardVariants({ variant }),
+          'save-slot-card',
           !summary && 'save-slot-card--empty',
           slotId === 'autosave' && 'save-slot-card--autosave',
           selected && 'save-slot-card--selected',
@@ -135,30 +59,45 @@ export function SaveSlotCard({
           onActivate();
         }}
       >
-        <SaveSlotPlaque slotId={slotId} />
+        <span className="save-slot-card__plaque pixel-font">
+          <img
+            src={PLAQUE_CIRCLE_ICONS[slotId === 'autosave' ? 'autosave' : 'manual']}
+            alt=""
+            className="save-slot-card__plaque-icon"
+          />
+          {SAVE_SLOT_LABELS[slotId]}
+        </span>
 
         <div className="save-slot-card__content">
           <div className="save-slot-card__main">
             {summary ? (
               <>
-                <SaveSlotParty party={summary.party} />
+                <div className="save-slot-card__party">
+                  {summary.party.map((member) => {
+                    const Icon = CHARACTER_ICONS[member.class];
+                    return (
+                      <span key={member.id} className="save-slot-card__member" title={member.name}>
+                        <Icon className={cn('save-slot-card__member-icon', CHARACTER_COLORS[member.class].icon)} />
+                        <span className="save-slot-card__member-level pixel-font">Lv{member.level}</span>
+                      </span>
+                    );
+                  })}
+                </div>
 
                 <div className="save-slot-card__meta pixel-font">
-                  {!isBook && (
-                    <div className="save-slot-card__resources">
-                      {RESOURCE_DISPLAY_ORDER.map((resource) => (
-                        <ResourceStatItem
-                          key={resource}
-                          variant="compact"
-                          resource={resource}
-                          label={RESOURCE_LABELS[resource]}
-                          value={summary.resources[resource]}
-                          iconName={RESOURCE_ICON_NAMES[resource]}
-                          className={cn(summary.resources[resource] === 0 && 'save-slot-card__stat--empty')}
-                        />
-                      ))}
-                    </div>
-                  )}
+                  <div className="save-slot-card__resources">
+                    {RESOURCE_DISPLAY_ORDER.map((resource) => (
+                      <ResourceStatItem
+                        key={resource}
+                        variant="compact"
+                        resource={resource}
+                        label={RESOURCE_LABELS[resource]}
+                        value={summary.resources[resource]}
+                        iconName={RESOURCE_ICON_NAMES[resource]}
+                        className={cn(summary.resources[resource] === 0 && 'save-slot-card__stat--empty')}
+                      />
+                    ))}
+                  </div>
                   <span className="save-slot-card__location">{summary.mapName}</span>
                 </div>
               </>
@@ -178,8 +117,21 @@ export function SaveSlotCard({
 
           {summary && (
             <div className="save-slot-card__side">
-              <SaveSlotTimes summary={summary} />
-              {onDelete && !isBook && (
+              <div className="save-slot-card__details">
+                <span className="save-slot-card__timestamp pixel-font">
+                  <img
+                    src="/assets/icons/indigolay/Icon_clock-fill.png"
+                    alt=""
+                    className="save-slot-card__detail-icon"
+                  />
+                  {timestampFormatter.format(summary.savedAt)}
+                </span>
+                <span className="save-slot-card__playtime pixel-font">
+                  <img src="/assets/icons/indigolay/Icon_history.png" alt="" className="save-slot-card__detail-icon" />
+                  {formatPlaytime(summary.playtimeMs)}
+                </span>
+              </div>
+              {onDelete && (
                 <Tooltip delayDuration={SAVE_SLOT_TOOLTIP_DELAY_MS}>
                   <TooltipTrigger>
                     <button
