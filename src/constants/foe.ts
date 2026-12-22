@@ -49,6 +49,9 @@ export const FOE_PLAYER_RUN_TILES_PER_SECOND = WALK_TILES_PER_SECOND * RUN_SPEED
  */
 export const FOE_POST_BATTLE_GRACE_SECONDS = 3;
 
+/** Seconds FOEs stay frozen after a chest opening ends: time to react, not to walk around a chaser. */
+export const FOE_HOLD_RELEASE_DELAY_SECONDS = 0.5;
+
 /** Most cells one path search may expand before giving up (the FOE then heads home). */
 export const FOE_PATH_NODE_BUDGET = 2500;
 

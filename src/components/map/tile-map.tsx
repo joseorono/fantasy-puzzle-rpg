@@ -243,14 +243,14 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
     isMaskWalkable(walkableMask, row, col) && !isUnbeatenGateAt(row, col);
 
   // Roaming enemies step inside the movement loop (see `onFrame`) and draw on the canvas.
-  // The chest ceremony and loot panel hold them: the player can't act under them, so nothing may creep up.
+  // The chest ceremony holds them; the loot panel after it doesn't, since the player can walk under it.
   const foes = useFoeSimulation({
     map,
     tileSize,
     walkableMask,
     isWalkable: isFoeWalkable,
     defeatedIds: mapProgressState.foesDefeated,
-    isHeld: openingChest !== null || currentLoot !== null,
+    isHeld: openingChest !== null,
     showDebug: Boolean(debug) && DEBUG_MODE,
     onContact: (foe) => startFoeBattle(foe),
   });
