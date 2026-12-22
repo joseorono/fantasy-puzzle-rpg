@@ -26,6 +26,9 @@
 - [x] Generic Enemy Death Sounds (`ENEMY_DEATH_SEQUENCE` — real monster grunt `monsterDeathGrunt` replacing the `beep` spiral placeholder)
 - [x] Victory fanfare (`VICTORY_FANFARE_SOUND` — combat music cuts out and the fanfare plays on the won transition in `battle-over-modal.tsx`)
 - [x] Game over sound/Defeat sound (`gameOver` — now the trimmed `game-over-shorter.wav` — plays on defeat in `battle-over-modal.tsx` and the combat music cuts out)
+- [ ] Game over book (`magic-book.tsx`) — interim wired: `BOOK_MOVE_SOUND` → `clickChangeTab` for every book movement; split it per movement once the real sounds exist (same assets as the [journal](#save--load-sounds)):
+  - [ ] Book opening (0.9s animation) and closing (Main Menu)
+  - [ ] Page turn (0.65s animation, to and from the saves page)
 - [ ] Map:
   - [x] Bzzt - bad tile noise (`wrong` via `BAD_TILE_SOUND`, plays on wall bumps)
   - [x] Contextual menus play `mechanicalClick` at low volume (`CONTEXT_MENU_SOUND` — menu open + action buttons in `node-interaction-menu.tsx`)
@@ -159,6 +162,9 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
      the mix** (volume is the tunable if it's still buried).
    - Defeat: the combat music cuts out and `gameOver` plays. Victory: the combat music cuts out and
      `victoryFanfare` plays, then the rating tally clicks over its tail.
+   - Game over book: `BOOK_MOVE_SOUND` (`clickChangeTab`, placeholder) as it opens, closes or turns a
+     page; its choices play `mechanicalClick`, arrow-key moves play `clickChangeTab`, and loading a
+     save plays `loadChime`.
    - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`uncork`) on 3×3 explosions.
    - Row/Column Clear: `LINE_CLEAR_SOUND` (`metalSharpening`) ahead of the match SFX.
    - Guard meter block: `blacksmithShorter` on incoming damage mitigation.
@@ -222,12 +228,12 @@ Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior s
 | Tavern noise | Crowd walla/murmur with mugs and distant laughter, loopable or long one-shot | "tavern ambience crowd", "medieval tavern walla", "pub crowd murmur" |
 | Tavern music | Folk/medieval jig or lute loop, seamless loop preferred | "medieval tavern music loop", "folk jig loop", "bard lute loop" |
 
-### Save & Load (journal)
+### Save & Load (journal) and game over book
 
 | Need | What to look for | Search terms |
 | --- | --- | --- |
-| Book open/close | Hardcover thump, cover creak | "book close thump", "hardcover book open", "book cover creak" |
-| Page turn | Soft single page flip | "page turn soft", "book page flip", "paper turn" |
+| Book open/close (journal + game over) | Hardcover thump, cover creak; under ~0.9s to fit the game over animation | "book close thump", "hardcover book open", "book cover creak" |
+| Page turn (journal + game over) | Soft single page flip; under ~0.65s | "page turn soft", "book page flip", "paper turn" |
 | Quill writing | Scratchy quill strokes, short and long versions | "quill writing", "pen scratching paper", "writing parchment" |
 | Page tear | Single page torn out, not too violent | "page tear", "paper rip single", "tear out page" |
 
