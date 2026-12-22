@@ -3,6 +3,7 @@ import {
   DINO_TRI_MAP_STRIP,
   FROGGER_MAP_STRIP,
   MONOPIXELART_SKELETON_MAP_STRIP,
+  MUMMY_MAP_STRIP,
   RIDER_MAP_STRIP,
   TECOPENA_BAT_MAP_STRIP,
   TECOPENA_SLIME_MAP_STRIP,
@@ -34,6 +35,12 @@ export const SKELETON_FOE_LOOK: FoeLook = {
   mapSprite: '/assets/enemy-sprites/monopixelart-skeleton_map.png',
   mapStrip: MONOPIXELART_SKELETON_MAP_STRIP,
   speed: 'normal',
+};
+
+export const MUMMY_FOE_LOOK: FoeLook = {
+  mapSprite: '/assets/enemy-sprites/mummy_map.png',
+  mapStrip: MUMMY_MAP_STRIP,
+  speed: 'slow',
 };
 
 export const FROG_FOE_LOOK: FoeLook = {

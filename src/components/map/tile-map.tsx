@@ -88,7 +88,7 @@ import { footstepSystem } from '~/services/footstep-system';
 import { DEFAULT_FOOTSTEP_PITCH, DEFAULT_FOOTSTEP_VOLUME } from '~/constants/footsteps';
 import { createFootstepProfile } from '~/lib/footsteps';
 import { isMinimapKey } from '~/constants/keyboard';
-import { MAP_EXIT_NODE_TYPES } from '~/constants/map';
+import { MAP_EXIT_NODE_TYPES, NODE_MENU_CLOSE_MS } from '~/constants/map';
 import { useMapLoadingScreen } from '~/hooks/use-map-loading-screen';
 import { MapLoadingScreen } from './map-loading-screen';
 
@@ -158,6 +158,8 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
   const [dialogueKey, setDialogueKey] = useState(0);
   const [currentNode, setCurrentNode] = useState<InteractiveMapNode | null>(null);
   const [showNodeMenu, setShowNodeMenu] = useState(false);
+  // A menu action was picked and runs once the menu has popped out; the map holds still until then.
+  const [isNodeActionPending, setIsNodeActionPending] = useState(false);
   // Nodes whose interaction menu has opened this map visit — their first open chimes as a
   // discovery instead of the plain click. Resets naturally because the map remounts per visit.
   const discoveredNodesRef = useRef(new Set<string>());
@@ -241,14 +243,14 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
     isMaskWalkable(walkableMask, row, col) && !isUnbeatenGateAt(row, col);
 
   // Roaming enemies step inside the movement loop (see `onFrame`) and draw on the canvas.
-  // The chest ceremony and loot panel hold them: the player can't act under them, so nothing may creep up.
+  // The chest ceremony holds them; the loot panel after it doesn't, since the player can walk under it.
   const foes = useFoeSimulation({
     map,
     tileSize,
     walkableMask,
     isWalkable: isFoeWalkable,
     defeatedIds: mapProgressState.foesDefeated,
-    isHeld: openingChest !== null || currentLoot !== null,
+    isHeld: openingChest !== null,
     showDebug: Boolean(debug) && DEBUG_MODE,
     onContact: (foe) => startFoeBattle(foe),
   });
@@ -457,6 +459,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
       isPauseMenuOpen ||
       isTransitioning ||
       isMinimapOpen ||
+      isNodeActionPending ||
       openingChest !== null,
     isReading: isMinimapOpen,
     onFootstep: ({ running }) => {
@@ -474,7 +477,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
         setClosingNode({ node: currentNode, position: popupAnchor ?? getCharacterScreenPosition() });
         setShowNodeMenu(false);
         setCurrentNode(null);
-        setTimeout(() => setClosingNode(null), 180);
+        setTimeout(() => setClosingNode(null), NODE_MENU_CLOSE_MS);
       }
 
       // Check for dialogue triggers
@@ -891,6 +894,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
           onOpenChest={currentNode.type === 'Treasure' ? handleNodeOpenChest : undefined}
           onTravel={MAP_EXIT_NODE_TYPES.includes(currentNode.type) ? handleNodeTravel : undefined}
           onViewDialogue={currentNode.dialogueScene ? handleNodeViewDialogue : undefined}
+          onActionPendingChange={setIsNodeActionPending}
           characterPosition={popupAnchor ?? getCharacterScreenPosition()}
         />
       ) : closingNode && isMapRevealed ? (

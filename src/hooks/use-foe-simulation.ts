@@ -29,6 +29,7 @@ import {
   FOE_DEBUG_STYLE,
   FOE_FACING_EPSILON_PX,
   FOE_FOOT_OFFSET_TILES,
+  FOE_HOLD_RELEASE_DELAY_SECONDS,
   FOE_MARKER_STYLE,
   FOE_PATH_NODE_BUDGET,
   FOE_PLAYER_RUN_TILES_PER_SECOND,
@@ -46,7 +47,7 @@ export interface UseFoeSimulationOptions {
   isWalkable: WalkablePredicate;
   /** `mapProgress.foesDefeated`, read once when the FOEs are created. */
   defeatedIds: Record<string, boolean>;
-  /** Freezes the FOEs under an overlay the player can't act beneath. */
+  /** Freezes the FOEs, and keeps them frozen for `FOE_HOLD_RELEASE_DELAY_SECONDS` after it ends. */
   isHeld: boolean;
   /** Draws detection rings, leashes and paths. Honoured only while `DEBUG_MODE` is on. */
   showDebug: boolean;
@@ -138,6 +139,7 @@ export function useFoeSimulation(options: UseFoeSimulationOptions): FoeSimulatio
   isWalkableRef.current = isWalkable;
   const isHeldRef = useRef(isHeld);
   isHeldRef.current = isHeld;
+  const holdReleaseSecondsRef = useRef(0);
   const onContactRef = useRef(onContact);
   onContactRef.current = onContact;
   const showDebugRef = useRef(showDebug && DEBUG_MODE);
@@ -168,8 +170,16 @@ export function useFoeSimulation(options: UseFoeSimulationOptions): FoeSimulatio
   }
 
   function step(frame: MovementFrame): void {
-    if (frame.isPaused || isHeldRef.current || contactLatchedRef.current) return;
+    if (isHeldRef.current) {
+      holdReleaseSecondsRef.current = FOE_HOLD_RELEASE_DELAY_SECONDS;
+      return;
+    }
+    if (frame.isPaused || contactLatchedRef.current) return;
     if (frame.dtSeconds <= 0) return;
+    if (holdReleaseSecondsRef.current > 0) {
+      holdReleaseSecondsRef.current -= frame.dtSeconds;
+      return;
+    }
     const foes = getFoes();
     if (foes.length === 0) return;
 
