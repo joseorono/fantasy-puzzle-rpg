@@ -30,6 +30,8 @@ Audit of open work as of 2026-09-13 (open items re-checked against the code 2026
 
 - [x] ~~Implement the real Inventory view~~ — misnomer, there will never be a standalone Inventory view; inventory management lives in the pause menu (`pause-menu-items.tsx`). Removed the vestigial `'inventory'` route entirely: the `game-screen.tsx` placeholder, `goToInventory()` (router action, slice, and `lib/routing.ts` function), `InventoryViewData`/`ViewDataMap['inventory']`, and the stale references in `CLAUDE.md`, `docs/ROUTING.md`, `docs/ROUTING_QUICK_REFERENCE.md`. The dev-only `inventory-test.tsx` debug page was kept — it exercises the inventory slice directly and isn't tied to the deleted route.
 
+- [ ] **Game over book: saves page overflows in narrow windows** — found in the PR #56 playtest: at ~500px wide the book-variant save list (`src/styles/save-load.css`) grows horizontal AND vertical native scrollbars over the book art, cutting slots off. Two causes measured: the vertical scrollbar eats ~2px of width (`scrollWidth 239` vs `clientWidth 237`, classic scrollbar-in-width effect), and the 4 slots need ~309px of the ~266px the page area offers. Ideas: `overflow-x: hidden` at minimum; compact the cards' `cqw` padding/gaps in narrow mode; or stretch the saves area — the 500×800 layout leaves ~150px of dead space below the book.
+
 ## Electron packaging
 
 Scaffolding exists but the integration is incomplete despite `ELECTRON_IMPLEMENTATION_SUMMARY.md` calling phases 1–3 done:

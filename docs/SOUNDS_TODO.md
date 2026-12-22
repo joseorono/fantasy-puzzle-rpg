@@ -26,10 +26,15 @@
 - [x] Generic Enemy Death Sounds (`ENEMY_DEATH_SEQUENCE` — real monster grunt `monsterDeathGrunt` replacing the `beep` spiral placeholder)
 - [x] Victory fanfare (`VICTORY_FANFARE_SOUND` — combat music cuts out and the fanfare plays on the won transition in `battle-over-modal.tsx`)
 - [x] Game over sound/Defeat sound (`gameOver` — now the trimmed `game-over-shorter.wav` — plays on defeat in `battle-over-modal.tsx` and the combat music cuts out)
-- [ ] Game over book (`magic-book.tsx`) — interim wired: `BOOK_MOVE_SOUND` → `clickChangeTab` for every book movement; split it per movement once the real sounds exist (same assets as the [journal](#save--load-sounds)):
-  - [ ] Book opening (0.9s animation) and closing (Main Menu)
-  - [ ] Page turn (0.65s animation, to and from the saves page)
-  - [ ] Page riffle when loading a save (0.8s; interim: the placeholder ticks once per flip, 4 in a row)
+- [ ] Game over book (`magic-book.tsx`) — real per-movement sounds wired: `BOOK_CLIP_SOUNDS` (`src/constants/audio.ts`) plays one sound per clip run, keyed by clip + direction; the same assets serve the [journal](#save--load-sounds) rework:
+  - [x] Book opening (0.9s animation) — `bookOpen` (Huglex's "D&D book" creak); closing — `bookClose` pitched down (speed 0.9), fired 700ms into the reversed clip so the slam lands as the cover meets the desk
+  - [x] Page turn (0.65s animation, to and from the saves page) — `pageTurn` with slight speed variance; reversed plays it at speed 0.9
+  - [x] Page riffle when loading a save — `pageRiffle`, a single 0.9s recording fired once at clip start. This also fixed the old per-pass ticks: they were caught up by rAF elapsed-time, so frames swallowed during the load transition never sounded (only ~1 of 4 ticks fired in practice)
+  - [x] GM quill — `quillWrite` plays once per epilogue as the menu-page line fades in (`QUILL_WRITE_SOUND` in `defeat-epilogue.tsx`)
+  - [x] Library ambience — `libraryFire` crackle loop beds the whole scene (`LIBRARY_AMBIENCE_SOUND`, music channel so the music slider governs it, fade-in at mount, stopped on unmount)
+  - [ ] **Verify sync on real hardware** — headless playtesting can't judge audio-visual sync: the close slam's `delayMs` (700ms), the open creak's start against the first frames, and the quill's start against the line fade-in all want nudging by ear. Tunables live in `BOOK_CLIP_SOUNDS` / `QUILL_WRITE_VOLUME` / `LIBRARY_AMBIENCE_VOLUME`
+  - [ ] **Audition the quill cut** — it's a blind 2.2s cut (26–28.2s) from a 54s recording; if it reads as random scratching rather than writing, recut — denser strokes sit around 0.7, 2.2, 4.9, 8 and 9.5s in the source
+  - [ ] **DEFEAT card Continue is silent** — the only control in the whole flow without feedback: `handleContinue` in `battle-over-modal.tsx` plays nothing and `ToffecButton` has no sound of its own. Candidate: `mechanicalClick` like the book's choices, or the book open firing early since that's what the click sets in motion
 - [ ] Map:
   - [x] Bzzt - bad tile noise (`wrong` via `BAD_TILE_SOUND`, plays on wall bumps)
   - [x] Contextual menus play `mechanicalClick` at low volume (`CONTEXT_MENU_SOUND` — menu open + action buttons in `node-interaction-menu.tsx`)
@@ -84,7 +89,7 @@ Match attacks are wired: `landMatchEffects` in `match3-board.tsx` plays each act
 
 ## Save & Load Sounds
 
-Journal-themed: a scribe writing down the tale. Replaces the current chimes and UI clicks in `save-load-menu.tsx` / `use-save-game.ts`.
+Journal-themed: a scribe writing down the tale. Replaces the current chimes and UI clicks in `save-load-menu.tsx` / `use-save-game.ts`. The game over book batch already in the library covers most of the raw material: `bookOpen`/`bookClose`, `pageTurn`, `pageRiffle` and one 2.2s quill cut (`quill-write.ogg` — the 54s source, freesound 507864, has many more strokes to cut for the varied save/overwrite/autosave versions below).
 
 - [ ] Open the journal view: book opening / cover thump
 - [ ] Move between slots: soft page turn (replaces `clickChangeTab`)
@@ -143,6 +148,12 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 - `mageSpellBlast` → `/assets/audio/combat/mage-spell-blast.wav`
 - `healerHolyBurst` → `/assets/audio/combat/healer-holy-burst.wav`
 - `victoryFanfare` → `/assets/audio/ui/victory-fanfare.mp3`
+- `bookOpen` → `/assets/audio/book/book-open.ogg`
+- `bookClose` → `/assets/audio/book/book-close.ogg`
+- `pageTurn` → `/assets/audio/book/page-turn.ogg`
+- `pageRiffle` → `/assets/audio/book/page-riffle.ogg`
+- `quillWrite` → `/assets/audio/book/quill-write.ogg`
+- `libraryFire` → `/assets/audio/bg-noise/library-fire.ogg`
 
 ## Active Sound Hooks
 
@@ -163,9 +174,11 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
      the mix** (volume is the tunable if it's still buried).
    - Defeat: the combat music cuts out and `gameOver` plays. Victory: the combat music cuts out and
      `victoryFanfare` plays, then the rating tally clicks over its tail.
-   - Game over book: `BOOK_MOVE_SOUND` (`clickChangeTab`, placeholder) as it opens, closes or turns a
-     page, and four quick ones as the pages riffle on loading; its choices play `mechanicalClick`, arrow-key moves play `clickChangeTab`, and loading a
-     save plays `loadChime`.
+   - Game over book: a fire-crackle loop (`LIBRARY_AMBIENCE_SOUND`) beds the library scene; the book's
+     movements play per-clip sounds from `BOOK_CLIP_SOUNDS` — open creak, close slam (pitched down,
+     delayed to the cover landing), page turn (speed 0.9 in reverse), and a single-recording riffle when
+     loading. The GM's quill (`QUILL_WRITE_SOUND`) writes the defeat line once as it fades in. Choices
+     play `mechanicalClick`, arrow-key moves play `clickChangeTab`, and loading a save plays `loadChime`.
    - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`uncork`) on 3×3 explosions.
    - Row/Column Clear: `LINE_CLEAR_SOUND` (`metalSharpening`) ahead of the match SFX.
    - Guard meter block: `blacksmithShorter` on incoming damage mitigation.
@@ -233,10 +246,11 @@ Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior s
 
 | Need | What to look for | Search terms |
 | --- | --- | --- |
-| Book open/close (journal + game over) | Hardcover thump, cover creak; under ~0.9s to fit the game over animation | "book close thump", "hardcover book open", "book cover creak" |
-| Page turn (journal + game over) | Soft single page flip; under ~0.65s | "page turn soft", "book page flip", "paper turn" |
-| Page riffle (game over, loading a save) | Several pages flicked past in one go; ~0.8s | "pages riffle", "flipping through book", "book pages flick" |
-| Quill writing | Scratchy quill strokes, short and long versions | "quill writing", "pen scratching paper", "writing parchment" |
+| ~~Book open/close~~ — covered by `bookOpen`/`bookClose` | (kept for reference; close is a cut of johnvand 450139's slam segment) | — |
+| ~~Page turn~~ — covered by `pageTurn` | (kept for reference) | — |
+| ~~Page riffle~~ — covered by `pageRiffle` | (kept for reference) | — |
+| ~~Quill writing~~ — covered by `quillWrite` for the game over line | the journal rework still wants more varied strokes, cuttable from the same 54s source (freesound 507864) | — |
+| ~~Library/study fire crackle~~ — covered by `libraryFire` | (kept for reference; would also fit the journal) | — |
 | Page tear | Single page torn out, not too violent | "page tear", "paper rip single", "tear out page" |
 
 ### Unused files already in the library (free candidates before hunting)
