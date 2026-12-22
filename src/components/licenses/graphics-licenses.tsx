@@ -49,7 +49,7 @@ export default function GraphicsLicensesDialogContent() {
         </p>
 
         <p>
-          Various PixelCrawler tilesets. purchased from Anokolisa.
+          Various PixelCrawler tilesets, plus the Mummy and Pharaoh enemy sprites, purchased from Anokolisa.
           <a href="https://itch.io/s/81883/pixel-crawler-complete-collection">
             https://itch.io/s/81883/pixel-crawler-complete-collection
           </a>
