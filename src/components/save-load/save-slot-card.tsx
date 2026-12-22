@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { CHARACTER_COLORS, CHARACTER_ICONS } from '~/constants/party';
 import { RESOURCE_DISPLAY_ORDER, RESOURCE_ICON_NAMES, RESOURCE_LABELS } from '~/constants/resources';
+import { isConfirmKey } from '~/constants/keyboard';
 import { SAVE_SLOT_LABELS, type SaveSlotId } from '~/constants/storage-keys';
 import { SAVE_SLOT_TOOLTIP_DELAY_MS } from '~/constants/ui';
 import { deriveSaveSummary, formatPlaytime, type SaveSummary } from '~/lib/save-game';
@@ -189,6 +190,12 @@ export function SaveSlotCard({
                       onClick={(event) => {
                         event.stopPropagation();
                         onDelete();
+                      }}
+                      // Enter and Space press this button; the card around it would load the slot instead.
+                      onKeyDown={(event) => {
+                        if (!isConfirmKey(event.key)) return;
+                        event.stopPropagation();
+                        if (event.repeat) event.preventDefault();
                       }}
                     >
                       <img
