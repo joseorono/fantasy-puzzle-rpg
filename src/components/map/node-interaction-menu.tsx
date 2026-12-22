@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { InteractiveMapNode } from '~/types/map-node';
 import type { MapNodeType } from '~/stores/slices/map-progress.types';
 import type { Position } from '~/types/geometry';
@@ -6,7 +6,7 @@ import { FrostyRpgIcon, type FrostyRpgIconName } from '~/components/sprite-icons
 import { ToffecButton } from '~/components/ui-custom/toffec-button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '~/components/ui-custom/tooltip';
 import { cn } from '~/lib/utils';
-import { MAP_EXIT_NODE_TYPES, MAP_NODE_TYPE_LABELS } from '~/constants/map';
+import { MAP_EXIT_NODE_TYPES, MAP_NODE_TYPE_LABELS, NODE_MENU_CLOSE_MS } from '~/constants/map';
 import { soundService } from '~/services/sound-service';
 import { CONTEXT_MENU_SOUND, CONTEXT_MENU_VOLUME } from '~/constants/audio';
 
@@ -19,6 +19,8 @@ interface NodeInteractionMenuProps {
   onOpenChest?: () => void;
   onTravel?: () => void;
   onViewDialogue?: () => void;
+  /** True from the click on an action until it runs, or is cancelled by the menu unmounting. */
+  onActionPendingChange?: (isPending: boolean) => void;
   characterPosition: Position;
   isClosing?: boolean;
 }
@@ -46,19 +48,34 @@ export function NodeInteractionMenu({
   onOpenChest,
   onTravel,
   onViewDialogue,
+  onActionPendingChange,
   characterPosition,
   isClosing: externalIsClosing = false,
 }: NodeInteractionMenuProps) {
   const [isClosingInternal, setIsClosingInternal] = useState(false);
   const isClosing = externalIsClosing || isClosingInternal;
+  const actionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // A FOE's contact unmounts the menu: the action must not fire under the battle transition.
+  useEffect(() => {
+    return () => {
+      if (actionTimerRef.current === null) return;
+      clearTimeout(actionTimerRef.current);
+      actionTimerRef.current = null;
+      onActionPendingChange?.(false);
+    };
+  }, [onActionPendingChange]);
 
   const handleAction = (actionFn?: () => void) => {
     if (!actionFn || isClosingInternal) return;
     if (CONTEXT_MENU_SOUND) soundService.playSound(CONTEXT_MENU_SOUND, CONTEXT_MENU_VOLUME, 0.1, 0.05);
     setIsClosingInternal(true);
-    setTimeout(() => {
+    onActionPendingChange?.(true);
+    actionTimerRef.current = setTimeout(() => {
+      actionTimerRef.current = null;
       actionFn();
-    }, 180);
+      onActionPendingChange?.(false);
+    }, NODE_MENU_CLOSE_MS);
   };
 
   const canFight = node.type === 'Battle' || node.type === 'Boss';
