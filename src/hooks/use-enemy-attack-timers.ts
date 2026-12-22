@@ -259,7 +259,7 @@ export function useEnemyAttackTimers(isBattlePaused: boolean = false): EnemyAtta
         enemy?.admurinSheet && pendingAttack
           ? resolveAdmurinAttackAnimation(enemy.admurinSheet, pendingAttack.attackIndex)
           : undefined;
-      if (!enemy || !attackAnimation) return;
+      if (!enemy || !pendingAttack || !attackAnimation) return;
 
       const leadMs = getAdmurinAnimationCycleMs(attackAnimation, SUPPORTS_ADMURIN_FRAME_SEQUENCE);
       const announceAttack = () => {
