@@ -54,6 +54,10 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
   const [page, setPage] = useState<DefeatEpiloguePage>('menu');
   const [playback, setPlayback] = useState<BookPlayback | null>(null);
   const [isInputArmed, setIsInputArmed] = useState(false);
+  const [pressedChoice, setPressedChoice] = useState<DefeatEpilogueChoice | null>(null);
+  const [chosenSlotId, setChosenSlotId] = useState<SaveSlotId | null>(null);
+  /** What the pressed choice does, once its reaction has played. */
+  const pressActionRef = useRef<(() => void) | null>(null);
   /** What to do once the screen is black. */
   const exitRef = useRef<(() => void) | null>(null);
   const { mostRecentSlotId } = useSaveSlots();
@@ -78,13 +82,35 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
     };
   }, [phase, page]);
 
+  useEffect(() => {
+    if (phase !== 'pressing') return;
+    const timeoutId = setTimeout(() => pressActionRef.current?.(), DEFEAT_EPILOGUE_TIMING.pressMs);
+    return () => clearTimeout(timeoutId);
+  }, [phase]);
+
+  function press(action: () => void) {
+    soundService.playSound(SoundNames.mechanicalClick, 0.5);
+    pressActionRef.current = action;
+    setPhase('pressing');
+  }
+
   function leave(onBlack: () => void) {
     exitRef.current = onBlack;
     setPhase('leaving');
   }
 
+  /** The fade starts while the pages are still flying. */
+  function loadSlotWithRiffle(slotId: SaveSlotId) {
+    setPlayback({ clip: 'riffle', isReversed: false });
+    leave(() => onLoadSlot(slotId));
+  }
+
+  function closeBook() {
+    setPlayback({ clip: 'open', isReversed: true });
+    setPhase('closing');
+  }
+
   function turnPage() {
-    soundService.playSound(SoundNames.mechanicalClick, 0.5);
     selection.clear();
     setPlayback({ clip: 'turn', isReversed: page === 'saves' });
     setPhase('turning');
@@ -92,29 +118,33 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
 
   function handleChoice(id: DefeatEpilogueChoice) {
     if (!canAct || isChoiceDisabled(id)) return;
-    if (id === 'load') {
-      turnPage();
-    } else if (id === 'continue') {
-      if (mostRecentSlotId === null) return;
-      soundService.playSound(SoundNames.mechanicalClick, 0.5);
-      leave(() => onLoadSlot(mostRecentSlotId));
-    } else {
-      soundService.playSound(SoundNames.mechanicalClick, 0.5);
-      setPlayback({ clip: 'open', isReversed: true });
-      setPhase('closing');
-    }
+    setPressedChoice(id);
+    if (id === 'load') press(turnPage);
+    else if (id === 'main-menu') press(closeBook);
+    else if (mostRecentSlotId !== null) press(() => loadSlotWithRiffle(mostRecentSlotId));
+  }
+
+  function handleSlot(slotId: SaveSlotId) {
+    if (!canAct) return;
+    setChosenSlotId(slotId);
+    press(() => loadSlotWithRiffle(slotId));
   }
 
   function handleBack() {
-    if (canAct && page === 'saves') turnPage();
+    if (!canAct || page !== 'saves') return;
+    soundService.playSound(SoundNames.mechanicalClick, 0.5);
+    turnPage();
   }
 
   function handlePlaybackEnd() {
+    // The riffle runs out under the fade; the book keeps its last frame.
+    if (phase === 'leaving') return;
     if (phase === 'closing') {
       leave(onMainMenu);
       return;
     }
     if (phase === 'turning') setPage(page === 'menu' ? 'saves' : 'menu');
+    setPressedChoice(null);
     setPlayback(null);
     setPhase('idle');
   }
@@ -148,10 +178,11 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
     }
   });
 
-  const isTurningAway = phase === 'turning' || phase === 'closing';
+  const isPageLeaving = phase === 'turning' || phase === 'closing' || phase === 'leaving';
   // Leaving by Main Menu: the book is already shut, so there is no page to write on.
-  const isBookShut = phase === 'leaving' && playback !== null;
-  const hasContent = phase === 'idle' || isTurningAway || (phase === 'leaving' && !isBookShut);
+  const isBookShut = phase === 'leaving' && playback?.clip === 'open';
+  const hasContent = phase === 'idle' || phase === 'pressing' || (isPageLeaving && !isBookShut);
+  const exitDelayMs = playback?.clip === 'riffle' ? DEFEAT_EPILOGUE_TIMING.riffleFadeDelayMs : 0;
 
   return (
     <div
@@ -160,6 +191,8 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
         {
           '--defeat-epilogue-cover-ms': `${DEFEAT_EPILOGUE_TIMING.fadeToBlackMs}ms`,
           '--defeat-epilogue-scene-ms': `${DEFEAT_EPILOGUE_TIMING.sceneFadeMs}ms`,
+          '--defeat-epilogue-exit-delay-ms': `${exitDelayMs}ms`,
+          '--defeat-epilogue-press-ms': `${DEFEAT_EPILOGUE_TIMING.pressMs}ms`,
           '--defeat-epilogue-page-in-ms': `${DEFEAT_EPILOGUE_TIMING.pageFadeInMs}ms`,
           '--defeat-epilogue-page-out-ms': `${DEFEAT_EPILOGUE_TIMING.pageFadeOutMs}ms`,
         } as CSSProperties
@@ -179,7 +212,7 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
                 key={page}
                 className={cn(
                   'defeat-epilogue__content',
-                  isTurningAway && 'defeat-epilogue__content--leaving',
+                  isPageLeaving && 'defeat-epilogue__content--leaving',
                   !canAct && 'defeat-epilogue__content--inert',
                 )}
               >
@@ -202,8 +235,14 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
                       {choices.map(({ id, label, icon }) => (
                         <ToffecBeigeCornersWrapper
                           key={id}
-                          forceDisplay={selection.isSelected(id)}
-                          className="defeat-epilogue__choice-corners"
+                          forceDisplay={selection.isSelected(id) || pressedChoice === id}
+                          className={cn(
+                            'defeat-epilogue__choice-corners',
+                            pressedChoice === id && 'defeat-epilogue__choice-corners--pressed',
+                            pressedChoice !== null &&
+                              pressedChoice !== id &&
+                              'defeat-epilogue__choice-corners--passed-over',
+                          )}
                         >
                           <button
                             type="button"
@@ -227,11 +266,8 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
                         variant="book"
                         mode="load"
                         keyboardActive={canAct}
-                        onLoadSlot={(slotId) => {
-                          if (!canAct) return;
-                          soundService.playSound(SoundNames.mechanicalClick, 0.5);
-                          leave(() => onLoadSlot(slotId));
-                        }}
+                        chosenSlotId={chosenSlotId}
+                        onLoadSlot={handleSlot}
                       />
                     </div>
                     <ToffecSquareButton

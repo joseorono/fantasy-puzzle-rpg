@@ -8,7 +8,8 @@ export type DefeatEpiloguePage = 'menu' | 'saves';
 export type DefeatEpilogueChoice = 'continue' | 'load' | 'main-menu';
 
 /**
- * Battle fades to black, the book opens, then waits (`idle`) for a choice. A page turn comes back
- * to `idle`; `closing` and `leaving` (the fade back to black) end the screen.
+ * Battle fades to black, the book opens, then waits (`idle`) for a choice. The choice reacts
+ * (`pressing`) before the book moves. A page turn comes back to `idle`; `closing` and `leaving` (the
+ * fade back to black) end the screen.
  */
-export type DefeatEpiloguePhase = 'fading' | 'opening' | 'idle' | 'turning' | 'closing' | 'leaving';
+export type DefeatEpiloguePhase = 'fading' | 'opening' | 'idle' | 'pressing' | 'turning' | 'closing' | 'leaving';
