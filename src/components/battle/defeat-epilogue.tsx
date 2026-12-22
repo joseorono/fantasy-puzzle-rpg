@@ -247,7 +247,7 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
 
                     <div className="defeat-epilogue__page defeat-epilogue__page--right">
                       {/* Narrow windows only show this page, so the line comes along. */}
-                      <div className="defeat-epilogue__narrow-line" aria-hidden>
+                      <div className="defeat-epilogue__narrow-line">
                         <GameMasterLine line={line} />
                       </div>
                       {choices.map(({ id, label, icon }) => (
