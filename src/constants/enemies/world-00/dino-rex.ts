@@ -1,7 +1,7 @@
 import type { AdmurinEnemySheet } from '~/types/admurin-enemies';
 import type { EnemyData } from '~/types/rpg-elements';
 import { calculateEnemyExpReward, calculateMaxHp } from '~/lib/rpg-calculations';
-import { createEmptyLootTable } from '~/types/loot';
+import { DINO_REX_LOOT } from './loot-tables';
 
 export const DINO_REX_SHEET: AdmurinEnemySheet = {
   image: '/assets/enemy-sprites/dino-rex_sheet.png',
@@ -27,29 +27,29 @@ export const DINO_REX_SHEET: AdmurinEnemySheet = {
 };
 
 // HP is pulled out so `expReward` can be derived from it — see `calculateEnemyExpReward`.
-const DINO_REX_MAX_HP = calculateMaxHp(50, 40, 5); // TODO tune
+const DINO_REX_MAX_HP = calculateMaxHp(100, 55, 5); // 375 HP
 
 export const DINO_REX: EnemyData = {
   id: 'dino-rex',
   name: 'Dino Rex',
-  type: 'beast', // TODO tune (beast, golem, undead, humanoid…)
-  stats: { pow: 10, vit: 40, spd: 0 }, // TODO tune
-  vitHpMultiplier: 5, // TODO tune
+  type: 'beast',
+  stats: { pow: 16, vit: 55, spd: 5 },
+  vitHpMultiplier: 5,
   maxHp: DINO_REX_MAX_HP,
   currentHp: 0, // Set to maxHp below, after the literal.
   sprite: '/assets/enemy-sprites/dino-rex_sheet.png',
   admurinSheet: DINO_REX_SHEET,
-  spriteSize: 'lg', // suggested from the body size
-  attackInterval: 4000, // TODO tune
-  attackDamage: 24, // TODO tune
-  guardBreak: 1, // TODO tune
-  poise: 1, // TODO tune
-  rarityBias: 0, // TODO tune
+  spriteSize: 'lg',
+  attackInterval: 4000, // Slow and heavy
+  attackDamage: 22, // Base damage before POW modifier
+  guardBreak: 1.6, // Its full weight lands on the party Guard meter
+  poise: 0.7, // Bulky, but it can be toppled
+  rarityBias: 0,
   expReward: calculateEnemyExpReward(DINO_REX_MAX_HP),
-  lootTable: createEmptyLootTable(), // TODO tune
+  lootTable: DINO_REX_LOOT,
   attacks: [
-    { name: 'Attack A', damageMultiplier: 1 },
-    { name: 'Attack B', damageMultiplier: 1.6, guardBreakMultiplier: 1.5 },
+    { name: 'Body Slam', damageMultiplier: 1 },
+    { name: 'Tail Sweep', damageMultiplier: 1.6, guardBreakMultiplier: 1.5 },
     { name: 'Stomp', damageMultiplier: 1 },
   ],
 };
