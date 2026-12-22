@@ -5,7 +5,8 @@ import { getCachedImage, isImageReady } from '~/lib/image-cache';
 import { getBookClipFrame, getBookClipLength, getBookFrameOrigin } from '~/lib/magic-book';
 import { isReducedMotion } from '~/lib/reduced-motion';
 import { BOOK_CLIPS, BOOK_FRAME_HEIGHT_PX, BOOK_FRAME_WIDTH_PX, BOOK_OPEN_IMAGE } from '~/constants/magic-book';
-import { BOOK_MOVE_SOUND, BOOK_MOVE_SOUND_VOLUME } from '~/constants/audio';
+import { BOOK_CLIP_SOUNDS } from '~/constants/audio';
+import type { BookClipSoundKey } from '~/constants/audio';
 import { soundService } from '~/services/sound-service';
 import type { BookPlayback } from '~/types/magic-book';
 
@@ -55,24 +56,36 @@ export function MagicBook({ playback, onPlaybackEnd, className, children }: Magi
       );
     }
 
+    // One movement sound per run; its own delay times it against the clip's frames.
+    const soundKey: BookClipSoundKey = isReversed ? `${playback.clip}Reversed` : playback.clip;
+    const soundSpec = BOOK_CLIP_SOUNDS[soundKey];
+
+    function playClipSound() {
+      if (!soundSpec) return;
+      soundService.playSound(
+        soundSpec.sound,
+        soundSpec.volume,
+        soundSpec.volumeVariance ?? 0,
+        soundSpec.speedVariance ?? 0,
+        soundSpec.speed ?? 1,
+      );
+    }
+
     // Without a sheet to draw there is nothing to wait for: go straight to the end.
     const isReady = isImageReady(sheet);
     if (!isReady || isReducedMotion()) {
+      playClipSound();
       if (isReady) draw(lengthMs);
       onPlaybackEndRef.current();
       return;
     }
 
     const startMs = performance.now() + delayMs;
-    let soundedPasses = 0;
+    const soundTimeoutId = soundSpec ? window.setTimeout(playClipSound, delayMs + (soundSpec.delayMs ?? 0)) : undefined;
     let rafId = 0;
 
     function tick(nowMs: number) {
       const elapsedMs = nowMs - startMs;
-      if (elapsedMs >= soundedPasses * clip.durationMs && elapsedMs < lengthMs) {
-        soundedPasses = Math.floor(elapsedMs / clip.durationMs) + 1;
-        if (BOOK_MOVE_SOUND) soundService.playSound(BOOK_MOVE_SOUND, BOOK_MOVE_SOUND_VOLUME, 0.05, 0.05);
-      }
       draw(elapsedMs);
       if (elapsedMs >= lengthMs) {
         onPlaybackEndRef.current();
@@ -83,7 +96,10 @@ export function MagicBook({ playback, onPlaybackEnd, className, children }: Magi
 
     draw(-1);
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(soundTimeoutId);
+    };
   }, [playback]);
 
   return (

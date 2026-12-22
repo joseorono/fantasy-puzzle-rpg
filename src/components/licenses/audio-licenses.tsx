@@ -267,6 +267,48 @@ export default function AudioLicensesDialogContent() {
         <p>Mage spell blast (mageSpellBlast) by DRAGON-STUDIO — License: Pixabay Content License</p>
 
         <p>Healer holy burst (healerHolyBurst) by DRAGON-STUDIO — License: Pixabay Content License</p>
+
+        <p>
+          Book open (bookOpen) — Bookopen5, Creative Commons 0, Huglex&nbsp;
+          <a href="https://freesound.org/people/Huglex/sounds/844428/">
+            https://freesound.org/people/Huglex/sounds/844428/
+          </a>
+        </p>
+
+        <p>
+          Book close (bookClose) — cut from Book grab open and close hard.wav, Creative Commons 0, johnvand&nbsp;
+          <a href="https://freesound.org/people/johnvand/sounds/450139/">
+            https://freesound.org/people/johnvand/sounds/450139/
+          </a>
+        </p>
+
+        <p>
+          Page turn (pageTurn) — Page Turn (1), Creative Commons 0, OwlStorm&nbsp;
+          <a href="https://freesound.org/people/OwlStorm/sounds/151220/">
+            https://freesound.org/people/OwlStorm/sounds/151220/
+          </a>
+        </p>
+
+        <p>
+          Page riffle (pageRiffle) — FlippingPagesQuickly02, Creative Commons 0, falcospizaetus&nbsp;
+          <a href="https://freesound.org/people/falcospizaetus/sounds/489907/">
+            https://freesound.org/people/falcospizaetus/sounds/489907/
+          </a>
+        </p>
+
+        <p>
+          Quill writing (quillWrite) — Quill and Parchment.WAV, Creative Commons 0, Nickh69&nbsp;
+          <a href="https://freesound.org/people/Nickh69/sounds/507864/">
+            https://freesound.org/people/Nickh69/sounds/507864/
+          </a>
+        </p>
+
+        <p>
+          Library fire crackle (libraryFire) — fire_crackling.wav, Creative Commons 0, ceich93&nbsp;
+          <a href="https://freesound.org/people/ceich93/sounds/263864/">
+            https://freesound.org/people/ceich93/sounds/263864/
+          </a>
+        </p>
       </div>
     </>
   );
