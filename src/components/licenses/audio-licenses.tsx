@@ -267,6 +267,10 @@ export default function AudioLicensesDialogContent() {
         <p>Mage spell blast (mageSpellBlast) by DRAGON-STUDIO — License: Pixabay Content License</p>
 
         <p>Healer holy burst (healerHolyBurst) by DRAGON-STUDIO — License: Pixabay Content License</p>
+
+        <p>Male ally death voice (maleAllyDeath) by freesound_community — License: Pixabay Content License</p>
+
+        <p>Female hurt (femaleAllyDeath) by freesound_community — License: Pixabay Content License</p>
       </div>
     </>
   );

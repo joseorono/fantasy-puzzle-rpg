@@ -22,7 +22,7 @@
   - [x] Row/Column Clear sweep (`LINE_CLEAR_SOUND` → `metalSharpening`, placeholder)
   - [x] Combat background music (`combatMusic`)
   - [x] Victory rating screen tally SFX (`clickCoin`, `clickChangeTab`)
-- [ ] Ally Death Voicelines
+- [x] Ally Death Voicelines (`CLASS_DEATH_VOICES` — male/female cries shared across the party with per-hero pitch offsets: Leon/Robin male, Mira/Ivy female; wired in `party-display.tsx` via `playClassDeathVoice`)
 - [x] Generic Enemy Death Sounds (`ENEMY_DEATH_SEQUENCE` — real monster grunt `monsterDeathGrunt` replacing the `beep` spiral placeholder)
 - [x] Victory fanfare (`VICTORY_FANFARE_SOUND` — combat music cuts out and the fanfare plays on the won transition in `battle-over-modal.tsx`)
 - [x] Game over sound/Defeat sound (`gameOver` — now the trimmed `game-over-shorter.wav` — plays on defeat in `battle-over-modal.tsx` and the combat music cuts out)
@@ -138,6 +138,8 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 - `monsterDeathGrunt` → `/assets/audio/combat/monster-death-grunt.mp3`
 - `mageSpellBlast` → `/assets/audio/combat/mage-spell-blast.wav`
 - `healerHolyBurst` → `/assets/audio/combat/healer-holy-burst.wav`
+- `maleAllyDeath` → `/assets/audio/combat/male-ally-death.wav`
+- `femaleAllyDeath` → `/assets/audio/combat/female-ally-death.wav`
 - `victoryFanfare` → `/assets/audio/ui/victory-fanfare.mp3`
 
 ## Active Sound Hooks
@@ -157,6 +159,8 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
      after a 220ms opening delay so it clears the killing blow's own noise. The real grunt replaces
      the `beep` spiral the v4.0 playtest found imperceptible — **re-playtest to confirm it reads in
      the mix** (volume is the tunable if it's still buried).
+   - Ally death: `CLASS_DEATH_VOICES` cries when a hero's HP reaches zero — Leon/Robin share the male
+     recording, Mira/Ivy the female one, split by per-hero pitch offsets (tunables next to the map).
    - Defeat: the combat music cuts out and `gameOver` plays. Victory: the combat music cuts out and
      `victoryFanfare` plays, then the rating tally clicks over its tail.
    - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`uncork`) on 3×3 explosions.
@@ -200,7 +204,7 @@ Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior s
 | ~~Healer holy burst~~ — covered by `healerHolyBurst` | (kept for reference) | — |
 | ~~Crit~~ — covered by `punchImpact` | (kept for reference) | — |
 | ~~Enemy death~~ — covered by `monsterDeathGrunt` | (kept for reference — wired as `ENEMY_DEATH_SEQUENCE`, needs playtest verification that it's audible in the mix) | — |
-| Ally death voicelines | Human voice grunts/cries (needs actual voice files — the library has none) | "male grunt death", "character hurt voice", "rpg death cry" |
+| ~~Ally death voicelines~~ — covered by `maleAllyDeath` / `femaleAllyDeath` | (kept for reference — extras welcome: more variety per gender would reduce repetition) | — |
 | ~~Victory fanfare~~ — covered by `victoryFanfare` | (kept for reference) | — |
 
 ### Map

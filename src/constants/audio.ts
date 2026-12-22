@@ -50,6 +50,8 @@ export enum SoundNames {
   monsterDeathGrunt = 'monsterDeathGrunt',
   mageSpellBlast = 'mageSpellBlast',
   healerHolyBurst = 'healerHolyBurst',
+  maleAllyDeath = 'maleAllyDeath',
+  femaleAllyDeath = 'femaleAllyDeath',
 }
 
 /**
@@ -107,6 +109,8 @@ export const soundFiles = {
   [SoundNames.monsterDeathGrunt]: '/assets/audio/combat/monster-death-grunt.mp3',
   [SoundNames.mageSpellBlast]: '/assets/audio/combat/mage-spell-blast.wav',
   [SoundNames.healerHolyBurst]: '/assets/audio/combat/healer-holy-burst.wav',
+  [SoundNames.maleAllyDeath]: '/assets/audio/combat/male-ally-death.wav',
+  [SoundNames.femaleAllyDeath]: '/assets/audio/combat/female-ally-death.wav',
 };
 
 /** Map footstep sample pool. `footstep04` is left out: it is ~5 dB hotter than the rest. */
@@ -247,6 +251,19 @@ export const CLASS_SKILL_SOUNDS: Record<CharacterClass, AttackSoundSpec> = {
 export const SKILL_SOUND_OVERRIDES: Record<string, AttackSoundSpec> = {
   'rogue-aimed-shot': { sound: SoundNames.arrowSwish, volume: 0.65, speed: 0.9 },
   'rogue-shadow-strike': { sound: SoundNames.arrowSwish, volume: 0.65, speed: 0.85 },
+};
+
+/**
+ * Voice cried when a party member falls in battle. Two recordings cover four heroes —
+ * Leon and Robin share the male cry, Mira and Ivy the female one — so a small fixed pitch
+ * offset per hero keeps their deaths distinct: Robin reads younger than Leon, Mira brighter
+ * than Ivy. First-pass tuning on the offsets.
+ */
+export const CLASS_DEATH_VOICES: Record<CharacterClass, AttackSoundSpec> = {
+  warrior: { sound: SoundNames.maleAllyDeath, volume: 0.75, speed: 0.95 },
+  rogue: { sound: SoundNames.maleAllyDeath, volume: 0.75, speed: 1.08 },
+  mage: { sound: SoundNames.femaleAllyDeath, volume: 0.75, speed: 1.05 },
+  healer: { sound: SoundNames.femaleAllyDeath, volume: 0.75, speed: 0.95 },
 };
 
 // ─── Battle outcomes ────────────────────────────────────────────────────────
