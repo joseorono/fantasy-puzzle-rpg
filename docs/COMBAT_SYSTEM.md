@@ -121,33 +121,44 @@ checklist: [LINE_CLEAR_ITEMS.md](./LINE_CLEAR_ITEMS.md).
 
 ### Win/Lose Conditions
 
+Both endings are handled by `BattleOverModal` (`src/components/battle/battle-over-modal.tsx`). The combat
+music cuts out first. A training fight that is left (`'abandoned'`) shows nothing.
 
 #### Victory (Won)
-- Triggered when enemy HP reaches 0
-- Shows golden victory modal with trophy icon
-- Message: "VICTORY! You defeated the enemy!"
-- Celebratory particle effects
+- Triggered when every enemy is at 0 HP, once the killing blow's cascade has settled (`pendingVictory`);
+  `VICTORY_FANFARE_SOUND` plays
+- The star rating (`BattleRatingScreen`) comes first, then the VICTORY card with a line picked by stars
+- **Continue** banks the party's HP and opens the battle rewards, with the rating's loot bonus applied
 
 #### Defeat (Lost)
-- Triggered when party collective HP reaches 0
-- Shows red defeat modal with skull icon
-- Message: "DEFEAT! Your party was defeated!"
-- Dark, somber presentation
+- Triggered when every hero is at 0 HP; `GAME_OVER_SOUND` plays
+- The DEFEAT card (skull icon) appears over the board. Only **Continue** or Enter/Space dismisses it, and
+  both are ignored for the first second (`cardInputDelayMs`) so stray tile clicks can't skip it
+- The screen then fades to black and the game over book opens
 
-### Game Over Modal
-- **Appearance**: Full-screen overlay with pixel art styled modal
-- **Features**:
-  - Large animated icon (trophy for win, skull for loss)
-  - Bold pixel font title
-  - Encouraging/commiserating message
-  - "NEW GAME" button to restart the battle
-- **Restart**: Clicking "NEW GAME" resets:
-  - All party members to full HP
-  - Enemy to full HP
-  - New randomized Match-3 board
-  - Turn counter to 1
-  - Score to 0
-  - Attack timer restarts
+### Game Over Book
+
+`DefeatEpilogue` (`src/components/battle/defeat-epilogue.tsx`): the Game Master's book opens on a library
+desk and waits for a choice.
+
+- **Left page**: a map and a Game Master line, drawn at random from the `map`, `dungeon` or `boss` pool in
+  `src/constants/flavor-text/defeat-lines.ts`. Dungeon bosses and elite FOEs use `boss`
+- **Right page**: the choices, by mouse or keyboard (arrows, then Enter/Space)
+
+| Choice | Book | Result |
+| --- | --- | --- |
+| **Continue** (hidden with no saves) | Pages riffle | Loads the most recent save |
+| **Load a Save** (dimmed with no saves) | Page turns | Lists the slots, two per page. Picking one riffles the pages and loads it; the X, Escape or Backspace turns back |
+| **Main Menu** | Book closes | Heals the party, resets the battle, dungeon run and router, and returns to the main menu, skipping "Press Start" |
+
+- Every choice dips and flashes while the others fade, then the book moves. Continue, a picked slot and
+  Main Menu all end on black before anything loads or resets
+- Loading doesn't call `resetBattle`: that would set the lost fight playing again while it is still on
+  screen. The next battle sets itself up from scratch
+- Under 640px wide, only the right page is shown, with the Game Master line above the choices
+- **Implementation**: the book itself is `MagicBook` (`src/components/book/magic-book.tsx`), which plays
+  sprite sheets built by `scripts/build-book-spritesheets.py`; the slots are the `book` variant of
+  `SaveLoadMenu`. Timings live in `src/constants/defeat-epilogue.ts`, clips in `src/constants/magic-book.ts`
 
 ## Visual Feedback
 
@@ -189,9 +200,9 @@ checklist: [LINE_CLEAR_ITEMS.md](./LINE_CLEAR_ITEMS.md).
 ```
 
 ### Components Added
-1. **GameOverModal** (`src/components/battle/game-over-modal.tsx`)
-   - Victory/defeat screen with restart option
-   
+1. **BattleOverModal** (`src/components/battle/battle-over-modal.tsx`)
+   - Victory rating, VICTORY/DEFEAT cards, and the game over book after a defeat
+
 2. **DamageNumber** (`src/components/battle/damage-number.tsx`)
    - Animated floating damage indicators
 
@@ -199,7 +210,7 @@ checklist: [LINE_CLEAR_ITEMS.md](./LINE_CLEAR_ITEMS.md).
 1. **BattleScreen** (`src/views/battle-screen.tsx`)
    - Enemy attack timer with useEffect hooks
    - Countdown display in header
-   - Game over modal integration
+   - Battle over modal integration
    - Damage number overlays
 
 2. **Match3Board** (`src/components/battle/match3-board.tsx`)
@@ -247,10 +258,10 @@ For detailed RPG stat system documentation, see [RPG_SYSTEM.md](./RPG_SYSTEM.md)
    - Health bar pulses when matching orbs of character colors
 
 3. **Battle End**
-   - When enemy HP = 0: Victory modal appears
-   - When party HP = 0: Defeat modal appears
    - Attack timer stops
-   - Player can click "NEW GAME" to restart
+   - When every enemy is at 0 HP: star rating, VICTORY card, then the battle rewards
+   - When every hero is at 0 HP: DEFEAT card, then the [game over book](#game-over-book) to load a save or
+     return to the main menu
 
 ### Training mode (sparring)
 
