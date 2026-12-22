@@ -48,7 +48,9 @@
 
 .defeat-epilogue__scene--leaving {
   pointer-events: none;
-  animation: defeat-epilogue-scene-out var(--defeat-epilogue-scene-ms, 600ms) ease-in forwards;
+  /* Loading a save waits here while the first pages riffle past. */
+  animation: defeat-epilogue-scene-out var(--defeat-epilogue-scene-ms, 600ms) ease-in
+    var(--defeat-epilogue-exit-delay-ms, 0ms) forwards;
 }
 
 @keyframes defeat-epilogue-scene-in {
@@ -193,6 +195,12 @@
 
 .defeat-epilogue__choice-corners {
   width: 88%;
+  transition: opacity calc(var(--defeat-epilogue-press-ms, 240ms) * 0.75) ease-out;
+}
+
+/* The other choices, once one is pressed. */
+.defeat-epilogue__choice-corners--passed-over {
+  opacity: 0;
 }
 
 /* The red bookmark (240x123), 9-sliced so only its plain middle stretches: the filigree tip and
@@ -222,6 +230,40 @@
   text-shadow: 1px 1px 0 rgba(40, 10, 8, 0.8);
   color: #f1e4c3;
   cursor: pointer;
+  transition:
+    transform 120ms ease-out,
+    filter 120ms ease-out;
+}
+
+/* Hover is read off the wrapper, which stays put: off the ribbon itself, it would slide out from
+   under the pointer at its edge and flicker. */
+.defeat-epilogue__choice-corners:hover .defeat-epilogue__choice.pixel-font:not(:disabled) {
+  filter: brightness(1.15);
+  transform: translateX(-0.6cqw);
+}
+
+.defeat-epilogue__choice-corners:hover .defeat-epilogue__choice.pixel-font:active:not(:disabled) {
+  filter: brightness(0.9);
+  transform: translateY(0.3cqw) scale(0.97);
+}
+
+.defeat-epilogue__choice-corners--pressed .defeat-epilogue__choice.pixel-font {
+  animation: defeat-epilogue-choice-press var(--defeat-epilogue-press-ms, 240ms) ease-out forwards;
+}
+
+@keyframes defeat-epilogue-choice-press {
+  0% {
+    transform: translateY(0.3cqw) scale(0.95);
+    filter: brightness(0.9);
+  }
+  40% {
+    transform: scale(1.03);
+    filter: brightness(1.7);
+  }
+  100% {
+    transform: none;
+    filter: brightness(1.15);
+  }
 }
 
 .defeat-epilogue__choice.pixel-font:disabled {

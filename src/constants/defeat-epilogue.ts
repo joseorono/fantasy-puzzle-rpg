@@ -17,4 +17,8 @@ export const DEFEAT_EPILOGUE_TIMING = {
   pageFadeOutMs: 150,
   /** A page ignores input for this long after it settles, so a double-click can't pick from it. */
   pageInputDelayMs: 350,
+  /** A pressed choice dips and flashes, and the others fade, before the book moves. */
+  pressMs: 240,
+  /** Loading a save riffles the pages (`BOOK_CLIPS.riffle`); the fade to black starts this far in. */
+  riffleFadeDelayMs: 350,
 } as const;
