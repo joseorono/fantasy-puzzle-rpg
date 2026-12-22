@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import type { AnimationEvent, CSSProperties, KeyboardEvent } from 'react';
+import type { AnimationEvent, CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import { cn, getRandomElement } from '~/lib/utils';
-import { SoundNames } from '~/constants/audio';
+import {
+  SoundNames,
+  LIBRARY_AMBIENCE_SOUND,
+  LIBRARY_AMBIENCE_VOLUME,
+  QUILL_WRITE_SOUND,
+  QUILL_WRITE_VOLUME,
+} from '~/constants/audio';
 import { BOOK_LIBRARY_IMAGE, BOOK_MAP_IMAGE } from '~/constants/magic-book';
 import { DEFEAT_EPILOGUE_TIMING } from '~/constants/defeat-epilogue';
 import { DEFEAT_GM_LINES_BY_SETTING } from '~/constants/flavor-text/defeat-lines';
@@ -24,6 +30,11 @@ import type {
   DefeatSetting,
 } from '~/types/defeat-epilogue';
 import type { BookPlayback } from '~/types/magic-book';
+
+/** Cursor tick shared by keyboard moves and pointer hovers over anything selectable. */
+function playCursorTick() {
+  soundService.playSound(SoundNames.clickChangeTab, 0.35, 0.1, 0.05);
+}
 
 const PAGE_TITLES: Record<DefeatEpiloguePage, string> = {
   menu: 'Game Over',
@@ -68,10 +79,26 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
   }
   const selection = useKeyboardSelection(
     choices.map(({ id }) => [{ id, disabled: isChoiceDisabled(id) }]),
-    { onMove: () => soundService.playSound(SoundNames.clickChangeTab, 0.35, 0.1, 0.05) },
+    { onMove: () => playCursorTick() },
   );
 
   const canAct = phase === 'idle' && isInputArmed;
+
+  // The library crackles with candle fire for as long as the epilogue is up.
+  useEffect(() => {
+    if (!LIBRARY_AMBIENCE_SOUND) return;
+    const ambienceSound = LIBRARY_AMBIENCE_SOUND;
+    soundService.startMusic(ambienceSound, LIBRARY_AMBIENCE_VOLUME, { fadeIn: true });
+    return () => soundService.stopMusic(ambienceSound);
+  }, []);
+
+  // The GM's quill writes the line once, as the menu page first settles in.
+  const hasQuillWrittenRef = useRef(false);
+  useEffect(() => {
+    if (phase !== 'idle' || page !== 'menu' || hasQuillWrittenRef.current) return;
+    hasQuillWrittenRef.current = true;
+    if (QUILL_WRITE_SOUND) soundService.playSound(QUILL_WRITE_SOUND, QUILL_WRITE_VOLUME, 0.05, 0.03);
+  }, [phase, page]);
 
   useEffect(() => {
     if (phase !== 'idle') return;
@@ -134,6 +161,22 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
     if (!canAct || page !== 'saves') return;
     soundService.playSound(SoundNames.mechanicalClick, 0.5);
     turnPage();
+  }
+
+  function handleChoiceHover(id: DefeatEpilogueChoice) {
+    if (isChoiceDisabled(id)) return;
+    playCursorTick();
+  }
+
+  /** Last slot card the pointer ticked for, so crossing children of one card doesn't re-tick. */
+  const hoverCardRef = useRef<HTMLElement | null>(null);
+
+  function handleSavesPointerOver(event: PointerEvent<HTMLDivElement>) {
+    const card = (event.target as HTMLElement).closest<HTMLElement>('.save-slot-card');
+    if (card === hoverCardRef.current) return;
+    hoverCardRef.current = card;
+    if (!card || card.classList.contains('save-slot-card--disabled')) return;
+    playCursorTick();
   }
 
   function handlePlaybackEnd() {
@@ -268,6 +311,7 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
                             disabled={isChoiceDisabled(id)}
                             onClick={() => handleChoice(id)}
                             onKeyDown={handleButtonKeyDown}
+                            onPointerEnter={() => handleChoiceHover(id)}
                           >
                             <img src={icon} alt="" className="defeat-epilogue__choice-icon" />
                             {label}
@@ -280,7 +324,7 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
 
                 {page === 'saves' && (
                   <>
-                    <div className="defeat-epilogue__saves">
+                    <div className="defeat-epilogue__saves" onPointerOver={handleSavesPointerOver}>
                       <SaveLoadMenu
                         variant="book"
                         mode="load"
@@ -296,6 +340,7 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
                       aria-label="Back"
                       onClick={handleBack}
                       onKeyDown={handleButtonKeyDown}
+                      onPointerEnter={() => playCursorTick()}
                     />
                   </>
                 )}
