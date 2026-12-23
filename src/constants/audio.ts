@@ -269,7 +269,7 @@ export const SKILL_SOUND_OVERRIDES: Record<string, AttackSoundSpec> = {
  * disable. `game-over-shorter.wav` is a user-trimmed cut of the original game-over jingle.
  */
 export const GAME_OVER_SOUND: SoundNames | null = SoundNames.gameOver;
-export const GAME_OVER_SOUND_VOLUME = 0.55;
+export const GAME_OVER_SOUND_VOLUME = 0.3;
 
 // ─── Game over book ─────────────────────────────────────────────────────────
 
