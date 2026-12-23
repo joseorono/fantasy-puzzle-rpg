@@ -17,9 +17,9 @@
   - [x] Item use sound (`uncork` via `BATTLE_ITEM_SOUND` when a consumable is spent, placeholder)
   - [x] Skill activation (`shimmeringSuccessShort` in `party-display.tsx`)
   - [x] Guard block / hit absorption SFX (`blacksmithShorter`)
-  - [x] Enemy Break (`POISE_BREAK_SOUND` → `blacksmithShorter`, placeholder)
+  - [x] Enemy Break (`POISE_BREAK_SOUND` → `armorShatter` — real armor-hit shatter replacing the `blacksmithShorter` placeholder)
   - [x] Wildcard bomb explosion SFX (`BOMB_EXPLOSION_SOUND` → `uncork`, placeholder)
-  - [x] Row/Column Clear sweep (`LINE_CLEAR_SOUND` → `metalSharpening`, placeholder)
+  - [x] Row/Column Clear sweep (`LINE_CLEAR_SOUND` → `sweepSwish` — real stereo swosh replacing the `metalSharpening` placeholder)
   - [x] Combat background music (`combatMusic`)
   - [x] Victory rating screen tally SFX (`clickCoin`, `clickChangeTab`)
 - [x] Ally Death Voicelines (`CLASS_DEATH_VOICES` — male/female cries shared across the party with per-hero pitch offsets: Leon/Robin male, Mira/Ivy female; wired in `party-display.tsx` via `playClassDeathVoice`)
@@ -140,6 +140,8 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 - `healerHolyBurst` → `/assets/audio/combat/healer-holy-burst.wav`
 - `maleAllyDeath` → `/assets/audio/combat/male-ally-death.wav`
 - `femaleAllyDeath` → `/assets/audio/combat/female-ally-death.wav`
+- `armorShatter` → `/assets/audio/combat/armor-shatter.ogg`
+- `sweepSwish` → `/assets/audio/combat/sweep-swish.ogg`
 - `victoryFanfare` → `/assets/audio/ui/victory-fanfare.mp3`
 
 ## Active Sound Hooks
@@ -164,9 +166,9 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
    - Defeat: the combat music cuts out and `gameOver` plays. Victory: the combat music cuts out and
      `victoryFanfare` plays, then the rating tally clicks over its tail.
    - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`uncork`) on 3×3 explosions.
-   - Row/Column Clear: `LINE_CLEAR_SOUND` (`metalSharpening`) ahead of the match SFX.
+   - Row/Column Clear: `LINE_CLEAR_SOUND` (`sweepSwish`) ahead of the match SFX.
    - Guard meter block: `blacksmithShorter` on incoming damage mitigation.
-   - Enemy Break: `POISE_BREAK_SOUND` (`blacksmithShorter`).
+   - Enemy Break: `POISE_BREAK_SOUND` (`armorShatter`).
    - Victory rating: Star reveal and loot bonus tally play `clickChangeTab` and `clickCoin`.
 6. **Progression & Skills**: Level-up screen transition plays `levelUp`; purchasing active/passive skills plays `shimmeringSuccess`. On the allocation screen each point placed or withdrawn clicks (`STAT_ALLOC_CLICK_SOUND`, brighter up, duller down); the EXP fill tick train is wired but disabled (`EXP_FILL_TICK_SOUND` is `null` — redundant with the level-up jingle).
 7. **Save & Load**: Saving progress plays `saveChime` (quieter for autosave); loading a save file plays `loadChime`.

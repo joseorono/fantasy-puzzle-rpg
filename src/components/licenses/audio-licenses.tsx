@@ -271,6 +271,21 @@ export default function AudioLicensesDialogContent() {
         <p>Male ally death voice (maleAllyDeath) by freesound_community — License: Pixabay Content License</p>
 
         <p>Female hurt (femaleAllyDeath) by freesound_community — License: Pixabay Content License</p>
+
+        <p>
+          Armor hit soft (armorShatter) by u_xjrmmgxfru — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/u_xjrmmgxfru-47169417/">
+            https://pixabay.com/users/u_xjrmmgxfru-47169417/
+          </a>
+        </p>
+
+        <p>
+          Swosh (sweepSwish) by Jurij — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/soundreality-31074404/">
+            https://pixabay.com/users/soundreality-31074404/
+          </a>
+        </p>
+
       </div>
     </>
   );

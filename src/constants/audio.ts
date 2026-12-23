@@ -52,6 +52,8 @@ export enum SoundNames {
   healerHolyBurst = 'healerHolyBurst',
   maleAllyDeath = 'maleAllyDeath',
   femaleAllyDeath = 'femaleAllyDeath',
+  armorShatter = 'armorShatter',
+  sweepSwish = 'sweepSwish',
 }
 
 /**
@@ -111,6 +113,8 @@ export const soundFiles = {
   [SoundNames.healerHolyBurst]: '/assets/audio/combat/healer-holy-burst.wav',
   [SoundNames.maleAllyDeath]: '/assets/audio/combat/male-ally-death.wav',
   [SoundNames.femaleAllyDeath]: '/assets/audio/combat/female-ally-death.wav',
+  [SoundNames.armorShatter]: '/assets/audio/combat/armor-shatter.ogg',
+  [SoundNames.sweepSwish]: '/assets/audio/combat/sweep-swish.ogg',
 };
 
 /** Map footstep sample pool. `footstep04` is left out: it is ~5 dB hotter than the rest. */
@@ -156,15 +160,16 @@ export const BOMB_EXPLOSION_SOUND: SoundNames | null = SoundNames.uncork;
 
 /**
  * Sound played when an enemy Breaks (poise emptied, attack cancelled). Set to `null` to disable.
- * Temporary: reuses the short blacksmith clang until a dedicated shatter SFX exists.
+ * `armor-shatter.ogg` is u_xjrmmgxfru's soft armor hit (Pixabay 266303), trimmed to the hit.
  */
-export const POISE_BREAK_SOUND: SoundNames | null = SoundNames.blacksmithShorter;
+export const POISE_BREAK_SOUND: SoundNames | null = SoundNames.armorShatter;
 
 /**
  * Swish played as a Row/Column Clear sweeps the board, ahead of the shared match SFX. Set to `null`
- * to disable. Temporary: reuses the metal-sharpening SFX until a dedicated sweep sound exists.
+ * to disable. `sweep-swish.ogg` is Jurij's stereo swosh (Pixabay 234130): its build covers the
+ * 350ms sweep and peaks just as the last orbs pop.
  */
-export const LINE_CLEAR_SOUND: SoundNames | null = SoundNames.metalSharpening;
+export const LINE_CLEAR_SOUND: SoundNames | null = SoundNames.sweepSwish;
 
 /** SFX gain for `LINE_CLEAR_SOUND`; the match SFX that follows it plays at its usual size-scaled level. */
 export const LINE_CLEAR_SOUND_VOLUME = 0.5;
