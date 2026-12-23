@@ -6,7 +6,7 @@
     - [ ] Blacksmith:
       - [x] Hammer clang on craft / upgrade (`blacksmith` + `shimmeringSuccess` in `crafting-success-overlay.tsx`)
       - [x] Sharpening (`metalSharpening` via `UPGRADE_SHARPEN_SOUND` on gear upgrade)
-    - [x] Inn (tavern noise + music) — `INN_AMBIENCE_SOUND` → `tavernWalla` looped as a bed while inside, plus the bard rotation: `INN_MUSIC_TRACKS` (three kaazoom tunes) plays one song at a time with random walla-only gaps (`INN_MUSIC_GAP_MIN/MAX_MS`) via `soundService.startMusicRotation` — the cuts end mid-phrase and can't loop, so they rotate like a repertoire. Tune by ear: `INN_AMBIENCE_VOLUME` 0.15 and `INN_MUSIC_VOLUME` 0.3. The tracks use the complete mp3 cuts (the wav downloads were truncated mid-phrase) and end on their natural decays, with only the sub-`-45dB` tails trimmed
+    - [x] Inn (tavern noise + music) — `INN_AMBIENCE_SOUND` → `tavernWalla` looped as a bed while inside, plus the bard rotation: `INN_MUSIC_TRACKS` (three kaazoom tunes) plays one song at a time with random walla-only gaps (`INN_MUSIC_GAP_MIN/MAX_MS`) via `soundService.startMusicRotation` — the cuts end mid-phrase and can't loop, so they rotate like a repertoire. Tune by ear: `INN_AMBIENCE_VOLUME` 0.15 and `INN_MUSIC_VOLUME` 0.2. The tracks use the complete mp3 cuts (the wav downloads were truncated mid-phrase) and end on their natural decays, with only the sub-`-45dB` tails trimmed
     - [x] Item Store (bottle clink, uncork) — `bottleClink` via `ITEM_BUY_CLINK_SOUND` layered over the coin click on buy
 - [x] Dialogue:
   - [x] Dialogue text advance SFX (`mechanicalClick`)
@@ -175,7 +175,8 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
    - Enemy death: `ENEMY_DEATH_SEQUENCE` plays the `monsterDeathGrunt` as an enemy's HP reaches zero,
      after a 220ms opening delay so it clears the killing blow's own noise. Playtest read it as
      audible but quiet: the source recording peaked ~10dB under the rest of the combat batch, so the
-     file itself was gained +9dB (now peaks -1.4dB like its peers — playback volume stays 0.7).
+     file itself was gained +9dB (now peaks -1.4dB like its peers). Playback volume is 0.28 since the combat mix pass, level with
+     the other impacts.
    - Ally death: `CLASS_DEATH_VOICES` cries when a hero's HP reaches zero — Leon/Robin share the male
      recording, Mira/Ivy the female one, split by per-hero pitch offsets (tunables next to the map).
    - Defeat: the combat music cuts out and `gameOver` plays. Victory: the combat music cuts out and
@@ -195,6 +196,21 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 8. **Pause Menu & Modals**: Tab switching and cursor moves play `clickChangeTab`; menu selections and dialog buttons play `mechanicalClick`.
 9. **Dialogue**: Advancing dialogue lines plays `mechanicalClick`.
 10. **Dungeon**: Chest events play `rhodesmasChime`; resting plays `shimmeringSuccessShorter`; the clear screen plays `shimmeringSuccess` plus a tally; Leave Dungeon plays `runningUpStairs` through the `stairs-ascent` global animation.
+
+## Mix targets
+
+Recordings are mastered at very different levels, so set volumes by measured loudness, not by copying a neighbour's number. Targets are the loudest 400ms (LUFS momentary max) at the in-game volume with sliders at the default 80%:
+
+- **Combat music**: -24
+- **Normal match attacks**: light -28, medium -27, heavy -25
+- **Ultimates**: -23
+- **Bomb, enemy Break**: -24
+- **Crit**: -28. It plays once per enemy hit, so `getStackedVolume` (`src/lib/sound-mix.ts`) lowers each copy
+- **Enemy deaths**: -26
+- **Hero deaths**: -31 for the male cry. The female one is a single sharp burst that this measure understates, so it is matched to the male cry on its loudest 50ms instead
+- **Victory fanfare**: -22; **defeat**: -25
+- **Save, load and chest chimes**: -18
+- **Game over book movements**: -31 to -34
 
 ## Infra notes (lifecycle fixes, v4.0)
 
