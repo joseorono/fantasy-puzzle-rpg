@@ -1,4 +1,5 @@
 import type { CharacterClass } from '~/types/rpg-elements';
+import type { BookClipName } from '~/types/magic-book';
 
 export enum SoundNames {
   bgNoiseMiner = 'bgNoiseMiner',
@@ -59,6 +60,12 @@ export enum SoundNames {
   tavernEmbersShort = 'tavernEmbersShort',
   tavernEmbersLong = 'tavernEmbersLong',
   tavernRafters = 'tavernRafters',
+  bookOpen = 'bookOpen',
+  bookClose = 'bookClose',
+  pageTurn = 'pageTurn',
+  pageRiffle = 'pageRiffle',
+  quillWrite = 'quillWrite',
+  libraryFire = 'libraryFire',
 }
 
 /**
@@ -125,6 +132,12 @@ export const soundFiles = {
   [SoundNames.tavernEmbersShort]: '/assets/audio/town/tavern-embers-short.ogg',
   [SoundNames.tavernEmbersLong]: '/assets/audio/town/tavern-embers-long.ogg',
   [SoundNames.tavernRafters]: '/assets/audio/town/tavern-rafters.ogg',
+  [SoundNames.bookOpen]: '/assets/audio/book/book-open.ogg',
+  [SoundNames.bookClose]: '/assets/audio/book/book-close.ogg',
+  [SoundNames.pageTurn]: '/assets/audio/book/page-turn.ogg',
+  [SoundNames.pageRiffle]: '/assets/audio/book/page-riffle.ogg',
+  [SoundNames.quillWrite]: '/assets/audio/book/quill-write.ogg',
+  [SoundNames.libraryFire]: '/assets/audio/bg-noise/library-fire.ogg',
 };
 
 /** Map footstep sample pool. `footstep04` is left out: it is ~5 dB hotter than the rest. */
@@ -289,7 +302,66 @@ export const CLASS_DEATH_VOICES: Record<CharacterClass, AttackSoundSpec> = {
  * disable. `game-over-shorter.wav` is a user-trimmed cut of the original game-over jingle.
  */
 export const GAME_OVER_SOUND: SoundNames | null = SoundNames.gameOver;
-export const GAME_OVER_SOUND_VOLUME = 0.8;
+export const GAME_OVER_SOUND_VOLUME = 0.3;
+
+// ─── Game over book ─────────────────────────────────────────────────────────
+
+/**
+ * One sound of a book movement: the file, its gain, the pitch it plays at, and how long after
+ * the clip starts it fires — the close slam has to wait for the cover to come down.
+ */
+export interface BookClipSoundSpec {
+  sound: SoundNames;
+  volume: number;
+  /** Playback speed — below 1 pitches down (reads heavier), above 1 pitches up. */
+  speed?: number;
+  volumeVariance?: number;
+  speedVariance?: number;
+  /**
+   * Milliseconds after the clip's first frame before the sound fires. Negative starts it early,
+   * during the playback's own start delay.
+   */
+  delayMs?: number;
+}
+
+/** A book clip in a direction: `openReversed` is the book closing, `turnReversed` a page turned back. */
+export type BookClipSoundKey = BookClipName | `${BookClipName}Reversed`;
+
+/**
+ * Movement sounds of the Game Master's book, keyed by clip and direction. One sound per clip
+ * run — the riffle is a single recording of quick flipping, not a sound per pass. Delays line up
+ * each recording's loudest point with the art, not its start: the close slam sits ~365ms into its
+ * file (at 0.9 speed) and the cover shuts ~680ms into the clip. All CC0: open by Huglex (freesound
+ * 844428), close cut from johnvand (450139), turn by OwlStorm (151220), riffle by falcospizaetus
+ * (489907).
+ */
+export const BOOK_CLIP_SOUNDS: Record<BookClipSoundKey, BookClipSoundSpec | null> = {
+  open: { sound: SoundNames.bookOpen, volume: 0.65, delayMs: -250 },
+  openReversed: { sound: SoundNames.bookClose, volume: 0.55, speed: 0.9, delayMs: 310 },
+  turn: { sound: SoundNames.pageTurn, volume: 0.35, speedVariance: 0.04, delayMs: 150 },
+  turnReversed: { sound: SoundNames.pageTurn, volume: 0.35, speed: 0.9, speedVariance: 0.04 },
+  riffle: { sound: SoundNames.pageRiffle, volume: 0.55, speed: 1.1 },
+  riffleReversed: { sound: SoundNames.pageRiffle, volume: 0.55, speed: 1.1 },
+};
+
+/**
+ * Quill strokes played once per game over epilogue, as the Game Master's line fades in — the GM
+ * writing the defeat into the book. Cut from Nickh69's quill-and-parchment recording (CC0,
+ * freesound 507864). Set to `null` to disable.
+ */
+export const QUILL_WRITE_SOUND: SoundNames | null = SoundNames.quillWrite;
+export const QUILL_WRITE_VOLUME = 0.5;
+
+/**
+ * Fire crackle looping under the game over library — the candles on the desk. Runs as a
+ * music-channel loop, so the music slider governs it. CC0, ceich93 (freesound 263864).
+ * Set to `null` to disable.
+ */
+export const LIBRARY_AMBIENCE_SOUND: SoundNames | null = SoundNames.libraryFire;
+export const LIBRARY_AMBIENCE_VOLUME = 0.35;
+
+/** SFX gain for `loadChime` when a save loads. The recording is mastered hot, so this stays low. */
+export const LOAD_CHIME_VOLUME = 0.3;
 
 /**
  * Fanfare played when the party wins, as the combat music cuts out — the classic JRPG

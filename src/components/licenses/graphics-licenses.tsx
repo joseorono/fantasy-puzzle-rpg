@@ -83,6 +83,11 @@ export default function GraphicsLicensesDialogContent() {
         </p>
 
         <p>
+          Fantasy Grimoire UI, by Indigolay — the game over screen&apos;s book, library and map&nbsp;
+          <a href="https://indigolay.itch.io/">https://indigolay.itch.io/</a>
+        </p>
+
+        <p>
           Badger and Frog enemy sprites, by Admurin&nbsp;
           <a href="https://admurin.itch.io">https://admurin.itch.io</a>
         </p>
