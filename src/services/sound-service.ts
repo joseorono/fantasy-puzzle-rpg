@@ -13,6 +13,17 @@ interface MusicPlayOptions {
   fadeInDurationMs?: number;
 }
 
+interface MusicRotationOptions {
+  /** Silence between tunes, in milliseconds — the bard catching their breath. */
+  gapMinMs?: number;
+  gapMaxMs?: number;
+}
+
+interface MusicRotationState {
+  timeoutId: ReturnType<typeof setTimeout> | null;
+  lastAlias: SoundNames | null;
+}
+
 class SoundService {
   private static instance: SoundService;
 
@@ -33,6 +44,13 @@ class SoundService {
    * instead of leaking a loop nothing can silence.
    */
   private musicGenerations = new Map<SoundNames, number>();
+  /**
+   * The single active music rotation, if any. Compared by identity: `stopMusicRotation`
+   * nulls the slot, so end-of-tune callbacks and pending timeouts belonging to a dead
+   * rotation know not to schedule anything else. One rotation at a time is enough —
+   * only one location scene is ever on screen.
+   */
+  private musicRotation: MusicRotationState | null = null;
   private preloadPromise: Promise<boolean> | null = null;
 
   constructor() {
@@ -271,6 +289,70 @@ class SoundService {
     this.musicGenerations.set(alias, (this.musicGenerations.get(alias) ?? 0) + 1);
     sound.stop(alias);
     this.activeMusicInstances.delete(alias);
+  }
+
+  /**
+   * Plays tunes from `aliases` one at a time in random order (never the same tune twice in
+   * a row when the pool has more than one), with a walla-length silence between them — for
+   * music that can't loop seamlessly but works as a repertoire. Each tune plays once at the
+   * music channel's volume and registers in `activeMusicInstances` while sounding, so the
+   * music slider keeps governing it live.
+   */
+  startMusicRotation(aliases: readonly SoundNames[], volume: number = 1, options?: MusicRotationOptions) {
+    volume = betweenZeroAndOne(volume, 'volume');
+    this.stopMusicRotation();
+    if (aliases.length === 0) return;
+
+    const state: MusicRotationState = { timeoutId: null, lastAlias: null };
+    this.musicRotation = state;
+
+    const playNext = () => {
+      if (this.musicRotation !== state) return;
+      const pool = aliases.length > 1 ? aliases.filter((alias) => alias !== state.lastAlias) : aliases;
+      const alias = pool[Math.floor(Math.random() * pool.length)];
+      state.lastAlias = alias;
+      const adjustedVolume = volume * this.musicVolume;
+
+      const instance = sound.play(alias, {
+        volume: adjustedVolume,
+        complete: () => {
+          this.activeMusicInstances.delete(alias);
+          if (this.musicRotation !== state) return;
+          const gapMinMs = options?.gapMinMs ?? 2000;
+          const gapMaxMs = options?.gapMaxMs ?? gapMinMs;
+          const gapMs = gapMinMs + Math.random() * Math.max(0, gapMaxMs - gapMinMs);
+          state.timeoutId = setTimeout(playNext, gapMs);
+        },
+      });
+
+      // The tune can still be decoding when the rotation dies — kill it before it sounds,
+      // mirroring the generation guard in startMusic.
+      const trackInstance = (mediaInstance: { volume: number; stop?: () => void }) => {
+        if (this.musicRotation !== state || state.lastAlias !== alias) {
+          mediaInstance.stop?.();
+          return;
+        }
+        this.activeMusicInstances.set(alias, { mediaInstance, baseVolume: volume });
+      };
+      if (instance instanceof Promise) {
+        instance.then(trackInstance);
+      } else {
+        trackInstance(instance);
+      }
+    };
+
+    playNext();
+  }
+
+  stopMusicRotation() {
+    const state = this.musicRotation;
+    this.musicRotation = null;
+    if (!state) return;
+    if (state.timeoutId !== null) clearTimeout(state.timeoutId);
+    if (state.lastAlias !== null) {
+      sound.stop(state.lastAlias);
+      this.activeMusicInstances.delete(state.lastAlias);
+    }
   }
 
   setGlobalVolume(volume: number) {

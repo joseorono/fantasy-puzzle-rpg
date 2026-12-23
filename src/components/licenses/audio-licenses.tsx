@@ -268,6 +268,55 @@ export default function AudioLicensesDialogContent() {
 
         <p>Healer holy burst (healerHolyBurst) by DRAGON-STUDIO — License: Pixabay Content License</p>
 
+        <p>Male ally death voice (maleAllyDeath) by freesound_community — License: Pixabay Content License</p>
+
+        <p>Female hurt (femaleAllyDeath) by freesound_community — License: Pixabay Content License</p>
+
+        <p>
+          Armor hit soft (armorShatter) by u_xjrmmgxfru — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/u_xjrmmgxfru-47169417/">
+            https://pixabay.com/users/u_xjrmmgxfru-47169417/
+          </a>
+        </p>
+
+        <p>
+          Swosh (sweepSwish) by Jurij — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/soundreality-31074404/">
+            https://pixabay.com/users/soundreality-31074404/
+          </a>
+        </p>
+
+        <p>
+          Impact (bombExplosion) by Finnegan Cramer — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/finntastico-33933679/">
+            https://pixabay.com/users/finntastico-33933679/
+          </a>
+        </p>
+
+        <p>
+          Outdoors walla (tavernWalla) by freesound_community — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/freesound_community-46691455/">
+            https://pixabay.com/users/freesound_community-46691455/
+          </a>
+        </p>
+
+        <p>
+          Embers on the Flagstone — stinger (tavernEmbersShort) by Paul Winter — License: Pixabay Content
+          License&nbsp;
+          <a href="https://pixabay.com/users/kaazoom-448850/">https://pixabay.com/users/kaazoom-448850/</a>
+        </p>
+
+        <p>
+          Embers on the Flagstone — 30 sec edit (tavernEmbersLong) by Paul Winter — License: Pixabay Content
+          License&nbsp;
+          <a href="https://pixabay.com/users/kaazoom-448850/">https://pixabay.com/users/kaazoom-448850/</a>
+        </p>
+
+        <p>
+          By the Rafters Glow — stinger (tavernRafters) by Paul Winter — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/kaazoom-448850/">https://pixabay.com/users/kaazoom-448850/</a>
+        </p>
+
         <p>
           Book open (bookOpen) — Bookopen5, Creative Commons 0, Huglex&nbsp;
           <a href="https://freesound.org/people/Huglex/sounds/844428/">

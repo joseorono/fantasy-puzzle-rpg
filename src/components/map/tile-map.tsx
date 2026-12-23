@@ -158,6 +158,8 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
   const [dialogueKey, setDialogueKey] = useState(0);
   const [currentNode, setCurrentNode] = useState<InteractiveMapNode | null>(null);
   const [showNodeMenu, setShowNodeMenu] = useState(false);
+  // The node menu came back with the map instead of being walked into.
+  const [isNodeMenuReopened, setIsNodeMenuReopened] = useState(false);
   // A menu action was picked and runs once the menu has popped out; the map holds still until then.
   const [isNodeActionPending, setIsNodeActionPending] = useState(false);
   // Nodes whose interaction menu has opened this map visit — their first open chimes as a
@@ -323,7 +325,9 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
   // the menu only opens on movement — reopen it so the node is immediately interactive again.
   useEffect(() => {
     const saved = useGameStore.getState().mapProgress.characterPositions[map.id];
-    if (saved) checkInteractiveNode(saved.row, saved.col);
+    if (!saved) return;
+    setIsNodeMenuReopened(true);
+    checkInteractiveNode(saved.row, saved.col);
   }, [checkInteractiveNode, map.id]);
 
   // Check and auto-collect floor loot
@@ -484,6 +488,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
       checkDialogueTrigger(row, col);
 
       // Check for interactive nodes
+      setIsNodeMenuReopened(false);
       checkInteractiveNode(row, col);
 
       // Check for floor loot (auto-collect)
@@ -496,8 +501,8 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
   // Direction keys still flow through useWindowKeyDown, but movement is now
   // continuous — the handler only forwards the key. Key release, the run
   // modifier and focus loss are owned by useMultiKeyDirection.
-  // The overview only opens when nothing else owns the screen.
-  const canOpenMinimap =
+  // The overview and the node menu only take keys when nothing else owns the screen.
+  const isMapInFocus =
     !isLoadingScreenVisible &&
     !isMinimapOpen &&
     !isPauseMenuOpen &&
@@ -518,7 +523,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
   useWindowKeyDown((event) => {
     // Claimed only when it opens the overview, so Tab still moves focus between the
     // buttons of a prompt or menu on top of the map. Closing is the overview's own job.
-    if (isMinimapKey(event.key) && canOpenMinimap) {
+    if (isMinimapKey(event.key) && isMapInFocus) {
       event.preventDefault();
       if (event.repeat) return;
       openMinimap();
@@ -856,7 +861,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
               variant="map"
               className="map-key-hint"
               items={[
-                { keys: ['Tab'], label: 'map', onClick: canOpenMinimap ? openMinimap : undefined },
+                { keys: ['Tab'], label: 'map', onClick: isMapInFocus ? openMinimap : undefined },
                 { keys: ['Esc'], label: 'menu', onClick: openPauseMenu },
                 { keys: ['H', '?'], label: 'tutorial', onClick: () => openPauseMenuTab('tutorial') },
               ]}
@@ -878,6 +883,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
       {/* Dialogue trigger confirmation modal */}
       <DialogueTriggerModal
         isOpen={showTriggerModal}
+        isKeyboardEnabled={!isPauseMenuOpen}
         onAccept={handleAcceptDialogue}
         onDecline={handleDeclineDialogue}
       />
@@ -895,6 +901,8 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
           onTravel={MAP_EXIT_NODE_TYPES.includes(currentNode.type) ? handleNodeTravel : undefined}
           onViewDialogue={currentNode.dialogueScene ? handleNodeViewDialogue : undefined}
           onActionPendingChange={setIsNodeActionPending}
+          isKeyboardEnabled={isMapInFocus}
+          isReopened={isNodeMenuReopened}
           characterPosition={popupAnchor ?? getCharacterScreenPosition()}
         />
       ) : closingNode && isMapRevealed ? (

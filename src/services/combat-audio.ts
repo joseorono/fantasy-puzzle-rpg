@@ -8,6 +8,7 @@
 import { soundService } from './sound-service';
 import {
   CLASS_ATTACK_SOUNDS,
+  CLASS_DEATH_VOICES,
   CLASS_SKILL_SOUNDS,
   HEAVY_ATTACK_MIN_ORBS,
   MEDIUM_ATTACK_MIN_ORBS,
@@ -61,6 +62,24 @@ export function playClassActionSound(characterClass: CharacterClass, orbCount: n
  */
 export function playClassSkillSound(characterClass: CharacterClass, skillId: string): void {
   const spec = SKILL_SOUND_OVERRIDES[skillId] ?? CLASS_SKILL_SOUNDS[characterClass];
+  soundService.playSound(
+    spec.sound,
+    spec.volume,
+    spec.volumeVariance ?? DEFAULT_VOLUME_VARIANCE,
+    spec.speedVariance ?? DEFAULT_SPEED_VARIANCE,
+    spec.speed ?? 1,
+  );
+}
+
+/**
+ * Plays the death voice for one fallen hero. Two recordings cover the party — the pitch
+ * offset baked into `CLASS_DEATH_VOICES` is what makes two heroes sharing a recording
+ * sound like different people.
+ *
+ * @param characterClass - The fallen hero's class
+ */
+export function playClassDeathVoice(characterClass: CharacterClass): void {
+  const spec = CLASS_DEATH_VOICES[characterClass];
   soundService.playSound(
     spec.sound,
     spec.volume,

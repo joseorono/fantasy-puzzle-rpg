@@ -51,6 +51,15 @@ export enum SoundNames {
   monsterDeathGrunt = 'monsterDeathGrunt',
   mageSpellBlast = 'mageSpellBlast',
   healerHolyBurst = 'healerHolyBurst',
+  maleAllyDeath = 'maleAllyDeath',
+  femaleAllyDeath = 'femaleAllyDeath',
+  armorShatter = 'armorShatter',
+  sweepSwish = 'sweepSwish',
+  bombExplosion = 'bombExplosion',
+  tavernWalla = 'tavernWalla',
+  tavernEmbersShort = 'tavernEmbersShort',
+  tavernEmbersLong = 'tavernEmbersLong',
+  tavernRafters = 'tavernRafters',
   bookOpen = 'bookOpen',
   bookClose = 'bookClose',
   pageTurn = 'pageTurn',
@@ -114,6 +123,15 @@ export const soundFiles = {
   [SoundNames.monsterDeathGrunt]: '/assets/audio/combat/monster-death-grunt.mp3',
   [SoundNames.mageSpellBlast]: '/assets/audio/combat/mage-spell-blast.wav',
   [SoundNames.healerHolyBurst]: '/assets/audio/combat/healer-holy-burst.wav',
+  [SoundNames.maleAllyDeath]: '/assets/audio/combat/male-ally-death.wav',
+  [SoundNames.femaleAllyDeath]: '/assets/audio/combat/female-ally-death.wav',
+  [SoundNames.armorShatter]: '/assets/audio/combat/armor-shatter.ogg',
+  [SoundNames.sweepSwish]: '/assets/audio/combat/sweep-swish.ogg',
+  [SoundNames.bombExplosion]: '/assets/audio/combat/bomb-explosion.ogg',
+  [SoundNames.tavernWalla]: '/assets/audio/town/tavern-walla.ogg',
+  [SoundNames.tavernEmbersShort]: '/assets/audio/town/tavern-embers-short.ogg',
+  [SoundNames.tavernEmbersLong]: '/assets/audio/town/tavern-embers-long.ogg',
+  [SoundNames.tavernRafters]: '/assets/audio/town/tavern-rafters.ogg',
   [SoundNames.bookOpen]: '/assets/audio/book/book-open.ogg',
   [SoundNames.bookClose]: '/assets/audio/book/book-close.ogg',
   [SoundNames.pageTurn]: '/assets/audio/book/page-turn.ogg',
@@ -159,21 +177,23 @@ export const MAX_MATCH_SOUND_VOLUME = 1;
 
 /**
  * Sound played when wildcard bomb orbs explode. Set to `null` to disable.
- * Temporary: reuses the uncork SFX until a dedicated explosion sound exists.
+ * `bomb-explosion.ogg` is Finnegan Cramer's impact (Pixabay 152508), attenuated 1.5dB
+ * off its clipped-at-zero master. Replacing the `uncork` placeholder.
  */
-export const BOMB_EXPLOSION_SOUND: SoundNames | null = SoundNames.uncork;
+export const BOMB_EXPLOSION_SOUND: SoundNames | null = SoundNames.bombExplosion;
 
 /**
  * Sound played when an enemy Breaks (poise emptied, attack cancelled). Set to `null` to disable.
- * Temporary: reuses the short blacksmith clang until a dedicated shatter SFX exists.
+ * `armor-shatter.ogg` is u_xjrmmgxfru's soft armor hit (Pixabay 266303), trimmed to the hit.
  */
-export const POISE_BREAK_SOUND: SoundNames | null = SoundNames.blacksmithShorter;
+export const POISE_BREAK_SOUND: SoundNames | null = SoundNames.armorShatter;
 
 /**
  * Swish played as a Row/Column Clear sweeps the board, ahead of the shared match SFX. Set to `null`
- * to disable. Temporary: reuses the metal-sharpening SFX until a dedicated sweep sound exists.
+ * to disable. `sweep-swish.ogg` is Jurij's stereo swosh (Pixabay 234130): its build covers the
+ * 350ms sweep and peaks just as the last orbs pop.
  */
-export const LINE_CLEAR_SOUND: SoundNames | null = SoundNames.metalSharpening;
+export const LINE_CLEAR_SOUND: SoundNames | null = SoundNames.sweepSwish;
 
 /** SFX gain for `LINE_CLEAR_SOUND`; the match SFX that follows it plays at its usual size-scaled level. */
 export const LINE_CLEAR_SOUND_VOLUME = 0.5;
@@ -260,6 +280,19 @@ export const CLASS_SKILL_SOUNDS: Record<CharacterClass, AttackSoundSpec> = {
 export const SKILL_SOUND_OVERRIDES: Record<string, AttackSoundSpec> = {
   'rogue-aimed-shot': { sound: SoundNames.arrowSwish, volume: 0.65, speed: 0.9 },
   'rogue-shadow-strike': { sound: SoundNames.arrowSwish, volume: 0.65, speed: 0.85 },
+};
+
+/**
+ * Voice cried when a party member falls in battle. Two recordings cover four heroes —
+ * Leon and Robin share the male cry, Mira and Ivy the female one — so a small fixed pitch
+ * offset per hero keeps their deaths distinct: Robin reads younger than Leon, Mira brighter
+ * than Ivy. First-pass tuning on the offsets.
+ */
+export const CLASS_DEATH_VOICES: Record<CharacterClass, AttackSoundSpec> = {
+  warrior: { sound: SoundNames.maleAllyDeath, volume: 0.75, speed: 0.95 },
+  rogue: { sound: SoundNames.maleAllyDeath, volume: 0.75, speed: 1.08 },
+  mage: { sound: SoundNames.femaleAllyDeath, volume: 0.75, speed: 1.05 },
+  healer: { sound: SoundNames.femaleAllyDeath, volume: 0.75, speed: 0.95 },
 };
 
 // ─── Battle outcomes ────────────────────────────────────────────────────────
@@ -412,11 +445,28 @@ export const EXP_FILL_TICK_SPEED_END = 1.5;
 // ─── Town ───────────────────────────────────────────────────────────────────
 
 /**
- * Crowd murmur played once when entering the inn — the `forum` ambience doubling as a
- * tavern walla until a dedicated recording exists. Set to `null` to disable.
+ * Tavern crowd walla looped while inside the inn — a dedicated recording now, replacing the
+ * `forum` one-shot stand-in (which still serves the town hub ambience pool). Runs on the
+ * music channel like the defeat-epilogue fire bed, so the music slider governs it.
+ * Set to `null` to disable.
  */
-export const INN_AMBIENCE_SOUND: SoundNames | null = SoundNames.bgNoiseForum;
-export const INN_AMBIENCE_VOLUME = 0.12;
+export const INN_AMBIENCE_SOUND: SoundNames | null = SoundNames.tavernWalla;
+export const INN_AMBIENCE_VOLUME = 0.15;
+
+/**
+ * The inn's bard rotation: while inside, one tune at a time plays from this pool, followed
+ * by a random walla-only gap before the next — the kaazoom cuts end mid-phrase and can't
+ * loop seamlessly on their own, so they rotate like a bard working through a repertoire
+ * instead. Every entry into the inn starts on a random tune. Empty list disables the music.
+ */
+export const INN_MUSIC_TRACKS = [
+  SoundNames.tavernEmbersLong,
+  SoundNames.tavernRafters,
+  SoundNames.tavernEmbersShort,
+] as const;
+export const INN_MUSIC_VOLUME = 0.3;
+export const INN_MUSIC_GAP_MIN_MS = 2000;
+export const INN_MUSIC_GAP_MAX_MS = 4500;
 
 /**
  * Bottle clink layered over the coin click when buying consumables at the item store.

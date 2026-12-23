@@ -6,7 +6,7 @@
     - [ ] Blacksmith:
       - [x] Hammer clang on craft / upgrade (`blacksmith` + `shimmeringSuccess` in `crafting-success-overlay.tsx`)
       - [x] Sharpening (`metalSharpening` via `UPGRADE_SHARPEN_SOUND` on gear upgrade)
-    - [ ] Inn (tavern noise + music) — noise interim wired: `INN_AMBIENCE_SOUND` → `bgNoiseForum` walla on entry; still needs a real tavern crowd + music loop
+    - [x] Inn (tavern noise + music) — `INN_AMBIENCE_SOUND` → `tavernWalla` looped as a bed while inside, plus the bard rotation: `INN_MUSIC_TRACKS` (three kaazoom tunes) plays one song at a time with random walla-only gaps (`INN_MUSIC_GAP_MIN/MAX_MS`) via `soundService.startMusicRotation` — the cuts end mid-phrase and can't loop, so they rotate like a repertoire. Tune by ear: `INN_AMBIENCE_VOLUME` 0.15 and `INN_MUSIC_VOLUME` 0.3. The tracks use the complete mp3 cuts (the wav downloads were truncated mid-phrase) and end on their natural decays, with only the sub-`-45dB` tails trimmed
     - [x] Item Store (bottle clink, uncork) — `bottleClink` via `ITEM_BUY_CLINK_SOUND` layered over the coin click on buy
 - [x] Dialogue:
   - [x] Dialogue text advance SFX (`mechanicalClick`)
@@ -17,12 +17,12 @@
   - [x] Item use sound (`uncork` via `BATTLE_ITEM_SOUND` when a consumable is spent, placeholder)
   - [x] Skill activation (`shimmeringSuccessShort` in `party-display.tsx`)
   - [x] Guard block / hit absorption SFX (`blacksmithShorter`)
-  - [x] Enemy Break (`POISE_BREAK_SOUND` → `blacksmithShorter`, placeholder)
-  - [x] Wildcard bomb explosion SFX (`BOMB_EXPLOSION_SOUND` → `uncork`, placeholder)
-  - [x] Row/Column Clear sweep (`LINE_CLEAR_SOUND` → `metalSharpening`, placeholder)
+  - [x] Enemy Break (`POISE_BREAK_SOUND` → `armorShatter` — real armor-hit shatter replacing the `blacksmithShorter` placeholder)
+  - [x] Wildcard bomb explosion SFX (`BOMB_EXPLOSION_SOUND` → `bombExplosion` — real impact replacing the `uncork` placeholder)
+  - [x] Row/Column Clear sweep (`LINE_CLEAR_SOUND` → `sweepSwish` — real stereo swosh replacing the `metalSharpening` placeholder)
   - [x] Combat background music (`combatMusic`)
   - [x] Victory rating screen tally SFX (`clickCoin`, `clickChangeTab`)
-- [ ] Ally Death Voicelines
+- [x] Ally Death Voicelines (`CLASS_DEATH_VOICES` — male/female cries shared across the party with per-hero pitch offsets: Leon/Robin male, Mira/Ivy female; wired in `party-display.tsx` via `playClassDeathVoice`)
 - [x] Generic Enemy Death Sounds (`ENEMY_DEATH_SEQUENCE` — real monster grunt `monsterDeathGrunt` replacing the `beep` spiral placeholder)
 - [x] Victory fanfare (`VICTORY_FANFARE_SOUND` — combat music cuts out and the fanfare plays on the won transition in `battle-over-modal.tsx`)
 - [x] Game over sound/Defeat sound (`gameOver` — now the trimmed `game-over-shorter.wav` — plays on defeat in `battle-over-modal.tsx` and the combat music cuts out)
@@ -147,6 +147,10 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 - `monsterDeathGrunt` → `/assets/audio/combat/monster-death-grunt.mp3`
 - `mageSpellBlast` → `/assets/audio/combat/mage-spell-blast.wav`
 - `healerHolyBurst` → `/assets/audio/combat/healer-holy-burst.wav`
+- `maleAllyDeath` → `/assets/audio/combat/male-ally-death.wav`
+- `femaleAllyDeath` → `/assets/audio/combat/female-ally-death.wav`
+- `armorShatter` → `/assets/audio/combat/armor-shatter.ogg`
+- `sweepSwish` → `/assets/audio/combat/sweep-swish.ogg`
 - `victoryFanfare` → `/assets/audio/ui/victory-fanfare.mp3`
 - `bookOpen` → `/assets/audio/book/book-open.ogg`
 - `bookClose` → `/assets/audio/book/book-close.ogg`
@@ -159,7 +163,7 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 
 1. **Title / Start Screen**: Plays `startMenuMusic` on load; Start Game / Continue fires `shimmeringSuccessShort`; other buttons play `mechanicalClick`.
 2. **Town Hub**: Randomly plays `bgNoiseFarmer` or `bgNoiseForum` on entry; sub-location navigation uses `TOWN_SFX_VOLUME` gains.
-3. **Shops & Economy**: Buying, selling, salvaging, upgrading, training and resting play `clickCoin`; crafting / upgrading at the Blacksmith also plays `blacksmith` + `shimmeringSuccess`. Buying consumables at the item store layers `bottleClink` over the coins; upgrading gear layers `metalSharpening`; entering the inn plays the `bgNoiseForum` walla once (`INN_AMBIENCE_SOUND`).
+3. **Shops & Economy**: Buying, selling, salvaging, upgrading, training and resting play `clickCoin`; crafting / upgrading at the Blacksmith also plays `blacksmith` + `shimmeringSuccess`. Buying consumables at the item store layers `bottleClink` over the coins; upgrading gear layers `metalSharpening`; inside the inn the `tavernWalla` crowd loops as a bed while the bard rotation plays kaazoom tavern tunes one at a time (`INN_MUSIC_TRACKS`).
 4. **Map Exploration**: `footstep-system.ts` plays the footstep pool per the map's walk/run profile; floor loot plays `clickCoin`; minimap open/close plays `clickChangeTab`; chests use the chest-opening overlay; pushing into a wall or unwalkable tile plays `wrong` at low volume (`BAD_TILE_SOUND`), throttled to `WALL_BUMP_THROTTLE_MS`. Node interaction menus click open and on action (`CONTEXT_MENU_SOUND`); the first time each node opens on a visit it chimes instead (`NODE_DISCOVERY_SOUND`).
 5. **Combat**:
    - Background music: `combatMusic` loops during battle.
@@ -169,9 +173,11 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
    - Consumables: `BATTLE_ITEM_SOUND` (`uncork`) when an item is actually spent.
    - Crit accent: `CRIT_SOUND` (`punchImpact`) when a damage number reads as critical.
    - Enemy death: `ENEMY_DEATH_SEQUENCE` plays the `monsterDeathGrunt` as an enemy's HP reaches zero,
-     after a 220ms opening delay so it clears the killing blow's own noise. The real grunt replaces
-     the `beep` spiral the v4.0 playtest found imperceptible — **re-playtest to confirm it reads in
-     the mix** (volume is the tunable if it's still buried).
+     after a 220ms opening delay so it clears the killing blow's own noise. Playtest read it as
+     audible but quiet: the source recording peaked ~10dB under the rest of the combat batch, so the
+     file itself was gained +9dB (now peaks -1.4dB like its peers — playback volume stays 0.7).
+   - Ally death: `CLASS_DEATH_VOICES` cries when a hero's HP reaches zero — Leon/Robin share the male
+     recording, Mira/Ivy the female one, split by per-hero pitch offsets (tunables next to the map).
    - Defeat: the combat music cuts out and `gameOver` plays. Victory: the combat music cuts out and
      `victoryFanfare` plays, then the rating tally clicks over its tail.
    - Game over book: a fire-crackle loop (`LIBRARY_AMBIENCE_SOUND`) beds the library scene; the book's
@@ -179,10 +185,10 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
      delayed to the cover landing), page turn (speed 0.9 in reverse), and a single-recording riffle when
      loading. The GM's quill (`QUILL_WRITE_SOUND`) writes the defeat line once as it fades in. Choices
      play `mechanicalClick`, arrow-key moves play `clickChangeTab`, and loading a save plays `loadChime`.
-   - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`uncork`) on 3×3 explosions.
-   - Row/Column Clear: `LINE_CLEAR_SOUND` (`metalSharpening`) ahead of the match SFX.
+   - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`bombExplosion`) on 3×3 explosions.
+   - Row/Column Clear: `LINE_CLEAR_SOUND` (`sweepSwish`) ahead of the match SFX.
    - Guard meter block: `blacksmithShorter` on incoming damage mitigation.
-   - Enemy Break: `POISE_BREAK_SOUND` (`blacksmithShorter`).
+   - Enemy Break: `POISE_BREAK_SOUND` (`armorShatter`).
    - Victory rating: Star reveal and loot bonus tally play `clickChangeTab` and `clickCoin`.
 6. **Progression & Skills**: Level-up screen transition plays `levelUp`; purchasing active/passive skills plays `shimmeringSuccess`. On the allocation screen each point placed or withdrawn clicks (`STAT_ALLOC_CLICK_SOUND`, brighter up, duller down); the EXP fill tick train is wired but disabled (`EXP_FILL_TICK_SOUND` is `null` — redundant with the level-up jingle).
 7. **Save & Load**: Saving progress plays `saveChime` (quieter for autosave); loading a save file plays `loadChime`.
@@ -219,8 +225,8 @@ Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior s
 | ~~Mage spell blast~~ — covered by `mageSpellBlast` | (kept for reference) | — |
 | ~~Healer holy burst~~ — covered by `healerHolyBurst` | (kept for reference) | — |
 | ~~Crit~~ — covered by `punchImpact` | (kept for reference) | — |
-| ~~Enemy death~~ — covered by `monsterDeathGrunt` | (kept for reference — wired as `ENEMY_DEATH_SEQUENCE`, needs playtest verification that it's audible in the mix) | — |
-| Ally death voicelines | Human voice grunts/cries (needs actual voice files — the library has none) | "male grunt death", "character hurt voice", "rpg death cry" |
+| ~~Enemy death~~ — covered by `monsterDeathGrunt` | (kept for reference — wired as `ENEMY_DEATH_SEQUENCE`) | — |
+| ~~Ally death voicelines~~ — covered by `maleAllyDeath` / `femaleAllyDeath` | (kept for reference — extras welcome: more variety per gender would reduce repetition) | — |
 | ~~Victory fanfare~~ — covered by `victoryFanfare` | (kept for reference) | — |
 
 ### Map
@@ -239,8 +245,8 @@ Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior s
 
 | Need | What to look for | Search terms |
 | --- | --- | --- |
-| Tavern noise | Crowd walla/murmur with mugs and distant laughter, loopable or long one-shot | "tavern ambience crowd", "medieval tavern walla", "pub crowd murmur" |
-| Tavern music | Folk/medieval jig or lute loop, seamless loop preferred | "medieval tavern music loop", "folk jig loop", "bard lute loop" |
+| ~~Tavern noise~~ | sourced: `outdoors-walla` by freesound_community (Pixabay 20463) — 35s mid-section +10dB, loops as the bed | — |
+| ~~Tavern music~~ | sourced: three kaazoom cuts (Pixabay 616104 / 616108 / 620394, complete mp3 versions) — rotated like a bard's repertoire rather than looped, since short songs can't loop seamlessly; a true seamless-looping jig would still be an upgrade | — |
 
 ### Save & Load (journal) and game over book
 
