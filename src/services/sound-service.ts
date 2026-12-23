@@ -260,6 +260,11 @@ class SoundService {
       let currentStep = 0;
 
       const intervalId = setInterval(() => {
+        // EXPERIMENTAL: Pixi reuses stopped instances, so a fade outliving its track would change another sound.
+        if (this.musicGenerations.get(alias) !== generation) {
+          clearInterval(intervalId);
+          return;
+        }
         currentStep++;
         mediaInstance.volume = Math.min(adjustedVolume, volumeStep * currentStep);
 
