@@ -383,7 +383,13 @@ export default function DungeonView() {
     setupBattle({ enemies: encounter.enemies, party });
     setPhase('awaiting-battle');
     await enterBattle();
-    goToBattleDemo({ enemyId: floorId, location: dungeon!.id, bgImage: floorBg, isBossFight: isBoss });
+    goToBattleDemo({
+      enemyId: floorId,
+      location: dungeon!.id,
+      bgImage: floorBg,
+      isBossFight: isBoss,
+      battleMusic: isBoss ? 'boss' : 'standard',
+    });
   }
 
   function handleDialogueComplete() {

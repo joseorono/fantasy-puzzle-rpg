@@ -619,7 +619,12 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
     setupBattle({ enemies: encounter.enemies, party: partyMembers });
     setIsTransitioning(true);
     await enterBattle();
-    routerActions.goToBattleDemo({ enemyId: nodeId, location: displayMapName, isBossFight });
+    routerActions.goToBattleDemo({
+      enemyId: nodeId,
+      location: displayMapName,
+      isBossFight,
+      battleMusic: foughtNode?.type === 'Boss' ? 'boss' : 'standard',
+    });
   }
 
   /** A FOE caught the player: note which one so the rewards screen can retire it, then fight. */
