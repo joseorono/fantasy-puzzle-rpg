@@ -1,5 +1,6 @@
 import type { CharacterClass } from '~/types/rpg-elements';
 import type { BookClipName } from '~/types/magic-book';
+import type { BattleMusicKey } from '~/types/audio-types';
 
 export enum SoundNames {
   bgNoiseMiner = 'bgNoiseMiner',
@@ -138,6 +139,12 @@ export const soundFiles = {
   [SoundNames.pageRiffle]: '/assets/audio/book/page-riffle.ogg',
   [SoundNames.quillWrite]: '/assets/audio/book/quill-write.ogg',
   [SoundNames.libraryFire]: '/assets/audio/bg-noise/library-fire.ogg',
+};
+
+/** Looping battle tracks. The boss track is mastered ~9 dB hotter, hence the lower gain. */
+export const BATTLE_MUSIC: Record<BattleMusicKey, { sound: SoundNames; volume: number }> = {
+  standard: { sound: SoundNames.combatMusic, volume: 0.5 },
+  boss: { sound: SoundNames.bossFight, volume: 0.2 },
 };
 
 /** Map footstep sample pool. `footstep04` is left out: it is ~5 dB hotter than the rest. */
