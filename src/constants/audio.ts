@@ -269,7 +269,7 @@ export const SKILL_SOUND_OVERRIDES: Record<string, AttackSoundSpec> = {
  * disable. `game-over-shorter.wav` is a user-trimmed cut of the original game-over jingle.
  */
 export const GAME_OVER_SOUND: SoundNames | null = SoundNames.gameOver;
-export const GAME_OVER_SOUND_VOLUME = 0.8;
+export const GAME_OVER_SOUND_VOLUME = 0.55;
 
 // ─── Game over book ─────────────────────────────────────────────────────────
 
@@ -284,7 +284,10 @@ export interface BookClipSoundSpec {
   speed?: number;
   volumeVariance?: number;
   speedVariance?: number;
-  /** Milliseconds after the clip's first frame before the sound fires. */
+  /**
+   * Milliseconds after the clip's first frame before the sound fires. Negative starts it early,
+   * during the playback's own start delay.
+   */
   delayMs?: number;
 }
 
@@ -293,19 +296,19 @@ export type BookClipSoundKey = BookClipName | `${BookClipName}Reversed`;
 
 /**
  * Movement sounds of the Game Master's book, keyed by clip and direction. One sound per clip
- * run — the riffle is a single recording of quick flipping, not a sound per pass. The close
- * slam is pitched down for weight and timed to the cover hitting the desk: the open sheet is
- * heavily padded with rest frames at both ends, so in reverse the cover only meets the desk
- * around frames 10–11 of 15 (~600–660ms in). All CC0: open by Huglex (freesound 844428),
- * close cut from johnvand (450139), turn by OwlStorm (151220), riffle by falcospizaetus (489907).
+ * run — the riffle is a single recording of quick flipping, not a sound per pass. Delays line up
+ * each recording's loudest point with the art, not its start: the close slam sits ~365ms into its
+ * file (at 0.9 speed) and the cover shuts ~680ms into the clip. All CC0: open by Huglex (freesound
+ * 844428), close cut from johnvand (450139), turn by OwlStorm (151220), riffle by falcospizaetus
+ * (489907).
  */
 export const BOOK_CLIP_SOUNDS: Record<BookClipSoundKey, BookClipSoundSpec | null> = {
-  open: { sound: SoundNames.bookOpen, volume: 0.55 },
-  openReversed: { sound: SoundNames.bookClose, volume: 0.6, speed: 0.9, delayMs: 600 },
-  turn: { sound: SoundNames.pageTurn, volume: 0.5, speedVariance: 0.04 },
-  turnReversed: { sound: SoundNames.pageTurn, volume: 0.5, speed: 0.9, speedVariance: 0.04 },
-  riffle: { sound: SoundNames.pageRiffle, volume: 0.6 },
-  riffleReversed: { sound: SoundNames.pageRiffle, volume: 0.6 },
+  open: { sound: SoundNames.bookOpen, volume: 0.65, delayMs: -250 },
+  openReversed: { sound: SoundNames.bookClose, volume: 0.55, speed: 0.9, delayMs: 310 },
+  turn: { sound: SoundNames.pageTurn, volume: 0.35, speedVariance: 0.04, delayMs: 150 },
+  turnReversed: { sound: SoundNames.pageTurn, volume: 0.35, speed: 0.9, speedVariance: 0.04 },
+  riffle: { sound: SoundNames.pageRiffle, volume: 0.55, speed: 1.1 },
+  riffleReversed: { sound: SoundNames.pageRiffle, volume: 0.55, speed: 1.1 },
 };
 
 /**
@@ -314,7 +317,7 @@ export const BOOK_CLIP_SOUNDS: Record<BookClipSoundKey, BookClipSoundSpec | null
  * freesound 507864). Set to `null` to disable.
  */
 export const QUILL_WRITE_SOUND: SoundNames | null = SoundNames.quillWrite;
-export const QUILL_WRITE_VOLUME = 0.25;
+export const QUILL_WRITE_VOLUME = 0.5;
 
 /**
  * Fire crackle looping under the game over library — the candles on the desk. Runs as a
@@ -322,7 +325,10 @@ export const QUILL_WRITE_VOLUME = 0.25;
  * Set to `null` to disable.
  */
 export const LIBRARY_AMBIENCE_SOUND: SoundNames | null = SoundNames.libraryFire;
-export const LIBRARY_AMBIENCE_VOLUME = 0.12;
+export const LIBRARY_AMBIENCE_VOLUME = 0.35;
+
+/** SFX gain for `loadChime` when a save loads. The recording is mastered hot, so this stays low. */
+export const LOAD_CHIME_VOLUME = 0.3;
 
 /**
  * Fanfare played when the party wins, as the combat music cuts out — the classic JRPG

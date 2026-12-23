@@ -1,6 +1,6 @@
 import { useAtomValue, useStore } from 'jotai';
 import { RESET } from 'jotai/utils';
-import { SoundNames } from '~/constants/audio';
+import { LOAD_CHIME_VOLUME, SoundNames } from '~/constants/audio';
 import { DEBUG_MODE } from '~/constants/dev';
 import { DEFAULT_MAP_ID, STARTER_MAP_ID } from '~/constants/maps';
 import { SAVE_SLOT_IDS, type SaveSlotId } from '~/constants/storage-keys';
@@ -97,7 +97,7 @@ export function useSaveGameActions() {
       goToMap({ mapId: save.currentMapId, showLoadingScreen: true }, { history: 'reset' });
     }
     store.set(isGameStartedAtom, true);
-    soundService.playSound(SoundNames.loadChime, 0.7);
+    soundService.playSound(SoundNames.loadChime, LOAD_CHIME_VOLUME);
     return true;
   }
 
