@@ -14,7 +14,14 @@ import {
 } from '~/stores/battle-atoms';
 import { ENEMY_HP_THRESHOLD_BG, WEAK_CALLOUT_CLASSES } from '~/constants/ui';
 import { CRIT_DAMAGE_THRESHOLD, POISE_BREAK_CALLOUT_DURATION_MS } from '~/constants/battle';
-import { CRIT_SOUND, CRIT_SOUND_VOLUME, ENEMY_DEATH_SEQUENCE, POISE_BREAK_SOUND } from '~/constants/audio';
+import {
+  CRIT_SOUND,
+  CRIT_SOUND_VOLUME,
+  ENEMY_DEATH_SEQUENCE,
+  POISE_BREAK_SOUND,
+  POISE_BREAK_VOLUME,
+} from '~/constants/audio';
+import { getStackedVolume } from '~/lib/sound-mix';
 import { cn } from '~/lib/utils';
 import { AdmurinEnemySprite } from '~/components/battle/admurin-enemy-sprite';
 import { useAdmurinEnemyMotion } from '~/hooks/use-admurin-enemy-motion';
@@ -112,7 +119,9 @@ function EnemySprite({ enemy, isSelected, isBattlePaused, onSelect }: EnemySprit
         !weakness &&
         (lastDamage.source === 'skill' || isStaggeredRef.current || amount > CRIT_DAMAGE_THRESHOLD)
       ) {
-        soundService.playSound(CRIT_SOUND, CRIT_SOUND_VOLUME, 0.1, 0.1);
+        // Every enemy hit plays its own crit at the same moment.
+        const hitCount = lastDamage.enemyIds?.length ?? 1;
+        soundService.playSound(CRIT_SOUND, getStackedVolume(CRIT_SOUND_VOLUME, hitCount), 0.1, 0.1);
       }
       setShowDamage(true);
       setIsRecoiling(true);
@@ -149,7 +158,10 @@ function EnemySprite({ enemy, isSelected, isBattlePaused, onSelect }: EnemySprit
     if (!lastPoiseBreak?.enemyIds.includes(enemy.id)) return;
     setShowBreak(true);
     setBreakKey((prev) => prev + 1);
-    if (POISE_BREAK_SOUND) soundService.playSound(POISE_BREAK_SOUND, 0.7, 0.1, 0.1);
+    if (POISE_BREAK_SOUND) {
+      const breakVolume = getStackedVolume(POISE_BREAK_VOLUME, lastPoiseBreak.enemyIds.length);
+      soundService.playSound(POISE_BREAK_SOUND, breakVolume, 0.1, 0.1);
+    }
     const timer = setTimeout(() => setShowBreak(false), POISE_BREAK_CALLOUT_DURATION_MS);
     return () => clearTimeout(timer);
   }, [lastPoiseBreak, enemy.id]);

@@ -1,6 +1,6 @@
 import { useAtomValue, useStore } from 'jotai';
 import { RESET } from 'jotai/utils';
-import { LOAD_CHIME_VOLUME, SoundNames } from '~/constants/audio';
+import { AUTOSAVE_CHIME_VOLUME, LOAD_CHIME_VOLUME, SAVE_CHIME_VOLUME, SoundNames } from '~/constants/audio';
 import { DEBUG_MODE } from '~/constants/dev';
 import { DEFAULT_MAP_ID, STARTER_MAP_ID } from '~/constants/maps';
 import { SAVE_SLOT_IDS, type SaveSlotId } from '~/constants/storage-keys';
@@ -53,7 +53,7 @@ export function useSaveGameActions() {
     // Flashed here rather than in `autosave()` so manual saves get the badge too, and the
     // slot id is what decides the wording.
     store.set(saveIndicatorAtom, (prev) => ({ id: (prev?.id ?? 0) + 1, isAutosave: slotId === 'autosave' }));
-    soundService.playSound(SoundNames.saveChime, slotId === 'autosave' ? 0.35 : 0.7);
+    soundService.playSound(SoundNames.saveChime, slotId === 'autosave' ? AUTOSAVE_CHIME_VOLUME : SAVE_CHIME_VOLUME);
   }
 
   /**

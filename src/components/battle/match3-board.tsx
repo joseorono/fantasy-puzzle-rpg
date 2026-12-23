@@ -47,7 +47,13 @@ import { cn } from '~/lib/utils';
 import { ORB_TYPE_CLASSES, ORB_GLOW_CLASSES, ORB_HINT_CLASSES } from '~/constants/ui';
 import { soundService } from '~/services/sound-service';
 import { playClassActionSound } from '~/services/combat-audio';
-import { SoundNames, BOMB_EXPLOSION_SOUND, LINE_CLEAR_SOUND, LINE_CLEAR_SOUND_VOLUME } from '~/constants/audio';
+import {
+  SoundNames,
+  BOMB_EXPLOSION_SOUND,
+  BOMB_EXPLOSION_VOLUME,
+  LINE_CLEAR_SOUND,
+  LINE_CLEAR_SOUND_VOLUME,
+} from '~/constants/audio';
 import { getMatchSoundVolume } from '~/lib/battle-system';
 import { triggerHitstop } from '~/lib/animation-strategies';
 import Franuka05aFrame from '~/components/frames/franuka-05a-frame';
@@ -343,7 +349,7 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
     const explosionSound = BOMB_EXPLOSION_SOUND;
     if (exploded.size > 0 && explosionSound) {
       setTimeout(() => {
-        soundService.playSound(explosionSound, 0.7, 0.1, 0.1);
+        soundService.playSound(explosionSound, BOMB_EXPLOSION_VOLUME, 0.1, 0.1);
       }, 200);
     }
 
@@ -510,7 +516,8 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
         setHighlightedMatches(clearedIds);
         setExplodingOrbs(exploded);
         const explosionSound = BOMB_EXPLOSION_SOUND;
-        if (exploded.size > 0 && explosionSound) soundService.playSound(explosionSound, 0.7, 0.1, 0.1);
+        if (exploded.size > 0 && explosionSound)
+          soundService.playSound(explosionSound, BOMB_EXPLOSION_VOLUME, 0.1, 0.1);
         landMatchEffects(effects, 0, clearedIds.size);
       }, LINE_CLEAR_SWEEP_MS),
       // Removing the orbs changes the board, which hands control back to the match effect for cascades.

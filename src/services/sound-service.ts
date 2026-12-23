@@ -190,8 +190,10 @@ class SoundService {
     spdVariance = betweenZeroAndOne(spdVariance, 'spdVariance');
 
     this.ensureContextRunning();
+    const gain = volume * this.sfxVolume;
     sound.play(alias, {
-      volume: getRandomlyVariedValue(volume * this.sfxVolume, volVariance),
+      // Variance is a share of the gain, so quiet sounds don't swing more than loud ones.
+      volume: getRandomlyVariedValue(gain, gain * volVariance),
       speed: getRandomlyVariedValue(baseSpeed, spdVariance),
     });
   }

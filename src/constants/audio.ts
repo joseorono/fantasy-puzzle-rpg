@@ -173,7 +173,7 @@ export const TOWN_SFX_VOLUME = {
 
 // Volume range for match-3 sounds (scaled by match size)
 export const MIN_MATCH_SOUND_VOLUME = 0.6;
-export const MAX_MATCH_SOUND_VOLUME = 1;
+export const MAX_MATCH_SOUND_VOLUME = 0.75;
 
 /**
  * Sound played when wildcard bomb orbs explode. Set to `null` to disable.
@@ -181,12 +181,14 @@ export const MAX_MATCH_SOUND_VOLUME = 1;
  * off its clipped-at-zero master. Replacing the `uncork` placeholder.
  */
 export const BOMB_EXPLOSION_SOUND: SoundNames | null = SoundNames.bombExplosion;
+export const BOMB_EXPLOSION_VOLUME = 0.32;
 
 /**
  * Sound played when an enemy Breaks (poise emptied, attack cancelled). Set to `null` to disable.
  * `armor-shatter.ogg` is u_xjrmmgxfru's soft armor hit (Pixabay 266303), trimmed to the hit.
  */
 export const POISE_BREAK_SOUND: SoundNames | null = SoundNames.armorShatter;
+export const POISE_BREAK_VOLUME = 0.7;
 
 /**
  * Swish played as a Row/Column Clear sweeps the board, ahead of the shared match SFX. Set to `null`
@@ -196,7 +198,7 @@ export const POISE_BREAK_SOUND: SoundNames | null = SoundNames.armorShatter;
 export const LINE_CLEAR_SOUND: SoundNames | null = SoundNames.sweepSwish;
 
 /** SFX gain for `LINE_CLEAR_SOUND`; the match SFX that follows it plays at its usual size-scaled level. */
-export const LINE_CLEAR_SOUND_VOLUME = 0.5;
+export const LINE_CLEAR_SOUND_VOLUME = 0.25;
 
 /**
  * Buzz played when the player pushes into a wall or unwalkable tile on the map
@@ -236,27 +238,30 @@ export const HEAVY_ATTACK_MIN_ORBS = 6;
  * finish on the heavy weapon impact, rogues graduate from a single arrow swish into the
  * multi-arrow volley, mages escalate from cast to wildfire, and healers climb from a soft
  * spell into the fuller restoration.
+ *
+ * Volumes look uneven because the recordings are: each one is set by measured loudness, so
+ * compare how they sound, not the numbers. Targets are in `docs/SOUNDS_TODO.md`.
  */
 export const CLASS_ATTACK_SOUNDS: Record<CharacterClass, Record<MatchIntensity, AttackSoundSpec>> = {
   warrior: {
     light: { sound: SoundNames.swordHitImpact, volume: 0.45, speed: 1.3 },
     medium: { sound: SoundNames.swordHitImpact, volume: 0.6, speed: 1.0 },
-    heavy: { sound: SoundNames.heavyImpactWeapon, volume: 0.75, speed: 1.0 },
+    heavy: { sound: SoundNames.heavyImpactWeapon, volume: 0.16, speed: 1.0 },
   },
   rogue: {
-    light: { sound: SoundNames.arrowSwish, volume: 0.5, speed: 1.1 },
-    medium: { sound: SoundNames.multiArrows, volume: 0.6, speed: 1.15 },
-    heavy: { sound: SoundNames.multiArrows, volume: 0.7, speed: 0.95 },
+    light: { sound: SoundNames.arrowSwish, volume: 0.25, speed: 1.1 },
+    medium: { sound: SoundNames.multiArrows, volume: 0.23, speed: 1.15 },
+    heavy: { sound: SoundNames.multiArrows, volume: 0.29, speed: 0.95 },
   },
   mage: {
-    light: { sound: SoundNames.fireSpellCast, volume: 0.45, speed: 1.25 },
-    medium: { sound: SoundNames.fireSpellCast, volume: 0.55, speed: 1.0 },
-    heavy: { sound: SoundNames.treeFallsBurning, volume: 0.65, speed: 1.0 },
+    light: { sound: SoundNames.fireSpellCast, volume: 0.17, speed: 1.25 },
+    medium: { sound: SoundNames.fireSpellCast, volume: 0.2, speed: 1.0 },
+    heavy: { sound: SoundNames.treeFallsBurning, volume: 0.5, speed: 1.0 },
   },
   healer: {
-    light: { sound: SoundNames.healSpell, volume: 0.45, speed: 1.2 },
-    medium: { sound: SoundNames.healSpell, volume: 0.55, speed: 1.0 },
-    heavy: { sound: SoundNames.healRestore, volume: 0.65, speed: 1.0 },
+    light: { sound: SoundNames.healSpell, volume: 0.4, speed: 1.2 },
+    medium: { sound: SoundNames.healSpell, volume: 0.5, speed: 1.0 },
+    heavy: { sound: SoundNames.healRestore, volume: 0.42, speed: 1.0 },
   },
 };
 
@@ -267,10 +272,10 @@ export const CLASS_ATTACK_SOUNDS: Record<CharacterClass, Record<MatchIntensity, 
  * get their dedicated blast and burst.
  */
 export const CLASS_SKILL_SOUNDS: Record<CharacterClass, AttackSoundSpec> = {
-  warrior: { sound: SoundNames.heavyImpactWeapon, volume: 0.75 },
-  rogue: { sound: SoundNames.multiArrows, volume: 0.7, speed: 0.95 },
-  mage: { sound: SoundNames.mageSpellBlast, volume: 0.7 },
-  healer: { sound: SoundNames.healerHolyBurst, volume: 0.7 },
+  warrior: { sound: SoundNames.heavyImpactWeapon, volume: 0.19 },
+  rogue: { sound: SoundNames.multiArrows, volume: 0.37, speed: 0.95 },
+  mage: { sound: SoundNames.mageSpellBlast, volume: 0.26 },
+  healer: { sound: SoundNames.healerHolyBurst, volume: 0.47 },
 };
 
 /**
@@ -278,21 +283,22 @@ export const CLASS_SKILL_SOUNDS: Record<CharacterClass, AttackSoundSpec> = {
  * single-target shots fire one arrow, not the volley.
  */
 export const SKILL_SOUND_OVERRIDES: Record<string, AttackSoundSpec> = {
-  'rogue-aimed-shot': { sound: SoundNames.arrowSwish, volume: 0.65, speed: 0.9 },
-  'rogue-shadow-strike': { sound: SoundNames.arrowSwish, volume: 0.65, speed: 0.85 },
+  'rogue-aimed-shot': { sound: SoundNames.arrowSwish, volume: 0.4, speed: 0.9 },
+  'rogue-shadow-strike': { sound: SoundNames.arrowSwish, volume: 0.4, speed: 0.85 },
 };
 
 /**
  * Voice cried when a party member falls in battle. Two recordings cover four heroes —
  * Leon and Robin share the male cry, Mira and Ivy the female one — so a small fixed pitch
  * offset per hero keeps their deaths distinct: Robin reads younger than Leon, Mira brighter
- * than Ivy. First-pass tuning on the offsets.
+ * than Ivy. First-pass tuning on the offsets. The female recording is ~12 dB quieter than the
+ * male one, hence the gap in volume.
  */
 export const CLASS_DEATH_VOICES: Record<CharacterClass, AttackSoundSpec> = {
-  warrior: { sound: SoundNames.maleAllyDeath, volume: 0.75, speed: 0.95 },
-  rogue: { sound: SoundNames.maleAllyDeath, volume: 0.75, speed: 1.08 },
-  mage: { sound: SoundNames.femaleAllyDeath, volume: 0.75, speed: 1.05 },
-  healer: { sound: SoundNames.femaleAllyDeath, volume: 0.75, speed: 0.95 },
+  warrior: { sound: SoundNames.maleAllyDeath, volume: 0.27, speed: 0.95 },
+  rogue: { sound: SoundNames.maleAllyDeath, volume: 0.27, speed: 1.08 },
+  mage: { sound: SoundNames.femaleAllyDeath, volume: 1, speed: 1.05 },
+  healer: { sound: SoundNames.femaleAllyDeath, volume: 1, speed: 0.95 },
 };
 
 // ─── Battle outcomes ────────────────────────────────────────────────────────
@@ -363,13 +369,20 @@ export const LIBRARY_AMBIENCE_VOLUME = 0.35;
 /** SFX gain for `loadChime` when a save loads. The recording is mastered hot, so this stays low. */
 export const LOAD_CHIME_VOLUME = 0.3;
 
+/** SFX gains for `saveChime`; autosaves happen on their own, so they stay quieter. */
+export const SAVE_CHIME_VOLUME = 0.5;
+export const AUTOSAVE_CHIME_VOLUME = 0.25;
+
+/** SFX gain for `rhodesmasChime` when a chest opens, on the map and in dungeons. */
+export const CHEST_CHIME_VOLUME = 0.55;
+
 /**
  * Fanfare played when the party wins, as the combat music cuts out — the classic JRPG
  * victory sting. One-shot: the star-rating tally clicks play over its tail. Set to
  * `null` to disable.
  */
 export const VICTORY_FANFARE_SOUND: SoundNames | null = SoundNames.victoryFanfare;
-export const VICTORY_FANFARE_VOLUME = 0.8;
+export const VICTORY_FANFARE_VOLUME = 0.4;
 
 /**
  * Accent played when a damage number reads as a crit — skill hits, hits on a Broken enemy,
@@ -377,7 +390,7 @@ export const VICTORY_FANFARE_VOLUME = 0.8;
  * "critical" in `enemy-display.tsx`). Set to `null` to disable.
  */
 export const CRIT_SOUND: SoundNames | null = SoundNames.punchImpact;
-export const CRIT_SOUND_VOLUME = 0.55;
+export const CRIT_SOUND_VOLUME = 0.2;
 
 /**
  * One step of a sound sequence. The first step plays immediately; each later step fires
@@ -402,7 +415,7 @@ export interface SequenceSoundStep {
  * placeholder, which playtesting found imperceptible against the mix. Set to `null` to disable.
  */
 export const ENEMY_DEATH_SEQUENCE: SequenceSoundStep[] | null = [
-  { sound: SoundNames.monsterDeathGrunt, volume: 0.7, speedVariance: 0.06, delayMs: 220 },
+  { sound: SoundNames.monsterDeathGrunt, volume: 0.28, speedVariance: 0.06, delayMs: 220 },
 ];
 
 // ─── Battle items ───────────────────────────────────────────────────────────
@@ -464,7 +477,7 @@ export const INN_MUSIC_TRACKS = [
   SoundNames.tavernRafters,
   SoundNames.tavernEmbersShort,
 ] as const;
-export const INN_MUSIC_VOLUME = 0.3;
+export const INN_MUSIC_VOLUME = 0.2;
 export const INN_MUSIC_GAP_MIN_MS = 2000;
 export const INN_MUSIC_GAP_MAX_MS = 4500;
 
@@ -497,4 +510,4 @@ export const CONTEXT_MENU_VOLUME = 0.2;
  * `CONTEXT_MENU_SOUND` click. Set to `null` to disable.
  */
 export const NODE_DISCOVERY_SOUND: SoundNames | null = SoundNames.rhodesmasChime;
-export const NODE_DISCOVERY_VOLUME = 0.35;
+export const NODE_DISCOVERY_VOLUME = 0.2;

@@ -11,7 +11,7 @@ import { ChestSprite } from './chest-sprite';
 import { buildChestLootIcons } from './chest-loot-icons';
 import { CHEST_OPENING } from '~/constants/chest';
 import { RESOURCE_DISPLAY_ORDER, RESOURCE_ICON_NAMES, RESOURCE_LABELS } from '~/constants/resources';
-import { SoundNames } from '~/constants/audio';
+import { CHEST_CHIME_VOLUME, SoundNames } from '~/constants/audio';
 import { KeyboardKeys } from '~/constants/keyboard';
 import { getBestLootRarity } from '~/lib/loot';
 import { getRarityColor, getRarityLabel } from '~/lib/rarity';
@@ -103,7 +103,7 @@ export function ChestOpeningOverlay({ variant, loot, onDone }: ChestOpeningOverl
   function openLid() {
     clearTimers();
     setPhase('open');
-    soundService.playSound(SoundNames.rhodesmasChime, 0.7, 0.1, 0.05);
+    soundService.playSound(SoundNames.rhodesmasChime, CHEST_CHIME_VOLUME, 0.1, 0.05);
     soundService.playSound(SoundNames.shimmeringSuccessShort, 0.8);
     schedule(() => launchIcon(0), CHEST_OPENING.revealDelayMs);
   }
