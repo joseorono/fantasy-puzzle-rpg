@@ -1,4 +1,4 @@
-import type { JirbyWhiteSymbolName } from '~/types/jirby-symbols';
+import type { JirbyColorSymbolName, JirbyWhiteSymbolName } from '~/types/jirby-symbols';
 import type { FoeSpeed, FoeTunables } from '~/types/foe';
 import { RUN_SPEED_MULTIPLIER, WALK_TILES_PER_SECOND } from './map-movement';
 
@@ -48,6 +48,9 @@ export const FOE_PLAYER_RUN_TILES_PER_SECOND = WALK_TILES_PER_SECOND * RUN_SPEED
  * need to let them walk off.
  */
 export const FOE_POST_BATTLE_GRACE_SECONDS = 3;
+
+/** Seconds FOEs stay frozen after a chest opening ends: time to react, not to walk around a chaser. */
+export const FOE_HOLD_RELEASE_DELAY_SECONDS = 0.5;
 
 /** Most cells one path search may expand before giving up (the FOE then heads home). */
 export const FOE_PATH_NODE_BUDGET = 2500;
@@ -124,6 +127,35 @@ export const FOE_MARKER_STYLE = {
   color: 'rgba(176, 182, 196, ',
   symbol: 'skull',
 } as const satisfies { color: string; symbol: JirbyWhiteSymbolName };
+
+/** Minimap pin and legend label of an elite FOE. */
+export const ELITE_FOE_MARKER_STYLE = {
+  symbol: 'skull',
+  label: 'Elite FOE',
+} as const satisfies { symbol: JirbyColorSymbolName; label: string };
+
+/**
+ * The pulsing outline around an elite FOE's sprite. `widthPx` is in sprite pixels; the
+ * alpha swings between `alphaMin` and `alphaMax` at `pulseRadiansPerSecond`.
+ */
+export const ELITE_FOE_OUTLINE_STYLE = {
+  color: '#b0452c',
+  alphaMin: 0.5,
+  alphaMax: 1,
+  pulseRadiansPerSecond: 3,
+  widthPx: 1,
+} as const;
+
+/**
+ * The skull floating above an elite FOE, from the Jirby colour sheet (outlined block).
+ * `offsetPx` lifts it off the sprite; it bobs `bobPx` up and down at `bobRadiansPerSecond`.
+ */
+export const ELITE_FOE_SKULL_STYLE = {
+  symbol: 'skull',
+  offsetPx: 1,
+  bobPx: 1,
+  bobRadiansPerSecond: 3,
+} as const satisfies { symbol: JirbyColorSymbolName; offsetPx: number; bobPx: number; bobRadiansPerSecond: number };
 
 /** The "!" drawn above a FOE that has just spotted the player. `offsetPx` lifts it off the sprite. */
 export const FOE_ALERT_STYLE = {

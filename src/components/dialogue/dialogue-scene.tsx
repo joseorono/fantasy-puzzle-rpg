@@ -1,6 +1,6 @@
 import { useEffect, useCallback, useState } from 'react';
 import { useSetAtom } from 'jotai';
-import type { DialogueScene as DialogueSceneType } from '~/types/dialogue';
+import type { DialogueCharacter, DialoguePortraitState, DialogueScene as DialogueSceneType } from '~/types/dialogue';
 import { isDialogueActiveAtom } from '~/stores/dialogue-atoms';
 import { useDialogue } from '~/hooks/use-dialogue';
 import { useWindowKeyDown } from '~/hooks/use-window-keydown';
@@ -89,13 +89,14 @@ export function DialogueScene({ scene, onComplete, textSpeed = 2, turboSpeed = 1
 
   if (!currentLine) return null;
 
-  // Find the current speaker
   const currentSpeaker = scene.characters.find((char) => char.id === currentLine.speakerId);
+  const onStage = scene.characters.filter((char) => char.portrait);
+  const isSpeakerOnStage = onStage.some((char) => char.id === currentLine.speakerId);
 
-  // Organize portraits by side
-  const leftPortraits = scene.characters.filter((char) => char.side === 'left' && char.portrait);
-  const rightPortraits = scene.characters.filter((char) => char.side === 'right' && char.portrait);
-  const centerPortraits = scene.characters.filter((char) => char.side === 'center' && char.portrait);
+  function getPortraitState(char: DialogueCharacter): DialoguePortraitState {
+    if (char.id === currentLine?.speakerId) return 'speaking';
+    return isSpeakerOnStage ? 'listening' : 'idle';
+  }
 
   return (
     <>
@@ -113,47 +114,30 @@ export function DialogueScene({ scene, onComplete, textSpeed = 2, turboSpeed = 1
 
       {/* Dialogue container */}
       <div className="dialogue-container">
-        {/* CTRL skip indicator */}
-        {isCtrlPressed && <div className="dialogue-skip-indicator">Fast Forward</div>}
-
-        {/* Portraits */}
-        <div className="dialogue-portraits">
-          {/* Left portraits */}
-          {leftPortraits.map((char) => (
-            <DialoguePortrait
-              key={char.id}
-              character={char}
-              isActive={char.id === currentLine.speakerId}
-              emotion={char.id === currentLine.speakerId ? currentLine.emotion : undefined}
-              showPortrait={currentLine.speakerId === char.id ? currentLine.showPortrait !== false : true}
-              rotate90deg={currentLine.speakerId === char.id ? currentLine.rotate90deg === true : false}
-            />
-          ))}
-
-          {/* Center portraits */}
-          {centerPortraits.map((char) => (
-            <DialoguePortrait
-              key={char.id}
-              character={char}
-              isActive={char.id === currentLine.speakerId}
-              emotion={char.id === currentLine.speakerId ? currentLine.emotion : undefined}
-              showPortrait={currentLine.speakerId === char.id ? currentLine.showPortrait !== false : true}
-              rotate90deg={currentLine.speakerId === char.id ? currentLine.rotate90deg === true : false}
-            />
-          ))}
-
-          {/* Right portraits */}
-          {rightPortraits.map((char) => (
-            <DialoguePortrait
-              key={char.id}
-              character={char}
-              isActive={char.id === currentLine.speakerId}
-              emotion={char.id === currentLine.speakerId ? currentLine.emotion : undefined}
-              showPortrait={currentLine.speakerId === char.id ? currentLine.showPortrait !== false : true}
-              rotate90deg={currentLine.speakerId === char.id ? currentLine.rotate90deg === true : false}
-            />
+        {/* Portraits stand on the box's top edge: each side's cast stacks inward from the box's ends */}
+        <div className="dialogue-stage" aria-hidden="true">
+          {(['left', 'center', 'right'] as const).map((side) => (
+            <div key={side} className={`dialogue-stage__side dialogue-stage__side--${side}`}>
+              {onStage
+                .filter((char) => char.side === side)
+                .map((char) => {
+                  const isSpeaker = char.id === currentLine.speakerId;
+                  return (
+                    <DialoguePortrait
+                      key={char.id}
+                      character={char}
+                      state={getPortraitState(char)}
+                      showPortrait={isSpeaker ? currentLine.showPortrait !== false : true}
+                      rotate90deg={isSpeaker && currentLine.rotate90deg === true}
+                    />
+                  );
+                })}
+            </div>
           ))}
         </div>
+
+        {/* CTRL skip indicator */}
+        {isCtrlPressed && <div className="dialogue-skip-indicator">Fast Forward</div>}
 
         {/* Dialogue box */}
         <DialogueBox

@@ -6,10 +6,22 @@ import type { MapPoint, ViewportLayout } from '~/lib/map-camera';
 import { isMaskWalkable, type WalkableMask } from '~/lib/tilemap-collision';
 import { createTilePathfinder } from '~/lib/foe-pathfinding';
 import { createFoeRuntime, stepFoe, tileCenter } from '~/lib/foe-system';
-import { getFoeStripFrame, getFoeStripRow, getFoeWalkLiftPx, getFoeWalkScaleY } from '~/lib/foe-sprite';
-import { getCachedImage, isImageReady } from '~/lib/image-cache';
-import { DEBUG_MODE } from '~/constants/dev';
 import {
+  getEliteOutlineAlpha,
+  getEliteSkullBobPx,
+  getFoeStripFrame,
+  getFoeStripRow,
+  getFoeWalkLiftPx,
+  getFoeWalkScaleY,
+} from '~/lib/foe-sprite';
+import { getCachedImage, isImageReady } from '~/lib/image-cache';
+import { getJirbySymbolRect } from '~/lib/jirby-symbols';
+import { getSpriteSilhouette } from '~/lib/sprite-silhouette';
+import { DEBUG_MODE } from '~/constants/dev';
+import { JIRBY_SYMBOL_SHEET } from '~/constants/jirby-symbols';
+import {
+  ELITE_FOE_OUTLINE_STYLE,
+  ELITE_FOE_SKULL_STYLE,
   FOE_ALERT_STYLE,
   FOE_BOB_AMPLITUDE_PX,
   FOE_BOB_RADIANS_PER_SECOND,
@@ -17,6 +29,7 @@ import {
   FOE_DEBUG_STYLE,
   FOE_FACING_EPSILON_PX,
   FOE_FOOT_OFFSET_TILES,
+  FOE_HOLD_RELEASE_DELAY_SECONDS,
   FOE_MARKER_STYLE,
   FOE_PATH_NODE_BUDGET,
   FOE_PLAYER_RUN_TILES_PER_SECOND,
@@ -34,7 +47,7 @@ export interface UseFoeSimulationOptions {
   isWalkable: WalkablePredicate;
   /** `mapProgress.foesDefeated`, read once when the FOEs are created. */
   defeatedIds: Record<string, boolean>;
-  /** Freezes the FOEs under an overlay the player can't act beneath. */
+  /** Freezes the FOEs, and keeps them frozen for `FOE_HOLD_RELEASE_DELAY_SECONDS` after it ends. */
   isHeld: boolean;
   /** Draws detection rings, leashes and paths. Honoured only while `DEBUG_MODE` is on. */
   showDebug: boolean;
@@ -84,6 +97,28 @@ function drawFoeDebug(ctx: CanvasRenderingContext2D, foe: FoeRuntime, tileSize: 
   ctx.fillText(foe.standoffSeconds > 0 ? 'standoff' : foe.mode, foe.x, labelY);
 }
 
+/** Draws `source`'s cell flat-coloured at the four edge offsets, under the sprite, as its outline. */
+function drawEliteOutline(
+  ctx: CanvasRenderingContext2D,
+  source: HTMLImageElement,
+  sourceX: number,
+  sourceY: number,
+  sourceW: number,
+  sourceH: number,
+  originX: number,
+  originY: number,
+  timestampMs: number,
+): void {
+  const silhouette = getSpriteSilhouette(source, ELITE_FOE_OUTLINE_STYLE.color);
+  const width = ELITE_FOE_OUTLINE_STYLE.widthPx;
+  ctx.globalAlpha = getEliteOutlineAlpha(timestampMs);
+  ctx.drawImage(silhouette, sourceX, sourceY, sourceW, sourceH, originX - width, originY, sourceW, sourceH);
+  ctx.drawImage(silhouette, sourceX, sourceY, sourceW, sourceH, originX + width, originY, sourceW, sourceH);
+  ctx.drawImage(silhouette, sourceX, sourceY, sourceW, sourceH, originX, originY - width, sourceW, sourceH);
+  ctx.drawImage(silhouette, sourceX, sourceY, sourceW, sourceH, originX, originY + width, sourceW, sourceH);
+  ctx.globalAlpha = 1;
+}
+
 /**
  * Runs the roaming enemies (FOEs) of one map.
  *
@@ -104,6 +139,7 @@ export function useFoeSimulation(options: UseFoeSimulationOptions): FoeSimulatio
   isWalkableRef.current = isWalkable;
   const isHeldRef = useRef(isHeld);
   isHeldRef.current = isHeld;
+  const holdReleaseSecondsRef = useRef(0);
   const onContactRef = useRef(onContact);
   onContactRef.current = onContact;
   const showDebugRef = useRef(showDebug && DEBUG_MODE);
@@ -134,8 +170,16 @@ export function useFoeSimulation(options: UseFoeSimulationOptions): FoeSimulatio
   }
 
   function step(frame: MovementFrame): void {
-    if (frame.isPaused || isHeldRef.current || contactLatchedRef.current) return;
+    if (isHeldRef.current) {
+      holdReleaseSecondsRef.current = FOE_HOLD_RELEASE_DELAY_SECONDS;
+      return;
+    }
+    if (frame.isPaused || contactLatchedRef.current) return;
     if (frame.dtSeconds <= 0) return;
+    if (holdReleaseSecondsRef.current > 0) {
+      holdReleaseSecondsRef.current -= frame.dtSeconds;
+      return;
+    }
     const foes = getFoes();
     if (foes.length === 0) return;
 
@@ -186,6 +230,11 @@ export function useFoeSimulation(options: UseFoeSimulationOptions): FoeSimulatio
     const maxX = camera.x + layout.viewWidth + FOE_CULL_MARGIN_PX;
     const maxY = camera.y + layout.viewHeight + FOE_CULL_MARGIN_PX;
     const bob = Math.sin((timestampMs / 1000) * FOE_BOB_RADIANS_PER_SECOND) * FOE_BOB_AMPLITUDE_PX;
+    const symbolSheet = getCachedImage(JIRBY_SYMBOL_SHEET.image);
+    const skullRect = isImageReady(symbolSheet)
+      ? getJirbySymbolRect('color', ELITE_FOE_SKULL_STYLE.symbol, true)
+      : null;
+    const skullBob = getEliteSkullBobPx(timestampMs);
 
     for (const foe of foes) {
       if (foe.x < minX || foe.x > maxX || foe.y < minY || foe.y > maxY) continue;
@@ -225,8 +274,28 @@ export function useFoeSimulation(options: UseFoeSimulationOptions): FoeSimulatio
         ctx.save();
         ctx.translate(Math.round(foe.x), groundY);
         ctx.scale((foe.facing === 'left' ? -FOE_SPRITE_SCALE : FOE_SPRITE_SCALE) / scaleY, FOE_SPRITE_SCALE * scaleY);
+        if (foe.definition.isElite) {
+          drawEliteOutline(ctx, image, sourceX, sourceY, sourceW, sourceH, -anchorX, -anchorY, timestampMs);
+        }
         ctx.drawImage(image, sourceX, sourceY, sourceW, sourceH, -anchorX, -anchorY, sourceW, sourceH);
         ctx.restore();
+      }
+
+      // The "!" takes the skull's place while it shows.
+      if (foe.definition.isElite && skullRect && foe.alertSeconds <= 0) {
+        const skullX = Math.round(foe.x - skullRect.width / 2);
+        const skullY = Math.round(top - ELITE_FOE_SKULL_STYLE.offsetPx - skullRect.height) + skullBob;
+        ctx.drawImage(
+          symbolSheet,
+          skullRect.x,
+          skullRect.y,
+          skullRect.width,
+          skullRect.height,
+          skullX,
+          skullY,
+          skullRect.width,
+          skullRect.height,
+        );
       }
 
       if (foe.alertSeconds > 0) {

@@ -6,9 +6,10 @@ export const TUTORIAL_TOPICS: Record<TutorialTopicId, TutorialTopic> = {
     id: 'exploring',
     title: 'Exploring',
     iconName: 'parchment',
+    teacher: 'mage',
     lines: [
       'Move with WASD or the arrow keys. Hold Shift to run.',
-      'Step on a marker to fight, open a chest, or travel.',
+      'Step on a marker, then press Enter to fight, open a chest, or travel.',
       'Tab shows the map. Esc opens the menu. H or ? reopens these tutorials.',
     ],
   },
@@ -16,10 +17,11 @@ export const TUTORIAL_TOPICS: Record<TutorialTopicId, TutorialTopic> = {
     id: 'matching',
     title: 'Matching',
     iconName: 'elixir',
+    teacher: 'mage',
     lines: [
       'Swap two neighboring orbs to line up 3 or more of a color.',
       'Blue, green and purple deal damage for Leon, Robin and Mira.',
-      'Yellow heals your most wounded hero, and revives the fallen first.',
+      "Yellow is Ivy's: it heals your most wounded hero, and revives the fallen first.",
       'Longer lines hit harder. Falling orbs that match chain into combos.',
       'Match 5 to make a bomb: it matches any color and blasts a 3×3 area.',
     ],
@@ -28,6 +30,7 @@ export const TUTORIAL_TOPICS: Record<TutorialTopicId, TutorialTopic> = {
     id: 'guard',
     title: 'Guard',
     iconName: 'guardArmor',
+    teacher: 'warrior',
     lines: [
       'Gray orbs deal light damage and charge the Guard meter.',
       'Guard blocks part of every enemy hit. A full meter blocks all of it.',
@@ -38,6 +41,7 @@ export const TUTORIAL_TOPICS: Record<TutorialTopicId, TutorialTopic> = {
     id: 'skills',
     title: 'Skills',
     iconName: 'openBook',
+    teacher: 'healer',
     lines: [
       "Each hero's skill charges over time. Matching their color charges it faster.",
       'When a hero glows, click them to unleash it.',
@@ -47,6 +51,7 @@ export const TUTORIAL_TOPICS: Record<TutorialTopicId, TutorialTopic> = {
     id: 'enemies',
     title: 'Enemies',
     iconName: 'skull',
+    teacher: 'rogue',
     lines: [
       'Click an enemy to target it.',
       'The ring around an enemy counts down to its next attack.',
@@ -59,6 +64,7 @@ export const TUTORIAL_TOPICS: Record<TutorialTopicId, TutorialTopic> = {
     id: 'items',
     title: 'Battle Items',
     iconName: 'smallPotion',
+    teacher: 'healer',
     lines: [
       'Items share one cooldown.',
       'Potions heal your most wounded hero. Energy Potions charge every skill.',
@@ -70,6 +76,7 @@ export const TUTORIAL_TOPICS: Record<TutorialTopicId, TutorialTopic> = {
     id: 'foes',
     title: 'FOEs',
     iconName: 'batWing',
+    teacher: 'rogue',
     lines: [
       'FOEs roam the map. A "!" means one has spotted you.',
       "Touch one and the battle begins. Defeated FOEs don't come back.",
@@ -80,6 +87,7 @@ export const TUTORIAL_TOPICS: Record<TutorialTopicId, TutorialTopic> = {
     id: 'victory',
     title: 'Victory',
     iconName: 'chalice',
+    teacher: 'warrior',
     lines: [
       'Win fast and keep your HP up to earn more stars. Skills and Staggers add a bonus.',
       'More stars mean more coins and materials.',
@@ -90,6 +98,7 @@ export const TUTORIAL_TOPICS: Record<TutorialTopicId, TutorialTopic> = {
     id: 'leveling',
     title: 'Levels & Stats',
     iconName: 'silverArmor',
+    teacher: 'mage',
     lines: [
       'Every hero earns EXP from a win, even the fallen.',
       'Each level-up gives you 2 points to spend, and 2 more are placed for you.',
@@ -100,6 +109,7 @@ export const TUTORIAL_TOPICS: Record<TutorialTopicId, TutorialTopic> = {
     id: 'towns',
     title: 'Towns',
     iconName: 'coinPurse',
+    teacher: 'healer',
     lines: [
       'Rest at the Inn to heal; the more hurt you are, the more it costs.',
       'Buy potions at the Item Shop. Craft and upgrade gear at the Blacksmith.',

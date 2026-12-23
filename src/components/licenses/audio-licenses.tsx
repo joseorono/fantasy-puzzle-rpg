@@ -185,6 +185,179 @@ export default function AudioLicensesDialogContent() {
           Footsteps (footstep01–06) by GboxMikeFozzy — License: Creative Commons 0&nbsp;
           <a href="https://opengameart.org/content/footsteps-0">https://opengameart.org/content/footsteps-0</a>
         </p>
+
+        <p>
+          sword_throat_slitting_sound (swordSlashShorter, swordSlashCombo — edited versions) by Artninja — License:
+          Attribution 4.0&nbsp;
+          <a href="https://freesound.org/people/Artninja/sounds/873151/">
+            https://freesound.org/people/Artninja/sounds/873151/
+          </a>
+        </p>
+
+        <p>
+          Whoosh+Sword_Hit Armor.wav (swordHitImpact) by marb7e — License: Attribution 4.0&nbsp;
+          <a href="https://freesound.org/people/marb7e/sounds/620355/">
+            https://freesound.org/people/marb7e/sounds/620355/
+          </a>
+        </p>
+
+        <p>
+          Fire spell cast (fireSpellCast) by Wood Between Studio — License: Attribution 4.0&nbsp;
+          <a href="https://freesound.org/people/WoodBetweenStudio/sounds/879914/">
+            https://freesound.org/people/WoodBetweenStudio/sounds/879914/
+          </a>
+        </p>
+
+        <p>
+          Magic spell 02 (healSpell) by Universfield — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/sound-effects/film-special-effects-magic-spell-02-250240/">
+            https://pixabay.com/sound-effects/film-special-effects-magic-spell-02-250240/
+          </a>
+        </p>
+
+        <p>
+          Heal Restore (healRestore) by Chisper — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/sound-effects/heal-restore-638343/">
+            https://pixabay.com/sound-effects/heal-restore-638343/
+          </a>
+        </p>
+
+        <p>
+          Tree Falls and Burns Down (treeFallsBurning) by freesound_community — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/sound-effects/tree-falls-and-burns-down-100283/">
+            https://pixabay.com/sound-effects/tree-falls-and-burns-down-100283/
+          </a>
+        </p>
+
+        <p>
+          Punch Impact Hit (punchImpact) by Universfield — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/sound-effects/punch-impact-hit-567196/">
+            https://pixabay.com/sound-effects/punch-impact-hit-567196/
+          </a>
+        </p>
+
+        <p>
+          Arrow Swish_03 (arrowSwish) by DJARTMUSIC — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/sound-effects/film-special-effects-arrow-swish-03-306040/">
+            https://pixabay.com/sound-effects/film-special-effects-arrow-swish-03-306040/
+          </a>
+        </p>
+
+        <p>
+          Multiarrows (multiArrows) by DJARTMUSIC — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/djartmusic-46653586/">https://pixabay.com/users/djartmusic-46653586/</a>
+        </p>
+
+        <p>Heavy impact weapon (heavyImpactWeapon) by Yodguard — License: Pixabay Content License</p>
+
+        <p>
+          Monster Death Grunt (monsterDeathGrunt) by 666HeroHero — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/sound-effects/monster-death-grunt-131480/">
+            https://pixabay.com/sound-effects/monster-death-grunt-131480/
+          </a>
+        </p>
+
+        <p>
+          Level Up Fanfare (victoryFanfare) by Universfield — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/sound-effects/level-up-fanfare-151765/">
+            https://pixabay.com/sound-effects/level-up-fanfare-151765/
+          </a>
+        </p>
+
+        <p>Mage spell blast (mageSpellBlast) by DRAGON-STUDIO — License: Pixabay Content License</p>
+
+        <p>Healer holy burst (healerHolyBurst) by DRAGON-STUDIO — License: Pixabay Content License</p>
+
+        <p>Male ally death voice (maleAllyDeath) by freesound_community — License: Pixabay Content License</p>
+
+        <p>Female hurt (femaleAllyDeath) by freesound_community — License: Pixabay Content License</p>
+
+        <p>
+          Armor hit soft (armorShatter) by u_xjrmmgxfru — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/u_xjrmmgxfru-47169417/">
+            https://pixabay.com/users/u_xjrmmgxfru-47169417/
+          </a>
+        </p>
+
+        <p>
+          Swosh (sweepSwish) by Jurij — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/soundreality-31074404/">
+            https://pixabay.com/users/soundreality-31074404/
+          </a>
+        </p>
+
+        <p>
+          Impact (bombExplosion) by Finnegan Cramer — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/finntastico-33933679/">
+            https://pixabay.com/users/finntastico-33933679/
+          </a>
+        </p>
+
+        <p>
+          Outdoors walla (tavernWalla) by freesound_community — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/freesound_community-46691455/">
+            https://pixabay.com/users/freesound_community-46691455/
+          </a>
+        </p>
+
+        <p>
+          Embers on the Flagstone — stinger (tavernEmbersShort) by Paul Winter — License: Pixabay Content
+          License&nbsp;
+          <a href="https://pixabay.com/users/kaazoom-448850/">https://pixabay.com/users/kaazoom-448850/</a>
+        </p>
+
+        <p>
+          Embers on the Flagstone — 30 sec edit (tavernEmbersLong) by Paul Winter — License: Pixabay Content
+          License&nbsp;
+          <a href="https://pixabay.com/users/kaazoom-448850/">https://pixabay.com/users/kaazoom-448850/</a>
+        </p>
+
+        <p>
+          By the Rafters Glow — stinger (tavernRafters) by Paul Winter — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/kaazoom-448850/">https://pixabay.com/users/kaazoom-448850/</a>
+        </p>
+
+        <p>
+          Book open (bookOpen) — Bookopen5, Creative Commons 0, Huglex&nbsp;
+          <a href="https://freesound.org/people/Huglex/sounds/844428/">
+            https://freesound.org/people/Huglex/sounds/844428/
+          </a>
+        </p>
+
+        <p>
+          Book close (bookClose) — cut from Book grab open and close hard.wav, Creative Commons 0, johnvand&nbsp;
+          <a href="https://freesound.org/people/johnvand/sounds/450139/">
+            https://freesound.org/people/johnvand/sounds/450139/
+          </a>
+        </p>
+
+        <p>
+          Page turn (pageTurn) — Page Turn (1), Creative Commons 0, OwlStorm&nbsp;
+          <a href="https://freesound.org/people/OwlStorm/sounds/151220/">
+            https://freesound.org/people/OwlStorm/sounds/151220/
+          </a>
+        </p>
+
+        <p>
+          Page riffle (pageRiffle) — FlippingPagesQuickly02, Creative Commons 0, falcospizaetus&nbsp;
+          <a href="https://freesound.org/people/falcospizaetus/sounds/489907/">
+            https://freesound.org/people/falcospizaetus/sounds/489907/
+          </a>
+        </p>
+
+        <p>
+          Quill writing (quillWrite) — Quill and Parchment.WAV, Creative Commons 0, Nickh69&nbsp;
+          <a href="https://freesound.org/people/Nickh69/sounds/507864/">
+            https://freesound.org/people/Nickh69/sounds/507864/
+          </a>
+        </p>
+
+        <p>
+          Library fire crackle (libraryFire) — fire_crackling.wav, Creative Commons 0, ceich93&nbsp;
+          <a href="https://freesound.org/people/ceich93/sounds/263864/">
+            https://freesound.org/people/ceich93/sounds/263864/
+          </a>
+        </p>
       </div>
     </>
   );

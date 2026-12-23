@@ -139,18 +139,19 @@ The `useDialogue` hook manages:
 
 The test view (`dialogue-test.tsx`) is now active in `App.tsx`. It includes:
 
-1. **Test Scene**: Multi-character conversation (Innkeeper & Witch)
-2. **Simple Scene**: Single-character greeting (Innkeeper only)
+1. **Test Scene**: Multi-character conversation (Innkeeper & the whole party)
+2. **Simple Scene**: Single speaker, centred portrait (Mira)
+3. **Narrator Cutscene**: The Game Master opens the campaign
 3. **Interactive Controls**: Buttons to start/stop scenes
 4. **Documentation**: Built-in control reference and feature list
 
-## Portrait Assets
+## Characters & Authoring
 
-Two portraits are available for testing:
-- `/assets/portraits/Innkeeper_02.png`
-- `/assets/portraits/Witch_03.png`
-
-Additional portraits should be placed in the same directory and referenced in scene data.
+- Speakers live in `src/constants/dialogue/characters.ts`, keyed by `DialogueCharacterId` in `DIALOGUE_CHARACTERS`.
+- The party (`MAGE_CHAR` Mira, `WARRIOR_CHAR` Leon, `ROGUE_CHAR` Robin, `HEALER_CHAR` Ivy) reuse `CHARACTER_SPRITES[class].face`.
+- The game is framed as a tabletop campaign: Mira is the player's stand-in, and `GM_CHAR` (Game Master) sets scenes in place of the narrator.
+- Author scenes as `ScriptLine`s with `buildDialogueScene(id, lines)` (`src/lib/dialogue-scene.ts`): line ids and the cast are derived.
+- Tutorial events use `buildTutorialScene` (`src/lib/tutorial.ts`): each topic is spoken by its `teacher`, wrapped in intro/outro banter.
 
 ## CSS Classes (BEM)
 

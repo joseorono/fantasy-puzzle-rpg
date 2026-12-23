@@ -33,6 +33,7 @@ export const APPRENTICE_FORGE_FOES: FoeDefinition[] = [
     id: 'apprentice_forge_foe_3',
     name: 'Skeleton',
     ...SKELETON_FOE_LOOK,
+    isElite: true,
     // The central crossing between the west corridor and the east wing. The west post stays
     // out of detection range of the tutorial corridor, but close enough to the Slimes' range
     // that fleeing one north can run you into the other.

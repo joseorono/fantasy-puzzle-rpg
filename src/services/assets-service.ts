@@ -1,3 +1,4 @@
+import { BOOK_IMAGES } from '~/constants/magic-book';
 import { DUNGEON_BG_IMAGES } from '~/constants/dungeon-backgrounds';
 import { SKILL_ICON_SHEET_IMAGES } from '~/constants/skill-icons';
 import { ALL_MAPS } from '~/constants/maps';
@@ -58,8 +59,11 @@ export const assetList: string[] = [
   '/assets/bg/tc-bg-item-lighter.png',
 
   // Bookmarks
-  //'/assets/bookmarks/ui-bookmark-horizontal-l-red.png',
+  '/assets/bookmarks/ui-bookmark-horizontal-l-red.png',
   '/assets/bookmarks/ui-bookmark-horizontal-m-red.png',
+
+  // Magic book (game over screen)
+  ...BOOK_IMAGES,
 
   // Checkboxes
   '/assets/checkboxes/indigolay-checkbox-bg.png',
@@ -99,6 +103,10 @@ export const assetList: string[] = [
   '/assets/enemy-sprites/monopixelart-skeleton_map.png',
   '/assets/enemy-sprites/monopixelart-skeleton_map_strip.png',
   '/assets/enemy-sprites/monopixelart-skeleton_sheet.png',
+  '/assets/enemy-sprites/mummy_map.png',
+  '/assets/enemy-sprites/mummy_map_strip.png',
+  '/assets/enemy-sprites/mummy_sheet.png',
+  '/assets/enemy-sprites/pharaoh_sheet.png',
   '/assets/enemy-sprites/rider_map.png',
   '/assets/enemy-sprites/rider_map_strip.png',
   '/assets/enemy-sprites/rider_sheet.png',

@@ -31,6 +31,7 @@ import { triggerHitstop } from '~/lib/animation-strategies';
 import { isReducedMotion } from '~/lib/reduced-motion';
 import { BattleHpBar } from '~/components/battle/battle-hp-bar';
 import { soundService } from '~/services/sound-service';
+import { playClassDeathVoice, playClassSkillSound } from '~/services/combat-audio';
 import { SoundNames } from '~/constants/audio';
 import NumberFlow from '@number-flow/react';
 import { SNAPPY_SPIN_TIMING, SNAPPY_TRANSFORM_TIMING, SNAPPY_OPACITY_TIMING } from '~/constants/number-flow';
@@ -60,7 +61,7 @@ function CharacterSprite({ character, onActivateSkill }: CharacterSpriteProps) {
   function handleClick() {
     if (isDead || !isSkillReady || !onActivateSkill) return;
     onActivateSkill(character.id);
-    soundService.playSound(SoundNames.shimmeringSuccessShort);
+    playClassSkillSound(character.class, skill.id);
     setIsActivating(true);
     setTimeout(() => setIsActivating(false), 600);
     // Freeze-frame on damaging casts (heals get their feedback over the party instead).
@@ -83,6 +84,18 @@ function CharacterSprite({ character, onActivateSkill }: CharacterSpriteProps) {
       return () => clearTimeout(timer);
     }
   }, [lastDamage, character.id]);
+
+  // Death voice: cries when this hero's HP reaches zero. A mount that starts dead (a battle
+  // reset revives everyone first, so this never happens in practice) stays silent; a hero
+  // revived mid-fight re-arms the watcher, so a second death cries again.
+  const prevHpRef = useRef(character.currentHp);
+  useEffect(() => {
+    const wasAlive = prevHpRef.current > 0;
+    prevHpRef.current = character.currentHp;
+    if (wasAlive && character.currentHp <= 0) {
+      playClassDeathVoice(character.class);
+    }
+  }, [character.currentHp, character.class]);
 
   return (
     <div className="flex flex-col items-center gap-2">

@@ -154,6 +154,23 @@
   margin-top: 0.5rem;
 }
 
+/* The cursor-corner wrapper defaults to fit-content (cursor.css); actions share the row evenly. */
+.nim-action.cursor-corners {
+  --cursor-corner-inset: -5px;
+  display: flex;
+  flex: 1;
+}
+
+.nim-action.nim-action--disabled:hover .cursor-corner {
+  opacity: 0;
+}
+
+.nim-key-hint {
+  display: flex;
+  width: fit-content;
+  margin: 0.75rem auto 0;
+}
+
 /* Tooltip trigger wrapper (e.g. the dungeon Randomize button) — behave as a flex
    row item so the button inside sizes like its unwrapped siblings. */
 .nim-btn-tooltip {

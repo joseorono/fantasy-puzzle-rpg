@@ -14,11 +14,13 @@ import {
  * Interactive nodes in the Desert. Every position sits on a reachable `road` tile.
  * Ids are prefixed because map progress is keyed by node id across all maps.
  *
- * The player enters from the south edge and leaves from the north-east; chests sit on open ground and get richer
- * the farther they are from the entrance. The two `royal` chests can drop golden gear.
+ * The run climbs from the south edge to the exit in the north-east. Each main gate
+ * (`blocksMovement`) fills its pass wall to wall and opens the next zone; one side gate seals the
+ * ruins. Sections follow the walking order, and `desert-content.test.ts` checks the gate order.
+ * Chests get richer the farther they are from the entrance; the two `royal` ones can drop golden gear.
  */
 export const DESERT_NODES: InteractiveMapNode[] = [
-  // ─── Exits ──────────────────────────────────────────────────────────
+  // ─── South dunes ───────────────────────────────────────────────────────
   {
     id: 'desert_previous_map',
     type: 'PreviousMap',
@@ -29,16 +31,13 @@ export const DESERT_NODES: InteractiveMapNode[] = [
     destination: { mapId: 'map-01-fairy-forest', arrival: { row: 2, col: 1 } },
   },
   {
-    id: 'desert_next_map',
-    type: 'NextMap',
-    position: { row: 13, col: 118 },
-    name: 'Garden Road',
+    id: 'desert_town_1',
+    type: 'Town',
+    position: { row: 67, col: 85 },
+    name: 'Dustwell',
     blocksMovement: false,
-    description: 'A road leading out of the dunes toward a castle garden',
-    destination: { mapId: 'map-02-castle-garden', arrival: { row: 4, col: 1 } },
+    description: 'A well, a few tents and a very tired camel',
   },
-
-  // ─── South dunes ────────────────────────────────────────────────────
   {
     id: 'desert_treasure_1',
     type: 'Treasure',
@@ -47,6 +46,30 @@ export const DESERT_NODES: InteractiveMapNode[] = [
     blocksMovement: false,
     description: 'A chest half-buried among the desert shrubs',
     lootPayload: DUNE_CACHE_LOOT,
+  },
+  {
+    id: 'desert_battle_1',
+    type: 'Battle',
+    position: { row: 54, col: 84 },
+    name: 'Canyon Mouth',
+    blocksMovement: false,
+    description: 'Yellow eyes watch the place where the canyon opens up',
+  },
+  {
+    id: 'desert_battle_2',
+    type: 'Battle',
+    position: { row: 59, col: 112 },
+    name: 'Thorn Basin',
+    blocksMovement: false,
+    description: 'Heavy footprints circle the thorn bushes',
+  },
+  {
+    id: 'desert_battle_3',
+    type: 'Battle',
+    position: { row: 52, col: 66 },
+    name: 'Boneyard',
+    blocksMovement: false,
+    description: 'Not all of these bones are lying still',
   },
   {
     id: 'desert_treasure_2',
@@ -58,6 +81,30 @@ export const DESERT_NODES: InteractiveMapNode[] = [
     lootPayload: TUSK_CHEST_LOOT,
   },
   {
+    id: 'desert_battle_4',
+    type: 'Battle',
+    position: { row: 58, col: 53 },
+    name: 'Cactus Patch',
+    blocksMovement: false,
+    description: 'A pack has made its den between the cacti',
+  },
+  {
+    id: 'desert_battle_5',
+    type: 'Battle',
+    position: { row: 52, col: 34 },
+    name: 'Dry Riverbed',
+    blocksMovement: false,
+    description: 'Something large is digging in the cracked mud',
+  },
+  {
+    id: 'desert_battle_6',
+    type: 'Battle',
+    position: { row: 60, col: 18 },
+    name: 'Badlands Camp',
+    blocksMovement: false,
+    description: 'An old campsite, and its old campers',
+  },
+  {
     id: 'desert_treasure_3',
     type: 'Treasure',
     position: { row: 64, col: 11 },
@@ -66,8 +113,82 @@ export const DESERT_NODES: InteractiveMapNode[] = [
     description: 'A chest left at the foot of a lone obelisk',
     lootPayload: BADLANDS_CHEST_LOOT,
   },
+  {
+    id: 'desert_battle_7',
+    type: 'Battle',
+    position: [
+      { row: 42, col: 16 },
+      { row: 42, col: 17 },
+      { row: 42, col: 18 },
+      { row: 42, col: 19 },
+    ],
+    name: 'Canyon Gate',
+    blocksMovement: true,
+    description: 'Broken stones have piled themselves across the canyon',
+  },
 
-  // ─── Ruins ──────────────────────────────────────────────────────────
+  // ─── Before the ruins ──────────────────────────────────────────────────
+  {
+    id: 'desert_town_2',
+    type: 'Town',
+    position: { row: 34, col: 18 },
+    name: 'Pillar’s Rest',
+    blocksMovement: false,
+    description: 'Diggers have pitched their tents in the shade of the ruins',
+  },
+  {
+    id: 'desert_battle_8',
+    type: 'Battle',
+    position: { row: 37, col: 8 },
+    name: 'Fallen Pillars',
+    blocksMovement: false,
+    description: 'The rubble at the foot of the ruins is moving',
+  },
+  {
+    id: 'desert_battle_9',
+    type: 'Battle',
+    position: { row: 30, col: 30 },
+    name: 'Tomb Watch',
+    dialogueScene: 'tomb-watch',
+    blocksMovement: false,
+    description: 'The dead stand guard between two holes in the wall',
+  },
+  // Both holes in the ruins’ south wall lead into the same tomb.
+  {
+    id: 'desert_dungeon_1',
+    type: 'Dungeon',
+    position: [
+      { row: 29, col: 24 },
+      { row: 29, col: 35 },
+    ],
+    name: 'Pharaoh’s Tomb',
+    dungeonId: 'pharaohs-tomb',
+    blocksMovement: false,
+    description: 'A hole broken through the ruins’ wall. The air inside is cold',
+  },
+  {
+    id: 'desert_battle_10',
+    type: 'Battle',
+    position: { row: 29, col: 42 },
+    name: 'Rubble Field',
+    blocksMovement: false,
+    description: 'Blue glyphs flicker on the scattered stones',
+  },
+
+  // ─── Inside the ruins — optional, harder than the main path ────────────
+  {
+    id: 'desert_battle_11',
+    type: 'Battle',
+    position: [
+      { row: 27, col: 7 },
+      { row: 27, col: 8 },
+      { row: 27, col: 11 },
+      { row: 27, col: 12 },
+    ],
+    name: 'Temple Steps',
+    blocksMovement: true,
+    description: 'The ruins’ guards still hold both stairways',
+  },
   {
     id: 'desert_treasure_4',
     type: 'Treasure',
@@ -76,6 +197,14 @@ export const DESERT_NODES: InteractiveMapNode[] = [
     blocksMovement: false,
     description: 'A chest tucked between crumbling pillars',
     lootPayload: RUINS_CHEST_LOOT,
+  },
+  {
+    id: 'desert_battle_12',
+    type: 'Battle',
+    position: { row: 19, col: 12 },
+    name: 'Pillar Hall',
+    blocksMovement: false,
+    description: 'Bandages trail between the pillars',
   },
   {
     id: 'desert_treasure_5',
@@ -87,8 +216,46 @@ export const DESERT_NODES: InteractiveMapNode[] = [
     lootPayload: PHARAOHS_COFFER_LOOT,
     chestVariant: 'royal',
   },
+  {
+    id: 'desert_battle_13',
+    type: 'Battle',
+    position: { row: 17, col: 34 },
+    name: 'Broken Court',
+    blocksMovement: false,
+    description: 'A court of stone and bone, still in session',
+  },
 
-  // ─── North dunes ────────────────────────────────────────────────────
+  // ─── North dunes ───────────────────────────────────────────────────────
+  {
+    id: 'desert_battle_14',
+    type: 'Battle',
+    position: [
+      { row: 25, col: 48 },
+      { row: 25, col: 49 },
+      { row: 25, col: 50 },
+      { row: 25, col: 51 },
+      { row: 25, col: 52 },
+    ],
+    name: 'Sandstone Pass',
+    blocksMovement: true,
+    description: 'A great beast has claimed the pass to the north',
+  },
+  {
+    id: 'desert_town_3',
+    type: 'Town',
+    position: { row: 18, col: 52 },
+    name: 'Obelisk Rest',
+    blocksMovement: false,
+    description: 'A caravan stop, named after the only thing in sight',
+  },
+  {
+    id: 'desert_battle_15',
+    type: 'Battle',
+    position: { row: 20, col: 60 },
+    name: 'Windswept Dune',
+    blocksMovement: false,
+    description: 'The wind drops, and the howling does not',
+  },
   {
     id: 'desert_treasure_6',
     type: 'Treasure',
@@ -97,6 +264,64 @@ export const DESERT_NODES: InteractiveMapNode[] = [
     blocksMovement: false,
     description: 'A chest resting in the shadow of a giant tusk',
     lootPayload: OSSUARY_CHEST_LOOT,
+  },
+  {
+    id: 'desert_battle_16',
+    type: 'Battle',
+    position: { row: 5, col: 24 },
+    name: 'Cliff Path',
+    blocksMovement: false,
+    description: 'Wings rustle all along the cliff',
+  },
+  {
+    id: 'desert_mystery_1',
+    type: 'Mystery',
+    position: { row: 5, col: 11 },
+    name: 'Cave Mouth',
+    dialogueScene: 'cave-mouth',
+    blocksMovement: false,
+    description: 'A cave in the rocks, too dark to see into',
+  },
+  {
+    id: 'desert_battle_17',
+    type: 'Battle',
+    position: { row: 17, col: 74 },
+    name: 'Crossroads',
+    blocksMovement: false,
+    description: 'Someone has been turning the signposts around',
+  },
+
+  // ─── Canyon pocket — a dead end south of the crossroads ────────────────
+  {
+    id: 'desert_battle_18',
+    type: 'Battle',
+    position: { row: 27, col: 75 },
+    name: 'Narrow Canyon',
+    blocksMovement: false,
+    description: 'The canyon shakes with heavy steps',
+  },
+  {
+    id: 'desert_battle_19',
+    type: 'Battle',
+    position: { row: 38, col: 95 },
+    name: 'Echo Basin',
+    blocksMovement: false,
+    description: 'Every step comes back louder than it should',
+  },
+
+  // ─── Obelisk road ──────────────────────────────────────────────────────
+  {
+    id: 'desert_battle_20',
+    type: 'Battle',
+    position: [
+      { row: 17, col: 80 },
+      { row: 18, col: 80 },
+      { row: 19, col: 80 },
+      { row: 20, col: 80 },
+    ],
+    name: 'Obelisk Gate',
+    blocksMovement: true,
+    description: 'A row of the dead bars the road to the obelisks',
   },
   {
     id: 'desert_treasure_7',
@@ -108,6 +333,22 @@ export const DESERT_NODES: InteractiveMapNode[] = [
     lootPayload: SANDSTONE_CACHE_LOOT,
   },
   {
+    id: 'desert_battle_21',
+    type: 'Battle',
+    position: { row: 18, col: 94 },
+    name: 'Shrine Road',
+    blocksMovement: false,
+    description: 'Offerings line the road, and so do their guards',
+  },
+  {
+    id: 'desert_battle_22',
+    type: 'Battle',
+    position: { row: 11, col: 108 },
+    name: 'Twin Shrine',
+    blocksMovement: false,
+    description: 'Something kneels before the twin obelisks',
+  },
+  {
     id: 'desert_treasure_8',
     type: 'Treasure',
     position: { row: 8, col: 106 },
@@ -116,5 +357,29 @@ export const DESERT_NODES: InteractiveMapNode[] = [
     description: 'An offering chest at the feet of the twin obelisks',
     lootPayload: OBELISK_HOARD_LOOT,
     chestVariant: 'royal',
+  },
+  // Fences off the corner that holds the exit and its arrival tile.
+  {
+    id: 'desert_boss_1',
+    type: 'Boss',
+    position: [
+      { row: 13, col: 116 },
+      { row: 14, col: 116 },
+      { row: 15, col: 117 },
+      { row: 15, col: 118 },
+    ],
+    name: 'Obelisk Guardian',
+    dialogueScene: 'obelisk-guardian',
+    blocksMovement: true,
+    description: 'The last obelisk before the garden road is standing up',
+  },
+  {
+    id: 'desert_next_map',
+    type: 'NextMap',
+    position: { row: 13, col: 118 },
+    name: 'Garden Road',
+    blocksMovement: false,
+    description: 'A road leading out of the dunes toward a castle garden',
+    destination: { mapId: 'map-02-castle-garden', arrival: { row: 4, col: 1 } },
   },
 ];

@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { isReducedMotion } from '~/lib/reduced-motion';
 import type { ExpGainTimeline } from '~/lib/leveling-system';
+import { soundService } from '~/services/sound-service';
+import {
+  EXP_FILL_TICK_SOUND,
+  EXP_FILL_TICK_VOLUME,
+  EXP_FILL_TICK_INTERVAL_MS,
+  EXP_FILL_TICK_SPEED_START,
+  EXP_FILL_TICK_SPEED_END,
+} from '~/constants/audio';
 
 /** Milliseconds of fill time per percent travelled (a full 0→100 fill ≈ 600ms before clamping). */
 const FILL_MS_PER_PERCENT = 6;
@@ -108,6 +116,7 @@ export function useExpGainAnimation(
     let levelUpsSoFar = 0;
     let segmentStart = -1;
     let pauseUntil = 0;
+    let lastTickAt = 0;
 
     const step = (now: number) => {
       if (cancelled) return;
@@ -132,6 +141,14 @@ export function useExpGainAnimation(
       const percentage = segment.fromPercent + (segment.toPercent - segment.fromPercent) * easeOutCubic(t);
 
       if (t < 1) {
+        // Charge-up rattle while the bar is moving: a tick every interval, pitch climbing
+        // with the fill. The pause branch above returns before this, so the level-up hold
+        // stays silent for the badge moment.
+        if (EXP_FILL_TICK_SOUND && now - lastTickAt >= EXP_FILL_TICK_INTERVAL_MS) {
+          lastTickAt = now;
+          const tickSpeed = EXP_FILL_TICK_SPEED_START + t * (EXP_FILL_TICK_SPEED_END - EXP_FILL_TICK_SPEED_START);
+          soundService.playSound(EXP_FILL_TICK_SOUND, EXP_FILL_TICK_VOLUME, 0, 0, tickSpeed);
+        }
         setState((prev) => ({ ...prev, percentage }));
         rafId = requestAnimationFrame(step);
         return;

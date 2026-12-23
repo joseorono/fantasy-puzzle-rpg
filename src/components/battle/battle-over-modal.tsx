@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import {
   gameStatusAtom,
@@ -17,8 +17,8 @@ import {
 import { BattleRatingScreen } from '~/components/battle/battle-rating-screen';
 import { computeBattleRating, computeHpKeptPct, type BattleRatingResult } from '~/lib/battle-rating';
 import { VICTORY_FLAVOR_BY_STARS } from '~/constants/battle-rating';
-import { resetDungeonRunAtom } from '~/stores/dungeon-atoms';
-import { useRouterActions, usePartyActions } from '~/stores/game-store';
+import { activeDungeonIdAtom, resetDungeonRunAtom } from '~/stores/dungeon-atoms';
+import { useRouterActions, usePartyActions, useViewData } from '~/stores/game-store';
 import { isGameStartedAtom } from '~/stores/app-atoms';
 import { isConfirmKey } from '~/constants/keyboard';
 import { useWindowKeyDown } from '~/hooks/use-window-keydown';
@@ -30,6 +30,18 @@ import { NarikRedwoodBitFont } from '~/components/bitmap-fonts/narik-redwood';
 import { ToffecButton } from '~/components/ui-custom/toffec-button';
 import { IndigolayDivider } from '~/components/dividers/indigolay-divider';
 import { SparkleLayer } from '~/components/effects/sparkle-layer';
+import { DefeatEpilogue } from '~/components/battle/defeat-epilogue';
+import { soundService } from '~/services/sound-service';
+import {
+  GAME_OVER_SOUND,
+  GAME_OVER_SOUND_VOLUME,
+  VICTORY_FANFARE_SOUND,
+  VICTORY_FANFARE_VOLUME,
+  SoundNames,
+} from '~/constants/audio';
+import { DEFEAT_EPILOGUE_TIMING } from '~/constants/defeat-epilogue';
+import { useSaveGameActions } from '~/hooks/use-save-game';
+import { warmUpBookClips } from '~/lib/magic-book';
 
 export function BattleOverModal() {
   const gameStatus = useAtomValue(gameStatusAtom);
@@ -44,10 +56,13 @@ export function BattleOverModal() {
   const startingHpTotal = useAtomValue(battleStartingHpTotalAtom);
   const resetBattle = useSetAtom(resetBattleAtom);
   const resetDungeonRun = useSetAtom(resetDungeonRunAtom);
+  const isInDungeonRun = useAtomValue(activeDungeonIdAtom) !== null;
+  const isBossFight = useViewData('battle-demo')?.isBossFight === true;
   const setLastRating = useSetAtom(lastBattleRatingAtom);
   const setGameStarted = useSetAtom(isGameStartedAtom);
   const { goToBattleRewards, reset: resetRouter } = useRouterActions();
   const { syncBattleHp, fullyHealParty } = usePartyActions();
+  const { loadSlot } = useSaveGameActions();
 
   // On victory, show the arcade rating first; the VICTORY card follows once dismissed.
   const [victoryPhase, setVictoryPhase] = useState<'rating' | 'summary'>('rating');
@@ -55,13 +70,41 @@ export function BattleOverModal() {
   const ratingRef = useRef<BattleRatingResult | null>(null);
   // handleContinue grants loot and navigates, so held-Enter auto-repeat must not run it twice.
   const hasContinuedRef = useRef(false);
+  // Defeat fades to black, then the game over book asks where to go next.
+  const [isEpilogueShown, setIsEpilogueShown] = useState(false);
+  // The DEFEAT card shows up mid-fight with Continue over the board, so Continue and Enter are
+  // ignored until this arms; tile clicks still landing as the party falls can't dismiss it unseen.
+  const [isDefeatInputArmed, setIsDefeatInputArmed] = useState(false);
 
-  // Enter/Space on the VICTORY card only. The rating phase binds its own handler, and defeat stays
-  // mouse-only — its Continue wipes the run back to the start menu.
+  // Battle-end ceremony: the combat loop cuts out and the outcome sting plays — game-over on
+  // defeat, fanfare on victory. The effect only re-runs when the status value itself changes,
+  // so a playing→won/lost transition fires it once per ending without any further arming logic.
+  useEffect(() => {
+    if (gameStatus !== 'won' && gameStatus !== 'lost') return;
+    soundService.stopMusic(SoundNames.combatMusic);
+    if (gameStatus === 'lost' && GAME_OVER_SOUND) soundService.playSound(GAME_OVER_SOUND, GAME_OVER_SOUND_VOLUME);
+    if (gameStatus === 'won' && VICTORY_FANFARE_SOUND)
+      soundService.playSound(VICTORY_FANFARE_SOUND, VICTORY_FANFARE_VOLUME);
+  }, [gameStatus]);
+
+  // A JS timer, not the fade-in's animationend, so reduced motion can't shrink the delay to 1ms.
+  useEffect(() => {
+    if (gameStatus !== 'lost') return;
+    warmUpBookClips();
+    const timeoutId = setTimeout(() => setIsDefeatInputArmed(true), DEFEAT_EPILOGUE_TIMING.cardInputDelayMs);
+    return () => clearTimeout(timeoutId);
+  }, [gameStatus]);
+
+  // Enter/Space presses Continue on the VICTORY and DEFEAT cards (the rating phase binds its own
+  // handler). Defeat waits for isDefeatInputArmed inside handleContinue.
   useWindowKeyDown((event) => {
-    if (gameStatus !== 'won' || victoryPhase !== 'summary') return;
+    if (gameStatus === 'won' && victoryPhase !== 'summary') return;
+    if (gameStatus !== 'won' && gameStatus !== 'lost') return;
+    if (isEpilogueShown) return;
     if (!isConfirmKey(event.key)) return;
     event.preventDefault();
+    // A key held since the fight must not ride auto-repeat through the arming delay.
+    if (gameStatus === 'lost' && event.repeat) return;
     handleContinue();
   });
 
@@ -92,6 +135,7 @@ export function BattleOverModal() {
     (ratingRef.current && VICTORY_FLAVOR_BY_STARS[ratingRef.current.stars]) ?? 'You live to fight another day!';
 
   function handleContinue() {
+    if (!isVictory && !isDefeatInputArmed) return;
     if (hasContinuedRef.current) return;
     hasContinuedRef.current = true;
     if (isVictory) {
@@ -105,15 +149,19 @@ export function BattleOverModal() {
       const { lootTable, expReward } = combineLootFromEnemies(enemies, lootMultiplier);
       goToBattleRewards({ lootTable, expReward, lootMultiplier });
     } else {
-      // Defeat: auto-heal the party, reset combat + navigation, and return to the start menu.
-      // Also tear down any active dungeon run so re-entry starts fresh at Floor 1
-      // (harmless outside a dungeon — the atoms are already at their defaults).
-      fullyHealParty();
-      resetBattle();
-      resetDungeonRun();
-      resetRouter();
-      setGameStarted(false);
+      setIsEpilogueShown(true);
     }
+  }
+
+  function finishDefeat() {
+    // Defeat: auto-heal the party, reset combat + navigation, and return to the start menu.
+    // Also tear down any active dungeon run so re-entry starts fresh at Floor 1
+    // (harmless outside a dungeon — the atoms are already at their defaults).
+    fullyHealParty();
+    resetBattle();
+    resetDungeonRun();
+    resetRouter();
+    setGameStarted(false);
   }
 
   return (
@@ -171,6 +219,19 @@ export function BattleOverModal() {
           </ToffecButton>
         </div>
       </div>
+
+      {isEpilogueShown && (
+        // Loading doesn't reset the battle: that would set the lost fight playing again while it's
+        // still mounted. The load replaces everything else, and the next battle re-arms itself.
+        <DefeatEpilogue
+          setting={isBossFight ? 'boss' : isInDungeonRun ? 'dungeon' : 'map'}
+          onLoadSlot={(slotId) => {
+            // The save is gone: leave for the title screen rather than stay on black.
+            if (!loadSlot(slotId)) finishDefeat();
+          }}
+          onMainMenu={finishDefeat}
+        />
+      )}
     </div>
   );
 }

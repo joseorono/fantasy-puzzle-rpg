@@ -66,7 +66,7 @@ import { useWindowKeyDown } from '~/hooks/use-window-keydown';
 import { getNavDirection, isConfirmKey } from '~/constants/keyboard';
 import { confirmDialogRequestAtom } from '~/stores/confirm-dialog-atoms';
 import { soundService } from '~/services/sound-service';
-import { SoundNames } from '~/constants/audio';
+import { CHEST_CHIME_VOLUME, SoundNames } from '~/constants/audio';
 import { Star } from 'lucide-react';
 import { MAX_STARS, STAR_COLOR_FILLED, STAR_COLOR_EMPTY } from '~/constants/battle-rating';
 import { cn, getRandomElement } from '~/lib/utils';
@@ -374,7 +374,7 @@ export default function DungeonView() {
     setInventory(result.inventory);
     setResources(result.resources);
     setCurrentLoot(result.rolledLoot);
-    soundService.playSound(SoundNames.rhodesmasChime, 0.7, 0.1, 0.05);
+    soundService.playSound(SoundNames.rhodesmasChime, CHEST_CHIME_VOLUME, 0.1, 0.05);
     advanceEvent();
   }
 
@@ -383,7 +383,7 @@ export default function DungeonView() {
     setupBattle({ enemies: encounter.enemies, party });
     setPhase('awaiting-battle');
     await enterBattle();
-    goToBattleDemo({ enemyId: floorId, location: dungeon!.id, bgImage: floorBg });
+    goToBattleDemo({ enemyId: floorId, location: dungeon!.id, bgImage: floorBg, isBossFight: isBoss });
   }
 
   function handleDialogueComplete() {

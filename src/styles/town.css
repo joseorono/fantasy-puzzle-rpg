@@ -1426,6 +1426,8 @@
 }
 
 .town .dialogue-portraits {
+  display: flex;
+  align-items: flex-end;
   justify-content: flex-end;
   margin: 0 auto 0;
   width: 60%;

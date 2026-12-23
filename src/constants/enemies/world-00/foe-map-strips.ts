@@ -31,6 +31,16 @@ export const MONOPIXELART_SKELETON_MAP_STRIP: FoeMapStrip = {
   move: { frames: 10, frameDurationMs: 80 },
 };
 
+export const MUMMY_MAP_STRIP: FoeMapStrip = {
+  image: '/assets/enemy-sprites/mummy_map_strip.png',
+  cellW: 36,
+  cellH: 50,
+  anchorX: 17,
+  anchorY: 50,
+  idle: { frames: 4, frameDurationMs: 170 },
+  move: { frames: 6, frameDurationMs: 80 },
+};
+
 export const RIDER_MAP_STRIP: FoeMapStrip = {
   image: '/assets/enemy-sprites/rider_map_strip.png',
   cellW: 55,

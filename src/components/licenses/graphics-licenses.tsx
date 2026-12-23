@@ -49,7 +49,7 @@ export default function GraphicsLicensesDialogContent() {
         </p>
 
         <p>
-          Various PixelCrawler tilesets. purchased from Anokolisa.
+          Various PixelCrawler tilesets, plus the Mummy and Pharaoh enemy sprites, purchased from Anokolisa.
           <a href="https://itch.io/s/81883/pixel-crawler-complete-collection">
             https://itch.io/s/81883/pixel-crawler-complete-collection
           </a>
@@ -80,6 +80,11 @@ export default function GraphicsLicensesDialogContent() {
           <a href="https://indigolay.itch.io/pixel-rpg-ui-mega-pack-4-in-1">
             https://indigolay.itch.io/pixel-rpg-ui-mega-pack-4-in-1
           </a>
+        </p>
+
+        <p>
+          Fantasy Grimoire UI, by Indigolay — the game over screen&apos;s book, library and map&nbsp;
+          <a href="https://indigolay.itch.io/">https://indigolay.itch.io/</a>
         </p>
 
         <p>

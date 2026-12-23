@@ -1,7 +1,10 @@
 import type { MapDefinition } from '~/types/map';
 import { map03DesertTiledData } from './tiled-data';
 import { TILESET_DESERT } from '../tileset-data';
+import { DESERT_DIALOGUE_SCENES, DESERT_DIALOGUE_TRIGGERS } from './dialogue';
+import { DESERT_ENCOUNTERS } from './encounters';
 import { DESERT_FLOOR_LOOT } from './floor-loot';
+import { DESERT_FOES } from './foes';
 import { DESERT_NODES } from './nodes';
 
 export const MAP_03_DESERT: MapDefinition = {
@@ -22,4 +25,8 @@ export const MAP_03_DESERT: MapDefinition = {
   tiledData: map03DesertTiledData,
   nodes: DESERT_NODES,
   floorLoot: DESERT_FLOOR_LOOT,
+  dialogueTriggers: DESERT_DIALOGUE_TRIGGERS,
+  dialogueScenes: DESERT_DIALOGUE_SCENES,
+  encounters: DESERT_ENCOUNTERS,
+  foes: DESERT_FOES,
 };

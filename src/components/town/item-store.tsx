@@ -13,7 +13,7 @@ import { getSellPrice } from '~/lib/crafting';
 import { cn } from '~/lib/utils';
 import { getItemQuantity, filterInventoryByType } from '~/lib/inventory';
 import { soundService } from '~/services/sound-service';
-import { SoundNames, TOWN_SFX_VOLUME } from '~/constants/audio';
+import { SoundNames, TOWN_SFX_VOLUME, ITEM_BUY_CLINK_SOUND, ITEM_BUY_CLINK_VOLUME } from '~/constants/audio';
 import { ITEM_SHOP_WELCOME_TEXT } from '~/constants/flavor-text/welcome-text';
 import { SHOPKEEPER_CHAR } from '~/constants/dialogue/characters';
 import { TownLocationLayout } from './town-location-layout';
@@ -56,6 +56,7 @@ export default function ItemStore({
   const handleBuyItem = (item: ConsumableItemData) => {
     if (canAfford(resources, item.cost)) {
       soundService.playSound(SoundNames.clickCoin, TOWN_SFX_VOLUME.transaction);
+      if (ITEM_BUY_CLINK_SOUND) soundService.playSound(ITEM_BUY_CLINK_SOUND, ITEM_BUY_CLINK_VOLUME, 0.1, 0.05);
       resourcesActions.reduceResources(item.cost);
       inventoryActions.addItem(item.id);
     }

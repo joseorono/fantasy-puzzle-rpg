@@ -53,7 +53,6 @@ export function GameLoader() {
     };
 
     if (loaderService.shouldPreload()) {
-      loaderService.isPreloading = true;
       Promise.all([loaderService.preloadEverything(), delay(MIN_LOAD_TIME_MS)])
         .then(onLoaded)
         .catch((error) => {

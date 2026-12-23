@@ -83,3 +83,19 @@ export const POINTER_RUN_DISTANCE_TILES = 3.5;
  * right on the boundary.
  */
 export const POINTER_RUN_HYSTERESIS_TILES = 0.75;
+
+// --- wall bump feedback ---
+
+/**
+ * Minimum time between wall-bump reports while the player holds a direction into a
+ * wall. The bump is error feedback, so it must never machine-gun; at this cadence it
+ * reads as a steady "still stuck" reminder instead.
+ */
+export const WALL_BUMP_THROTTLE_MS = 600;
+
+/**
+ * Total frame distance (map pixels) under which a frame with held input counts as
+ * walled in. Real movement at walk speed covers ~1px per frame even in a single
+ * substep, so anything below this means every axis was clamped.
+ */
+export const WALL_BUMP_DISTANCE_EPSILON_PX = 0.5;

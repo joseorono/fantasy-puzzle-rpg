@@ -1,0 +1,336 @@
+/* ─── Game over screen ────────────────────────────────────────────────
+   Black cover over the battle and the DEFEAT card, then the Game Master's book on a library desk
+   (magic-book.css). Only opacity animates here; the book draws its own frames. Durations come in
+   inline from DEFEAT_EPILOGUE_TIMING. Everything on the pages is sized in cqw, so it scales with
+   the book; page boxes are percentages of the open book's art. */
+
+.defeat-epilogue {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #000;
+  animation: defeat-epilogue-cover-in var(--defeat-epilogue-cover-ms, 600ms) ease-in forwards;
+}
+
+@keyframes defeat-epilogue-cover-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.defeat-epilogue__scene {
+  /* The room left inside the window frame. */
+  --stage-width: calc(100vw - 2 * var(--frame-thickness, 0px) - 1rem);
+  --stage-height: calc(100dvh - 2 * var(--frame-thickness, 0px) - 0.5rem);
+  /* The animation frames' own width: any larger and the art is stretched and goes soft. */
+  --book-max-width: 732px;
+  /* Smaller windows keep some library around the book, until its text would stop fitting (40rem);
+     past that it takes whatever room there is. 1.4863 is the art's 1464:985. */
+  --book-width: min(
+    var(--book-max-width),
+    var(--stage-width),
+    calc(var(--stage-height) * 1.4863),
+    max(40rem, 78vw),
+    max(40rem, calc(70dvh * 1.4863))
+  );
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  animation: defeat-epilogue-scene-in var(--defeat-epilogue-scene-ms, 600ms) ease-out both;
+}
+
+.defeat-epilogue__scene--leaving {
+  pointer-events: none;
+  /* Loading a save waits here while the first pages riffle past. */
+  animation: defeat-epilogue-scene-out var(--defeat-epilogue-scene-ms, 600ms) ease-in
+    var(--defeat-epilogue-exit-delay-ms, 0ms) forwards;
+}
+
+@keyframes defeat-epilogue-scene-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes defeat-epilogue-scene-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.defeat-epilogue__library {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* Lighter in the middle, so the book sits in a pool of candlelight. */
+.defeat-epilogue__dim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 55%, rgba(24, 12, 5, 0.5) 0%, rgba(8, 4, 2, 0.85) 75%);
+}
+
+/* ── Pages ── */
+
+.defeat-epilogue__content {
+  position: absolute;
+  inset: 0;
+  animation: defeat-epilogue-page-in var(--defeat-epilogue-page-in-ms, 350ms) ease-out both;
+}
+
+.defeat-epilogue__content--leaving {
+  animation: defeat-epilogue-page-out var(--defeat-epilogue-page-out-ms, 150ms) ease-in forwards;
+}
+
+.defeat-epilogue__content--inert {
+  pointer-events: none;
+}
+
+@keyframes defeat-epilogue-page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes defeat-epilogue-page-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Red ribbon across the top edge. Two classes: title-sign.css loads after this file. */
+.defeat-epilogue__banner.title-sign {
+  --ts-base-width: 44cqw;
+  --ts-font: clamp(10px, 1.9cqw, 22px);
+
+  position: absolute;
+  top: 5.5%;
+  /* The spine sits just right of the art's middle. */
+  left: 52%;
+  margin: 0;
+  max-width: none;
+  transform: translateX(-50%);
+}
+
+.defeat-epilogue__page {
+  position: absolute;
+  top: 23%;
+  bottom: 21%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.defeat-epilogue__page--left {
+  left: 15.5%;
+  width: 33.5%;
+}
+
+.defeat-epilogue__page--right {
+  left: 54.5%;
+  width: 34.5%;
+  gap: 1.6cqw;
+}
+
+/* The map's square art has empty bands above and below the paper; crop to the paper. */
+.defeat-epilogue__map {
+  width: 21cqw;
+  max-width: none;
+  aspect-ratio: 256 / 180;
+  margin-bottom: 1cqw;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* Dark ink: .pixel-font's offset shadow only muddies it on parchment. */
+.defeat-epilogue__speaker.pixel-font {
+  margin: 0;
+  font-size: max(8px, 1.2cqw);
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: none;
+  color: #7a3b1e;
+}
+
+.defeat-epilogue__line.pixel-font {
+  margin: 0;
+  font-size: max(8px, 1.3cqw);
+  line-height: 1.8;
+  text-align: center;
+  text-shadow: none;
+  color: #2a1608;
+}
+
+.defeat-epilogue__narrow-line {
+  display: none;
+}
+
+/* ── Choices ── */
+
+.defeat-epilogue__choice-corners {
+  width: 88%;
+  transition: opacity calc(var(--defeat-epilogue-press-ms, 240ms) * 0.75) ease-out;
+}
+
+/* The other choices, once one is pressed. */
+.defeat-epilogue__choice-corners--passed-over {
+  opacity: 0;
+}
+
+/* The red bookmark (240x123), 9-sliced so only its plain middle stretches: the filigree tip and
+   the curled tail keep their shape. */
+.defeat-epilogue__choice.pixel-font {
+  --ribbon-height: 7cqw;
+  --ribbon-px: calc(var(--ribbon-height) / 123);
+
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--ribbon-height);
+  /* The tail hangs below the band, so the label centres on the band, not the box. */
+  padding: 0 0 1.5cqw 0.4cqw;
+  border: 0 solid transparent;
+  border-left-width: calc(92 * var(--ribbon-px));
+  border-right-width: calc(110 * var(--ribbon-px));
+  border-image-source: url('/assets/bookmarks/ui-bookmark-horizontal-l-red.png');
+  border-image-slice: 0 110 0 92 fill;
+  border-image-repeat: stretch;
+  background: none;
+  image-rendering: auto;
+  font-size: max(8px, 1.25cqw);
+  white-space: nowrap;
+  text-shadow: 1px 1px 0 rgba(40, 10, 8, 0.8);
+  color: #f1e4c3;
+  cursor: pointer;
+  transition:
+    transform 120ms ease-out,
+    filter 120ms ease-out;
+}
+
+/* Hover is read off the wrapper, which stays put: off the ribbon itself, it would slide out from
+   under the pointer at its edge and flicker. */
+.defeat-epilogue__choice-corners:hover .defeat-epilogue__choice.pixel-font:not(:disabled) {
+  filter: brightness(1.15);
+  transform: translateX(-0.6cqw);
+}
+
+.defeat-epilogue__choice-corners:hover .defeat-epilogue__choice.pixel-font:active:not(:disabled) {
+  filter: brightness(0.9);
+  transform: translateY(0.3cqw) scale(0.97);
+}
+
+.defeat-epilogue__choice-corners--pressed .defeat-epilogue__choice.pixel-font {
+  animation: defeat-epilogue-choice-press var(--defeat-epilogue-press-ms, 240ms) ease-out forwards;
+}
+
+@keyframes defeat-epilogue-choice-press {
+  0% {
+    transform: translateY(0.3cqw) scale(0.95);
+    filter: brightness(0.9);
+  }
+  40% {
+    transform: scale(1.03);
+    filter: brightness(1.7);
+  }
+  100% {
+    transform: none;
+    filter: brightness(1.15);
+  }
+}
+
+.defeat-epilogue__choice.pixel-font:disabled {
+  opacity: 0.5;
+  filter: grayscale(0.6);
+  cursor: default;
+}
+
+.defeat-epilogue__choice-icon {
+  width: 2.2cqw;
+  height: 2.2cqw;
+  max-width: none;
+  object-fit: contain;
+}
+
+/* ── Saves ── */
+
+/* Spans both pages; the list's own column gap clears the spine (save-load.css). */
+.defeat-epilogue__saves {
+  position: absolute;
+  top: 23%;
+  bottom: 20%;
+  left: 15.5%;
+  width: 73.5%;
+}
+
+/* Both classes, to beat the button's own `position: relative`. */
+.defeat-epilogue__back.toffec-square-btn {
+  position: absolute;
+  top: 15%;
+  right: 3.5%;
+}
+
+/* ── Narrow windows ── */
+
+/* Two pages would be unreadable, so the book runs past the window's edges, up to its full size, and
+   slides over to centre on it (the page's middle is at 71.75%). */
+@media (max-width: 40rem) {
+  .defeat-epilogue__scene {
+    --book-width: min(var(--book-max-width), calc(var(--stage-width) / 0.4));
+  }
+
+  .defeat-epilogue__book {
+    transform: translateX(-21.75%);
+  }
+
+  .defeat-epilogue__banner.title-sign {
+    --ts-base-width: 37cqw;
+
+    left: 71.75%;
+  }
+
+  .defeat-epilogue__page--left {
+    display: none;
+  }
+
+  .defeat-epilogue__narrow-line {
+    display: block;
+  }
+
+  .defeat-epilogue__saves {
+    left: 54.5%;
+    width: 34.5%;
+  }
+
+  .defeat-epilogue__back.toffec-square-btn {
+    top: 17%;
+    right: 9.5%;
+  }
+}

@@ -73,14 +73,22 @@ import { generateRandomResources, rollLootTableRarities } from '~/lib/loot';
 import { resolveChestVariant } from '~/lib/chest-sprite';
 import { CHEST_RARITY_BIAS } from '~/constants/rarity';
 import { soundService } from '~/services/sound-service';
-import { SoundNames } from '~/constants/audio';
+import {
+  BAD_TILE_SOUND,
+  BAD_TILE_SOUND_VOLUME,
+  CONTEXT_MENU_SOUND,
+  CONTEXT_MENU_VOLUME,
+  NODE_DISCOVERY_SOUND,
+  NODE_DISCOVERY_VOLUME,
+  SoundNames,
+} from '~/constants/audio';
 import type { InteractiveMapNode } from '~/types/map-node';
 import type { MapProgressState } from '~/stores/slices/map-progress.types';
 import { footstepSystem } from '~/services/footstep-system';
 import { DEFAULT_FOOTSTEP_PITCH, DEFAULT_FOOTSTEP_VOLUME } from '~/constants/footsteps';
 import { createFootstepProfile } from '~/lib/footsteps';
 import { isMinimapKey } from '~/constants/keyboard';
-import { MAP_EXIT_NODE_TYPES } from '~/constants/map';
+import { MAP_EXIT_NODE_TYPES, NODE_MENU_CLOSE_MS } from '~/constants/map';
 import { useMapLoadingScreen } from '~/hooks/use-map-loading-screen';
 import { MapLoadingScreen } from './map-loading-screen';
 
@@ -150,6 +158,13 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
   const [dialogueKey, setDialogueKey] = useState(0);
   const [currentNode, setCurrentNode] = useState<InteractiveMapNode | null>(null);
   const [showNodeMenu, setShowNodeMenu] = useState(false);
+  // The node menu came back with the map instead of being walked into.
+  const [isNodeMenuReopened, setIsNodeMenuReopened] = useState(false);
+  // A menu action was picked and runs once the menu has popped out; the map holds still until then.
+  const [isNodeActionPending, setIsNodeActionPending] = useState(false);
+  // Nodes whose interaction menu has opened this map visit — their first open chimes as a
+  // discovery instead of the plain click. Resets naturally because the map remounts per visit.
+  const discoveredNodesRef = useRef(new Set<string>());
   const [closingNode, setClosingNode] = useState<{ node: InteractiveMapNode; position: Position } | null>(null);
   const [currentLoot, setCurrentLoot] = useState<LootTable | null>(null);
   // The chest being opened; its loot moves to `currentLoot` once the ceremony ends.
@@ -230,14 +245,14 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
     isMaskWalkable(walkableMask, row, col) && !isUnbeatenGateAt(row, col);
 
   // Roaming enemies step inside the movement loop (see `onFrame`) and draw on the canvas.
-  // The chest ceremony and loot panel hold them: the player can't act under them, so nothing may creep up.
+  // The chest ceremony holds them; the loot panel after it doesn't, since the player can walk under it.
   const foes = useFoeSimulation({
     map,
     tileSize,
     walkableMask,
     isWalkable: isFoeWalkable,
     defeatedIds: mapProgressState.foesDefeated,
-    isHeld: openingChest !== null || currentLoot !== null,
+    isHeld: openingChest !== null,
     showDebug: Boolean(debug) && DEBUG_MODE,
     onContact: (foe) => startFoeBattle(foe),
   });
@@ -292,6 +307,13 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
       const node = findNodeAt(map.nodes, row, col);
       if (node) {
         console.log('Standing on interactive node:', node);
+        // First contact with each node chimes as a discovery; revisits get the plain menu click.
+        if (!discoveredNodesRef.current.has(node.id)) {
+          discoveredNodesRef.current.add(node.id);
+          if (NODE_DISCOVERY_SOUND) soundService.playSound(NODE_DISCOVERY_SOUND, NODE_DISCOVERY_VOLUME, 0.1, 0.05);
+        } else if (CONTEXT_MENU_SOUND) {
+          soundService.playSound(CONTEXT_MENU_SOUND, CONTEXT_MENU_VOLUME, 0.1, 0.05);
+        }
         setCurrentNode(node);
         setShowNodeMenu(true);
       }
@@ -303,7 +325,9 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
   // the menu only opens on movement — reopen it so the node is immediately interactive again.
   useEffect(() => {
     const saved = useGameStore.getState().mapProgress.characterPositions[map.id];
-    if (saved) checkInteractiveNode(saved.row, saved.col);
+    if (!saved) return;
+    setIsNodeMenuReopened(true);
+    checkInteractiveNode(saved.row, saved.col);
   }, [checkInteractiveNode, map.id]);
 
   // Check and auto-collect floor loot
@@ -439,10 +463,14 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
       isPauseMenuOpen ||
       isTransitioning ||
       isMinimapOpen ||
+      isNodeActionPending ||
       openingChest !== null,
     isReading: isMinimapOpen,
     onFootstep: ({ running }) => {
       footstepSystem.playFootstep(running ? footstepProfile.run : footstepProfile.walk);
+    },
+    onWallBump: () => {
+      if (BAD_TILE_SOUND) soundService.playSound(BAD_TILE_SOUND, BAD_TILE_SOUND_VOLUME, 0.1, 0.05);
     },
     onTileEnter: (row, col) => {
       setCharPosition({ row, col });
@@ -453,13 +481,14 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
         setClosingNode({ node: currentNode, position: popupAnchor ?? getCharacterScreenPosition() });
         setShowNodeMenu(false);
         setCurrentNode(null);
-        setTimeout(() => setClosingNode(null), 180);
+        setTimeout(() => setClosingNode(null), NODE_MENU_CLOSE_MS);
       }
 
       // Check for dialogue triggers
       checkDialogueTrigger(row, col);
 
       // Check for interactive nodes
+      setIsNodeMenuReopened(false);
       checkInteractiveNode(row, col);
 
       // Check for floor loot (auto-collect)
@@ -472,8 +501,8 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
   // Direction keys still flow through useWindowKeyDown, but movement is now
   // continuous — the handler only forwards the key. Key release, the run
   // modifier and focus loss are owned by useMultiKeyDirection.
-  // The overview only opens when nothing else owns the screen.
-  const canOpenMinimap =
+  // The overview and the node menu only take keys when nothing else owns the screen.
+  const isMapInFocus =
     !isLoadingScreenVisible &&
     !isMinimapOpen &&
     !isPauseMenuOpen &&
@@ -494,7 +523,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
   useWindowKeyDown((event) => {
     // Claimed only when it opens the overview, so Tab still moves focus between the
     // buttons of a prompt or menu on top of the map. Closing is the overview's own job.
-    if (isMinimapKey(event.key) && canOpenMinimap) {
+    if (isMinimapKey(event.key) && isMapInFocus) {
       event.preventDefault();
       if (event.repeat) return;
       openMinimap();
@@ -579,7 +608,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
    * map frozen, then navigate under it. A fought node is only marked pending here; the rewards
    * screen completes it on victory.
    */
-  async function startBattle(nodeId: string, foughtNode?: InteractiveMapNode) {
+  async function startBattle(nodeId: string, foughtNode?: InteractiveMapNode, isBossFight = false) {
     const encounter = map.encounters?.[nodeId];
     if (!encounter) {
       console.warn('No encounter found for node:', nodeId);
@@ -590,7 +619,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
     setupBattle({ enemies: encounter.enemies, party: partyMembers });
     setIsTransitioning(true);
     await enterBattle();
-    routerActions.goToBattleDemo({ enemyId: nodeId, location: displayMapName });
+    routerActions.goToBattleDemo({ enemyId: nodeId, location: displayMapName, isBossFight });
   }
 
   /** A FOE caught the player: note which one so the rewards screen can retire it, then fight. */
@@ -598,7 +627,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
     setShowNodeMenu(false);
     setCurrentNode(null);
     mapProgressActions.setPendingFoeBattle(foe.id);
-    void startBattle(foe.encounterId ?? foe.id);
+    void startBattle(foe.encounterId ?? foe.id, undefined, foe.isElite === true);
   }
 
   /** Walk into a town: checkpoint, cover transition with the map frozen, then the hub. */
@@ -832,7 +861,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
               variant="map"
               className="map-key-hint"
               items={[
-                { keys: ['Tab'], label: 'map', onClick: canOpenMinimap ? openMinimap : undefined },
+                { keys: ['Tab'], label: 'map', onClick: isMapInFocus ? openMinimap : undefined },
                 { keys: ['Esc'], label: 'menu', onClick: openPauseMenu },
                 { keys: ['H', '?'], label: 'tutorial', onClick: () => openPauseMenuTab('tutorial') },
               ]}
@@ -854,6 +883,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
       {/* Dialogue trigger confirmation modal */}
       <DialogueTriggerModal
         isOpen={showTriggerModal}
+        isKeyboardEnabled={!isPauseMenuOpen}
         onAccept={handleAcceptDialogue}
         onDecline={handleDeclineDialogue}
       />
@@ -870,6 +900,9 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
           onOpenChest={currentNode.type === 'Treasure' ? handleNodeOpenChest : undefined}
           onTravel={MAP_EXIT_NODE_TYPES.includes(currentNode.type) ? handleNodeTravel : undefined}
           onViewDialogue={currentNode.dialogueScene ? handleNodeViewDialogue : undefined}
+          onActionPendingChange={setIsNodeActionPending}
+          isKeyboardEnabled={isMapInFocus}
+          isReopened={isNodeMenuReopened}
           characterPosition={popupAnchor ?? getCharacterScreenPosition()}
         />
       ) : closingNode && isMapRevealed ? (
@@ -912,7 +945,9 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
           tileSize={tileSize}
           characterPoint={movement.getMapPosition()}
           markerStatus={markerStatus}
-          foePoints={foes.getFoes().map((foe) => ({ id: foe.definition.id, x: foe.x, y: foe.y }))}
+          foePoints={foes
+            .getFoes()
+            .map((foe) => ({ id: foe.definition.id, x: foe.x, y: foe.y, isElite: foe.definition.isElite === true }))}
           onClose={closeMinimap}
         />
       )}

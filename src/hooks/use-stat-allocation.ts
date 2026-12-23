@@ -1,6 +1,13 @@
 import { useRef, useState } from 'react';
 import type { CoreRPGStats, StatType } from '~/types/rpg-elements';
 import { usePressAndHold, type PressAndHoldHandlers } from '~/hooks/use-press-and-hold';
+import { soundService } from '~/services/sound-service';
+import {
+  STAT_ALLOC_CLICK_SOUND,
+  STAT_ALLOC_CLICK_VOLUME,
+  STAT_ALLOC_INCREASE_SPEED,
+  STAT_ALLOC_DECREASE_SPEED,
+} from '~/constants/audio';
 
 const NO_POINTS: CoreRPGStats = { pow: 0, vit: 0, spd: 0 };
 
@@ -62,6 +69,9 @@ export function useStatAllocation(availablePoints: number, initialPending: CoreR
       if (sumStats(prev) >= availablePoints) return prev; // hard cap — never overspend
       return { ...prev, [stat]: prev[stat] + 1 };
     });
+    if (STAT_ALLOC_CLICK_SOUND) {
+      soundService.playSound(STAT_ALLOC_CLICK_SOUND, STAT_ALLOC_CLICK_VOLUME, 0, 0, STAT_ALLOC_INCREASE_SPEED);
+    }
     return true;
   }
 
@@ -73,6 +83,9 @@ export function useStatAllocation(availablePoints: number, initialPending: CoreR
       if (prev[stat] <= 0) return prev;
       return { ...prev, [stat]: prev[stat] - 1 };
     });
+    if (STAT_ALLOC_CLICK_SOUND) {
+      soundService.playSound(STAT_ALLOC_CLICK_SOUND, STAT_ALLOC_CLICK_VOLUME, 0, 0, STAT_ALLOC_DECREASE_SPEED);
+    }
     return true;
   }
 

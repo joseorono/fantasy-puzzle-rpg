@@ -46,7 +46,14 @@ import {
 import { cn } from '~/lib/utils';
 import { ORB_TYPE_CLASSES, ORB_GLOW_CLASSES, ORB_HINT_CLASSES } from '~/constants/ui';
 import { soundService } from '~/services/sound-service';
-import { SoundNames, BOMB_EXPLOSION_SOUND, LINE_CLEAR_SOUND, LINE_CLEAR_SOUND_VOLUME } from '~/constants/audio';
+import { playClassActionSound } from '~/services/combat-audio';
+import {
+  SoundNames,
+  BOMB_EXPLOSION_SOUND,
+  BOMB_EXPLOSION_VOLUME,
+  LINE_CLEAR_SOUND,
+  LINE_CLEAR_SOUND_VOLUME,
+} from '~/constants/audio';
 import { getMatchSoundVolume } from '~/lib/battle-system';
 import { triggerHitstop } from '~/lib/animation-strategies';
 import Franuka05aFrame from '~/components/frames/franuka-05a-frame';
@@ -236,6 +243,7 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
   const [isProcessingSwap, setIsProcessingSwap] = useState(false);
   const [newOrbIds, setNewOrbIds] = useState<Set<string>>(new Set());
   const processingTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const resolutionTimerRef = useRef<NodeJS.Timeout | null>(null);
   const previousBoardRef = useRef<Orb[][]>(board);
   // Cascade depth for the current chain: 0 = initial post-swap match, 1+ = cascades
   const cascadeLevelRef = useRef(0);
@@ -260,6 +268,16 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
       if (effect.isHeal) healParty({ amount: effect.amount, source: 'match' });
     }
     if (didDamage) damageEnemy({ hits, cascadeLevel });
+
+    // Every acting hero plays their class's action sound at the move's intensity — gray
+    // orbs have no owner, so a colorless match stays on the board's own match SFX alone.
+    // Read on demand like the match effect does, so the board never subscribes to the party.
+    const party = store.get(partyAtom);
+    for (const effect of effects) {
+      if (!effect.characterId) continue;
+      const character = party.find((char) => char.id === effect.characterId);
+      if (character) playClassActionSound(character.class, orbCount);
+    }
 
     // Every hero whose colour landed (attackers and the healer alike) plays their action motion.
     const actingIds = effects.flatMap((effect) => (effect.characterId ? [effect.characterId] : []));
@@ -331,7 +349,7 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
     const explosionSound = BOMB_EXPLOSION_SOUND;
     if (exploded.size > 0 && explosionSound) {
       setTimeout(() => {
-        soundService.playSound(explosionSound, 0.7, 0.1, 0.1);
+        soundService.playSound(explosionSound, BOMB_EXPLOSION_VOLUME, 0.1, 0.1);
       }, 200);
     }
 
@@ -404,7 +422,10 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
     });
 
     // Show highlight for a moment, then resolve every matched color's effect together.
-    setTimeout(() => landMatchEffects(effects, cascadeLevel, matches.size), MATCH_RESOLVE_DELAY_MS);
+    resolutionTimerRef.current = setTimeout(
+      () => landMatchEffects(effects, cascadeLevel, matches.size),
+      MATCH_RESOLVE_DELAY_MS,
+    );
 
     // Advance the cascade chain so the next refill-driven match scores higher.
     cascadeLevelRef.current = cascadeLevel + 1;
@@ -419,6 +440,11 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
     return () => {
       if (processingTimerRef.current) {
         clearTimeout(processingTimerRef.current);
+      }
+      // Always fires before the removal timer changes the board, so clearing it here only
+      // ever cancels a resolution orphaned by unmount — no battle sounds into dead views.
+      if (resolutionTimerRef.current) {
+        clearTimeout(resolutionTimerRef.current);
       }
     };
   }, [board, damageEnemy, removeMatchedOrbs]);
@@ -490,7 +516,8 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
         setHighlightedMatches(clearedIds);
         setExplodingOrbs(exploded);
         const explosionSound = BOMB_EXPLOSION_SOUND;
-        if (exploded.size > 0 && explosionSound) soundService.playSound(explosionSound, 0.7, 0.1, 0.1);
+        if (exploded.size > 0 && explosionSound)
+          soundService.playSound(explosionSound, BOMB_EXPLOSION_VOLUME, 0.1, 0.1);
         landMatchEffects(effects, 0, clearedIds.size);
       }, LINE_CLEAR_SWEEP_MS),
       // Removing the orbs changes the board, which hands control back to the match effect for cascades.

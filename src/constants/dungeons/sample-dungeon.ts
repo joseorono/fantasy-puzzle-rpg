@@ -1,6 +1,6 @@
 import type { DungeonDefinition } from '~/types/dungeon';
 import type { DialogueScene } from '~/types/dialogue';
-import { NARRATOR_CHAR, KNIGHT_CHAR } from '~/constants/dialogue/characters';
+import { buildDialogueScene } from '~/lib/dialogue-scene';
 import { MOSS_GOLEM, SWAMP_FROG } from '~/constants/enemies/world-00';
 import { ANCIENT_CHEST_LOOT } from '~/constants/maps/map-00/loot-tables';
 import { DUNGEON_BG_IMAGES } from '~/constants/dungeon-backgrounds';
@@ -9,27 +9,20 @@ const [CAVE_BG_1, CAVE_BG_2] = DUNGEON_BG_IMAGES;
 
 // ─── Dialogue (named consts, shared by reference) ─────────────────────
 
-const CAVE_INTRO: DialogueScene = {
-  id: 'sample-cave-intro',
-  characters: [NARRATOR_CHAR, KNIGHT_CHAR],
-  lines: [
-    {
-      id: 'ci-1',
-      speakerId: 'narrator',
-      text: 'Damp air and the drip of unseen water — the mouth of the cave swallows your torchlight whole.',
-    },
-    { id: 'ci-2', speakerId: 'knight', text: 'Keep close. Whatever nests down here, it heard us coming.' },
-  ],
-};
+const CAVE_INTRO: DialogueScene = buildDialogueScene('sample-cave-intro', [
+  { speakerId: 'gm', text: 'Damp air, dripping water, and a cave mouth that swallows your torchlight whole.' },
+  { speakerId: 'rogue', text: "Something down there just stopped moving. That's never good." },
+  { speakerId: 'mage', text: 'Frogs. I can smell them from here.' },
+  { speakerId: 'gm', text: 'Roll initiative.' },
+]);
 
-const BOSS_INTRO: DialogueScene = {
-  id: 'sample-boss-intro',
-  characters: [NARRATOR_CHAR, KNIGHT_CHAR],
-  lines: [
-    { id: 'bi-1', speakerId: 'narrator', text: 'The passage opens into a vast hollow. Something enormous shifts in the dark.' },
-    { id: 'bi-2', speakerId: 'knight', text: 'This is it. Stand your ground!' },
-  ],
-};
+const BOSS_INTRO: DialogueScene = buildDialogueScene('sample-boss-intro', [
+  { speakerId: 'gm', text: 'The passage opens into a vast hollow. Two shapes of moss and stone rise from the dark.' },
+  { speakerId: 'warrior', text: 'Two of them? You said one boss.' },
+  { speakerId: 'gm', text: 'I said one boss fight.' },
+  { speakerId: 'healer', text: "Stay together. I can't heal you from across the cave." },
+  { speakerId: 'mage', text: "Moss burns. I'll handle the rest." },
+]);
 
 /**
  * A throwaway dungeon used to exercise the full run loop end-to-end. Reuses
@@ -83,4 +76,3 @@ export const SAMPLE_DUNGEON: DungeonDefinition = {
     },
   ],
 };
-

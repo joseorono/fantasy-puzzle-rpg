@@ -88,6 +88,7 @@ export const FAIRY_FOREST_FOES: FoeDefinition[] = [
     id: 'fairy_forest_foe_12',
     name: 'Giant Frog',
     ...FROG_FOE_LOOK,
+    isElite: true,
     // The west lobe, past Thistle Gate.
     patrol: [
       { row: 30, col: 11 },
@@ -102,6 +103,7 @@ export const FAIRY_FOREST_FOES: FoeDefinition[] = [
     id: 'fairy_forest_foe_3',
     name: 'Giant Frog',
     ...FROG_FOE_LOOK,
+    isElite: true,
     // Thornwood — the east pocket, chest at (55, 113). The swamp's biggest frog holds this one.
     patrol: [
       { row: 53, col: 111 },
@@ -115,6 +117,7 @@ export const FAIRY_FOREST_FOES: FoeDefinition[] = [
     id: 'fairy_forest_foe_2',
     name: 'Stone Golem',
     ...STONE_GOLEM_FOE_LOOK,
+    isElite: true,
     // Fairy Cache — the north-east pocket, chest at (21, 104).
     patrol: [
       { row: 23, col: 100 },
@@ -159,6 +162,7 @@ export const FAIRY_FOREST_FOES: FoeDefinition[] = [
     id: 'fairy_forest_foe_1',
     name: 'Stone Golem',
     ...STONE_GOLEM_FOE_LOOK,
+    isElite: true,
     // Willow Hollow, past the Badger — kept clear of the exit and its arrival tile.
     patrol: [
       { row: 1, col: 14 },

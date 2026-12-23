@@ -1,3 +1,6 @@
+import type { CharacterClass } from '~/types/rpg-elements';
+import type { BookClipName } from '~/types/magic-book';
+
 export enum SoundNames {
   bgNoiseMiner = 'bgNoiseMiner',
   bgNoiseFarmer = 'bgNoiseFarmer',
@@ -18,6 +21,7 @@ export enum SoundNames {
   jingle = 'jingle',
   beep = 'beep',
   gameOver = 'gameOver',
+  victoryFanfare = 'victoryFanfare',
   combatMusic = 'combatMusic',
   startMenuMusic = 'startMenuMusic',
   bossFight = 'bossFight',
@@ -33,6 +37,35 @@ export enum SoundNames {
   footstep04 = 'footstep04',
   footstep05 = 'footstep05',
   footstep06 = 'footstep06',
+  swordSlashShorter = 'swordSlashShorter',
+  swordSlashCombo = 'swordSlashCombo',
+  swordHitImpact = 'swordHitImpact',
+  fireSpellCast = 'fireSpellCast',
+  treeFallsBurning = 'treeFallsBurning',
+  healSpell = 'healSpell',
+  healRestore = 'healRestore',
+  punchImpact = 'punchImpact',
+  arrowSwish = 'arrowSwish',
+  multiArrows = 'multiArrows',
+  heavyImpactWeapon = 'heavyImpactWeapon',
+  monsterDeathGrunt = 'monsterDeathGrunt',
+  mageSpellBlast = 'mageSpellBlast',
+  healerHolyBurst = 'healerHolyBurst',
+  maleAllyDeath = 'maleAllyDeath',
+  femaleAllyDeath = 'femaleAllyDeath',
+  armorShatter = 'armorShatter',
+  sweepSwish = 'sweepSwish',
+  bombExplosion = 'bombExplosion',
+  tavernWalla = 'tavernWalla',
+  tavernEmbersShort = 'tavernEmbersShort',
+  tavernEmbersLong = 'tavernEmbersLong',
+  tavernRafters = 'tavernRafters',
+  bookOpen = 'bookOpen',
+  bookClose = 'bookClose',
+  pageTurn = 'pageTurn',
+  pageRiffle = 'pageRiffle',
+  quillWrite = 'quillWrite',
+  libraryFire = 'libraryFire',
 }
 
 /**
@@ -51,7 +84,8 @@ export const soundFiles = {
   [SoundNames.shimmeringSuccessShort]: '/assets/audio/ui/shimmering-success-short.ogg',
   [SoundNames.shimmeringSuccessShorter]: '/assets/audio/ui/shimmering-success-shorter.ogg',
   [SoundNames.match]: '/assets/audio/ui/match.ogg',
-  [SoundNames.gameOver]: '/assets/audio/ui/game-over.mp3',
+  [SoundNames.gameOver]: '/assets/audio/ui/game-over-shorter.wav',
+  [SoundNames.victoryFanfare]: '/assets/audio/ui/victory-fanfare.mp3',
   [SoundNames.beep]: '/assets/audio/ui/beep.ogg',
   [SoundNames.wrong]: '/assets/audio/ui/wrong.mp3',
   [SoundNames.bottleClink]: '/assets/audio/bg-noise/bottle-clink.ogg',
@@ -75,6 +109,35 @@ export const soundFiles = {
   [SoundNames.footstep04]: '/assets/audio/footsteps/04-footstep.ogg',
   [SoundNames.footstep05]: '/assets/audio/footsteps/05-footstep.ogg',
   [SoundNames.footstep06]: '/assets/audio/footsteps/06-footstep.ogg',
+  [SoundNames.swordSlashShorter]: '/assets/audio/combat/sword-slash-shorter.wav',
+  [SoundNames.swordSlashCombo]: '/assets/audio/combat/sword-slash-combo.wav',
+  [SoundNames.swordHitImpact]: '/assets/audio/combat/sword-hit-impact.wav',
+  [SoundNames.fireSpellCast]: '/assets/audio/combat/fire-spell-cast.wav',
+  [SoundNames.treeFallsBurning]: '/assets/audio/combat/tree-falls-and-burns-down.mp3',
+  [SoundNames.healSpell]: '/assets/audio/combat/heal-spell.wav',
+  [SoundNames.healRestore]: '/assets/audio/combat/heal-restore.mp3',
+  [SoundNames.punchImpact]: '/assets/audio/combat/punch-impact.mp3',
+  [SoundNames.arrowSwish]: '/assets/audio/combat/arrow-swish.mp3',
+  [SoundNames.multiArrows]: '/assets/audio/combat/multi-arrows.wav',
+  [SoundNames.heavyImpactWeapon]: '/assets/audio/combat/heavy-impact-weapon.wav',
+  [SoundNames.monsterDeathGrunt]: '/assets/audio/combat/monster-death-grunt.mp3',
+  [SoundNames.mageSpellBlast]: '/assets/audio/combat/mage-spell-blast.wav',
+  [SoundNames.healerHolyBurst]: '/assets/audio/combat/healer-holy-burst.wav',
+  [SoundNames.maleAllyDeath]: '/assets/audio/combat/male-ally-death.wav',
+  [SoundNames.femaleAllyDeath]: '/assets/audio/combat/female-ally-death.wav',
+  [SoundNames.armorShatter]: '/assets/audio/combat/armor-shatter.ogg',
+  [SoundNames.sweepSwish]: '/assets/audio/combat/sweep-swish.ogg',
+  [SoundNames.bombExplosion]: '/assets/audio/combat/bomb-explosion.ogg',
+  [SoundNames.tavernWalla]: '/assets/audio/town/tavern-walla.ogg',
+  [SoundNames.tavernEmbersShort]: '/assets/audio/town/tavern-embers-short.ogg',
+  [SoundNames.tavernEmbersLong]: '/assets/audio/town/tavern-embers-long.ogg',
+  [SoundNames.tavernRafters]: '/assets/audio/town/tavern-rafters.ogg',
+  [SoundNames.bookOpen]: '/assets/audio/book/book-open.ogg',
+  [SoundNames.bookClose]: '/assets/audio/book/book-close.ogg',
+  [SoundNames.pageTurn]: '/assets/audio/book/page-turn.ogg',
+  [SoundNames.pageRiffle]: '/assets/audio/book/page-riffle.ogg',
+  [SoundNames.quillWrite]: '/assets/audio/book/quill-write.ogg',
+  [SoundNames.libraryFire]: '/assets/audio/bg-noise/library-fire.ogg',
 };
 
 /** Map footstep sample pool. `footstep04` is left out: it is ~5 dB hotter than the rest. */
@@ -110,25 +173,341 @@ export const TOWN_SFX_VOLUME = {
 
 // Volume range for match-3 sounds (scaled by match size)
 export const MIN_MATCH_SOUND_VOLUME = 0.6;
-export const MAX_MATCH_SOUND_VOLUME = 1;
+export const MAX_MATCH_SOUND_VOLUME = 0.75;
 
 /**
  * Sound played when wildcard bomb orbs explode. Set to `null` to disable.
- * Temporary: reuses the uncork SFX until a dedicated explosion sound exists.
+ * `bomb-explosion.ogg` is Finnegan Cramer's impact (Pixabay 152508), attenuated 1.5dB
+ * off its clipped-at-zero master. Replacing the `uncork` placeholder.
  */
-export const BOMB_EXPLOSION_SOUND: SoundNames | null = SoundNames.uncork;
+export const BOMB_EXPLOSION_SOUND: SoundNames | null = SoundNames.bombExplosion;
+export const BOMB_EXPLOSION_VOLUME = 0.32;
 
 /**
  * Sound played when an enemy Breaks (poise emptied, attack cancelled). Set to `null` to disable.
- * Temporary: reuses the short blacksmith clang until a dedicated shatter SFX exists.
+ * `armor-shatter.ogg` is u_xjrmmgxfru's soft armor hit (Pixabay 266303), trimmed to the hit.
  */
-export const POISE_BREAK_SOUND: SoundNames | null = SoundNames.blacksmithShorter;
+export const POISE_BREAK_SOUND: SoundNames | null = SoundNames.armorShatter;
+export const POISE_BREAK_VOLUME = 0.7;
 
 /**
  * Swish played as a Row/Column Clear sweeps the board, ahead of the shared match SFX. Set to `null`
- * to disable. Temporary: reuses the metal-sharpening SFX until a dedicated sweep sound exists.
+ * to disable. `sweep-swish.ogg` is Jurij's stereo swosh (Pixabay 234130): its build covers the
+ * 350ms sweep and peaks just as the last orbs pop.
  */
-export const LINE_CLEAR_SOUND: SoundNames | null = SoundNames.metalSharpening;
+export const LINE_CLEAR_SOUND: SoundNames | null = SoundNames.sweepSwish;
 
 /** SFX gain for `LINE_CLEAR_SOUND`; the match SFX that follows it plays at its usual size-scaled level. */
-export const LINE_CLEAR_SOUND_VOLUME = 0.5;
+export const LINE_CLEAR_SOUND_VOLUME = 0.25;
+
+/**
+ * Buzz played when the player pushes into a wall or unwalkable tile on the map
+ * (the "Bzzt" bad-tile noise). Set to `null` to disable. `wrong.mp3` is a short error
+ * buzz otherwise unused in the game.
+ */
+export const BAD_TILE_SOUND: SoundNames | null = SoundNames.wrong;
+
+/** SFX gain for `BAD_TILE_SOUND`; an error buzz grates fast, so it sits under the footsteps. */
+export const BAD_TILE_SOUND_VOLUME = 0.25;
+
+// ─── Class attack sounds (match-3 hero actions) ─────────────────────────────
+
+/** How hard a hero's match action sounds, tiered by the orbs the move cleared. */
+export type MatchIntensity = 'light' | 'medium' | 'heavy';
+
+/** One sound of a class action: the file, its gain, and the pitch it plays at. */
+export interface AttackSoundSpec {
+  sound: SoundNames;
+  volume: number;
+  /** Playback speed — below 1 pitches down (reads heavier), above 1 pitches up (reads lighter). */
+  speed?: number;
+  volumeVariance?: number;
+  speedVariance?: number;
+}
+
+/**
+ * Orbs a move must clear to reach each attack tier. Ordinary matches start at 3, so
+ * light is the bread-and-butter tier; 6+ means a big line or a bomb-boosted clear.
+ */
+export const MEDIUM_ATTACK_MIN_ORBS = 4;
+export const HEAVY_ATTACK_MIN_ORBS = 6;
+
+/**
+ * Per-class action sounds by intensity. The healer's row is its *heal* — matching yellow
+ * never deals damage. First-pass tuning: warriors pitch one impact down for weight and
+ * finish on the heavy weapon impact, rogues graduate from a single arrow swish into the
+ * multi-arrow volley, mages escalate from cast to wildfire, and healers climb from a soft
+ * spell into the fuller restoration.
+ *
+ * Volumes look uneven because the recordings are: each one is set by measured loudness, so
+ * compare how they sound, not the numbers. Targets are in `docs/SOUNDS_TODO.md`.
+ */
+export const CLASS_ATTACK_SOUNDS: Record<CharacterClass, Record<MatchIntensity, AttackSoundSpec>> = {
+  warrior: {
+    light: { sound: SoundNames.swordHitImpact, volume: 0.45, speed: 1.3 },
+    medium: { sound: SoundNames.swordHitImpact, volume: 0.6, speed: 1.0 },
+    heavy: { sound: SoundNames.heavyImpactWeapon, volume: 0.16, speed: 1.0 },
+  },
+  rogue: {
+    light: { sound: SoundNames.arrowSwish, volume: 0.25, speed: 1.1 },
+    medium: { sound: SoundNames.multiArrows, volume: 0.23, speed: 1.15 },
+    heavy: { sound: SoundNames.multiArrows, volume: 0.29, speed: 0.95 },
+  },
+  mage: {
+    light: { sound: SoundNames.fireSpellCast, volume: 0.17, speed: 1.25 },
+    medium: { sound: SoundNames.fireSpellCast, volume: 0.2, speed: 1.0 },
+    heavy: { sound: SoundNames.treeFallsBurning, volume: 0.5, speed: 1.0 },
+  },
+  healer: {
+    light: { sound: SoundNames.healSpell, volume: 0.4, speed: 1.2 },
+    medium: { sound: SoundNames.healSpell, volume: 0.5, speed: 1.0 },
+    heavy: { sound: SoundNames.healRestore, volume: 0.42, speed: 1.0 },
+  },
+};
+
+/**
+ * Per-class ultimate sounds, played when a skill fires from the party display. Skills are
+ * a class's big moment, so martial classes reuse the heavy end of their match palette —
+ * warrior the heavy weapon impact, rogue the full volley — while mage and healer ultimates
+ * get their dedicated blast and burst.
+ */
+export const CLASS_SKILL_SOUNDS: Record<CharacterClass, AttackSoundSpec> = {
+  warrior: { sound: SoundNames.heavyImpactWeapon, volume: 0.19 },
+  rogue: { sound: SoundNames.multiArrows, volume: 0.37, speed: 0.95 },
+  mage: { sound: SoundNames.mageSpellBlast, volume: 0.26 },
+  healer: { sound: SoundNames.healerHolyBurst, volume: 0.47 },
+};
+
+/**
+ * Per-skill overrides for ultimates whose read differs from the class default: the rogue's
+ * single-target shots fire one arrow, not the volley.
+ */
+export const SKILL_SOUND_OVERRIDES: Record<string, AttackSoundSpec> = {
+  'rogue-aimed-shot': { sound: SoundNames.arrowSwish, volume: 0.4, speed: 0.9 },
+  'rogue-shadow-strike': { sound: SoundNames.arrowSwish, volume: 0.4, speed: 0.85 },
+};
+
+/**
+ * Voice cried when a party member falls in battle. Two recordings cover four heroes —
+ * Leon and Robin share the male cry, Mira and Ivy the female one — so a small fixed pitch
+ * offset per hero keeps their deaths distinct: Robin reads younger than Leon, Mira brighter
+ * than Ivy. First-pass tuning on the offsets. Volumes match the two recordings on their
+ * loudest 50ms: the female cry is one sharp burst, so longer averages make it look too quiet.
+ */
+export const CLASS_DEATH_VOICES: Record<CharacterClass, AttackSoundSpec> = {
+  warrior: { sound: SoundNames.maleAllyDeath, volume: 0.15, speed: 0.95 },
+  rogue: { sound: SoundNames.maleAllyDeath, volume: 0.15, speed: 1.08 },
+  mage: { sound: SoundNames.femaleAllyDeath, volume: 0.33, speed: 1.05 },
+  healer: { sound: SoundNames.femaleAllyDeath, volume: 0.33, speed: 0.95 },
+};
+
+// ─── Battle outcomes ────────────────────────────────────────────────────────
+
+/**
+ * Sting played when the party is defeated, as the combat music cuts out. Set to `null` to
+ * disable. `game-over-shorter.wav` is a user-trimmed cut of the original game-over jingle.
+ */
+export const GAME_OVER_SOUND: SoundNames | null = SoundNames.gameOver;
+export const GAME_OVER_SOUND_VOLUME = 0.3;
+
+// ─── Game over book ─────────────────────────────────────────────────────────
+
+/**
+ * One sound of a book movement: the file, its gain, the pitch it plays at, and how long after
+ * the clip starts it fires — the close slam has to wait for the cover to come down.
+ */
+export interface BookClipSoundSpec {
+  sound: SoundNames;
+  volume: number;
+  /** Playback speed — below 1 pitches down (reads heavier), above 1 pitches up. */
+  speed?: number;
+  volumeVariance?: number;
+  speedVariance?: number;
+  /**
+   * Milliseconds after the clip's first frame before the sound fires. Negative starts it early,
+   * during the playback's own start delay.
+   */
+  delayMs?: number;
+}
+
+/** A book clip in a direction: `openReversed` is the book closing, `turnReversed` a page turned back. */
+export type BookClipSoundKey = BookClipName | `${BookClipName}Reversed`;
+
+/**
+ * Movement sounds of the Game Master's book, keyed by clip and direction. One sound per clip
+ * run — the riffle is a single recording of quick flipping, not a sound per pass. Delays line up
+ * each recording's loudest point with the art, not its start: the close slam sits ~365ms into its
+ * file (at 0.9 speed) and the cover shuts ~680ms into the clip. All CC0: open by Huglex (freesound
+ * 844428), close cut from johnvand (450139), turn by OwlStorm (151220), riffle by falcospizaetus
+ * (489907).
+ */
+export const BOOK_CLIP_SOUNDS: Record<BookClipSoundKey, BookClipSoundSpec | null> = {
+  open: { sound: SoundNames.bookOpen, volume: 0.65, delayMs: -250 },
+  openReversed: { sound: SoundNames.bookClose, volume: 0.55, speed: 0.9, delayMs: 310 },
+  turn: { sound: SoundNames.pageTurn, volume: 0.35, speedVariance: 0.04, delayMs: 150 },
+  turnReversed: { sound: SoundNames.pageTurn, volume: 0.35, speed: 0.9, speedVariance: 0.04 },
+  riffle: { sound: SoundNames.pageRiffle, volume: 0.55, speed: 1.1 },
+  riffleReversed: { sound: SoundNames.pageRiffle, volume: 0.55, speed: 1.1 },
+};
+
+/**
+ * Quill strokes played once per game over epilogue, as the Game Master's line fades in — the GM
+ * writing the defeat into the book. Cut from Nickh69's quill-and-parchment recording (CC0,
+ * freesound 507864). Set to `null` to disable.
+ */
+export const QUILL_WRITE_SOUND: SoundNames | null = SoundNames.quillWrite;
+export const QUILL_WRITE_VOLUME = 0.5;
+
+/**
+ * Fire crackle looping under the game over library — the candles on the desk. Runs as a
+ * music-channel loop, so the music slider governs it. CC0, ceich93 (freesound 263864).
+ * Set to `null` to disable.
+ */
+export const LIBRARY_AMBIENCE_SOUND: SoundNames | null = SoundNames.libraryFire;
+export const LIBRARY_AMBIENCE_VOLUME = 0.35;
+
+/** SFX gain for `loadChime` when a save loads. The recording is mastered hot, so this stays low. */
+export const LOAD_CHIME_VOLUME = 0.3;
+
+/** SFX gains for `saveChime`; autosaves happen on their own, so they stay quieter. */
+export const SAVE_CHIME_VOLUME = 0.5;
+export const AUTOSAVE_CHIME_VOLUME = 0.25;
+
+/** SFX gain for `rhodesmasChime` when a chest opens, on the map and in dungeons. */
+export const CHEST_CHIME_VOLUME = 0.55;
+
+/**
+ * Fanfare played when the party wins, as the combat music cuts out — the classic JRPG
+ * victory sting. One-shot: the star-rating tally clicks play over its tail. Set to
+ * `null` to disable.
+ */
+export const VICTORY_FANFARE_SOUND: SoundNames | null = SoundNames.victoryFanfare;
+export const VICTORY_FANFARE_VOLUME = 0.4;
+
+/**
+ * Accent played when a damage number reads as a crit — skill hits, hits on a Broken enemy,
+ * or any hit above the big-damage threshold (same conditions that paint the number as
+ * "critical" in `enemy-display.tsx`). Set to `null` to disable.
+ */
+export const CRIT_SOUND: SoundNames | null = SoundNames.punchImpact;
+export const CRIT_SOUND_VOLUME = 0.2;
+
+/**
+ * One step of a sound sequence. The first step plays immediately; each later step fires
+ * `delayMs` after the previous one. Volume, speed and their variances resolve exactly as in
+ * `SoundService.playSound`.
+ */
+export interface SequenceSoundStep {
+  sound: SoundNames;
+  volume?: number;
+  /** Playback speed — below 1 pitches down, above 1 pitches up. */
+  speed?: number;
+  volumeVariance?: number;
+  speedVariance?: number;
+  /** Gap in milliseconds after the previous step. Omit (or 0) on the first step. */
+  delayMs?: number;
+}
+
+/**
+ * Enemy death grunt played when an enemy's HP reaches zero. The opening step waits a beat
+ * so the grunt starts after the killing blow's own noise (match SFX, class attack, crit
+ * punch) instead of drowning underneath it. Real monster grunt replacing the `beep` spiral
+ * placeholder, which playtesting found imperceptible against the mix. Set to `null` to disable.
+ */
+export const ENEMY_DEATH_SEQUENCE: SequenceSoundStep[] | null = [
+  { sound: SoundNames.monsterDeathGrunt, volume: 0.28, speedVariance: 0.06, delayMs: 220 },
+];
+
+// ─── Battle items ───────────────────────────────────────────────────────────
+
+/**
+ * Pop played when a consumable is actually spent in battle (potions, ultimate fillers,
+ * fired line-clears). Set to `null` to disable. Thematic placeholder: the uncork SFX
+ * already serves as the bomb explosion, so bottle-adjacent items reuse it here.
+ */
+export const BATTLE_ITEM_SOUND: SoundNames | null = SoundNames.uncork;
+export const BATTLE_ITEM_SOUND_VOLUME = 0.5;
+
+// ─── Level up ───────────────────────────────────────────────────────────────
+
+/**
+ * Click played for each stat point placed or withdrawn on the level-up allocation screen
+ * (covers the respec editor too — both go through `useStatAllocation`). Set to `null` to
+ * disable. The pitch split makes adding a point read brighter than taking one back.
+ */
+export const STAT_ALLOC_CLICK_SOUND: SoundNames | null = SoundNames.mechanicalClick;
+export const STAT_ALLOC_CLICK_VOLUME = 0.3;
+export const STAT_ALLOC_INCREASE_SPEED = 1.1;
+export const STAT_ALLOC_DECREASE_SPEED = 0.85;
+
+/**
+ * Tick train played while an EXP bar fills on the battle rewards screen: one tick every
+ * `EXP_FILL_TICK_INTERVAL_MS`, pitch climbing from `EXP_FILL_TICK_SPEED_START` to
+ * `EXP_FILL_TICK_SPEED_END` across the fill — the classic JRPG charge-up rattle.
+ *
+ * Currently `null` — disabled after playtesting: the level-up jingle already marks the
+ * moment that matters, and the rattle read as noise on top of it. The wiring stays in
+ * `use-exp-gain-animation.ts`; set a sound here to re-audition it.
+ */
+export const EXP_FILL_TICK_SOUND: SoundNames | null = null;
+export const EXP_FILL_TICK_VOLUME = 0.15;
+export const EXP_FILL_TICK_INTERVAL_MS = 55;
+export const EXP_FILL_TICK_SPEED_START = 0.9;
+export const EXP_FILL_TICK_SPEED_END = 1.5;
+
+// ─── Town ───────────────────────────────────────────────────────────────────
+
+/**
+ * Tavern crowd walla looped while inside the inn — a dedicated recording now, replacing the
+ * `forum` one-shot stand-in (which still serves the town hub ambience pool). Runs on the
+ * music channel like the defeat-epilogue fire bed, so the music slider governs it.
+ * Set to `null` to disable.
+ */
+export const INN_AMBIENCE_SOUND: SoundNames | null = SoundNames.tavernWalla;
+export const INN_AMBIENCE_VOLUME = 0.15;
+
+/**
+ * The inn's bard rotation: while inside, one tune at a time plays from this pool, followed
+ * by a random walla-only gap before the next — the kaazoom cuts end mid-phrase and can't
+ * loop seamlessly on their own, so they rotate like a bard working through a repertoire
+ * instead. Every entry into the inn starts on a random tune. Empty list disables the music.
+ */
+export const INN_MUSIC_TRACKS = [
+  SoundNames.tavernEmbersLong,
+  SoundNames.tavernRafters,
+  SoundNames.tavernEmbersShort,
+] as const;
+export const INN_MUSIC_VOLUME = 0.2;
+export const INN_MUSIC_GAP_MIN_MS = 2000;
+export const INN_MUSIC_GAP_MAX_MS = 4500;
+
+/**
+ * Bottle clink layered over the coin click when buying consumables at the item store.
+ * Set to `null` to disable. `bottle-clink.ogg` was shipped but never played before.
+ */
+export const ITEM_BUY_CLINK_SOUND: SoundNames | null = SoundNames.bottleClink;
+export const ITEM_BUY_CLINK_VOLUME = 0.4;
+
+/**
+ * Sharpening swipe layered over the coin click when upgrading gear at the blacksmith —
+ * the smith honing the piece before handing it back. Set to `null` to disable.
+ */
+export const UPGRADE_SHARPEN_SOUND: SoundNames | null = SoundNames.metalSharpening;
+export const UPGRADE_SHARPEN_VOLUME = 0.5;
+
+// ─── Map menus ──────────────────────────────────────────────────────────────
+
+/**
+ * Low-volume click played when a node's interaction menu opens on the map, and when one of
+ * its action buttons is pressed. Set to `null` to disable.
+ */
+export const CONTEXT_MENU_SOUND: SoundNames | null = SoundNames.mechanicalClick;
+export const CONTEXT_MENU_VOLUME = 0.2;
+
+/**
+ * Chime played the first time each node's interaction menu opens on a map visit — the
+ * "landmark discovered" moment. Later openings of the same node fall back to the plain
+ * `CONTEXT_MENU_SOUND` click. Set to `null` to disable.
+ */
+export const NODE_DISCOVERY_SOUND: SoundNames | null = SoundNames.rhodesmasChime;
+export const NODE_DISCOVERY_VOLUME = 0.2;

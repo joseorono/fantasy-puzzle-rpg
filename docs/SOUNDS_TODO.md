@@ -1,68 +1,110 @@
 - [x] Sound to play when clicking Play
-- [ ] Sound service: play sound sequence with sounds[] as argument
+- [x] Sound service: play sound sequence with sounds[] as argument (`playSoundSequence(steps)` — each step is a sound + volume/speed/variances + `delayMs` gap)
 - [ ] Town Hub:
   - [x] More sound(s) to play when opening the town hub (`bgNoiseFarmer`, `bgNoiseForum`)
   - [ ] Specific sound for each location:
-    - [x] Blacksmith (clanking hammer, sharpening)
-    - [ ] Inn (tavern noise + music)
-    - [x] Item Store (bottle clink, uncork)
+    - [ ] Blacksmith:
+      - [x] Hammer clang on craft / upgrade (`blacksmith` + `shimmeringSuccess` in `crafting-success-overlay.tsx`)
+      - [x] Sharpening (`metalSharpening` via `UPGRADE_SHARPEN_SOUND` on gear upgrade)
+    - [x] Inn (tavern noise + music) — `INN_AMBIENCE_SOUND` → `tavernWalla` looped as a bed while inside, plus the bard rotation: `INN_MUSIC_TRACKS` (three kaazoom tunes) plays one song at a time with random walla-only gaps (`INN_MUSIC_GAP_MIN/MAX_MS`) via `soundService.startMusicRotation` — the cuts end mid-phrase and can't loop, so they rotate like a repertoire. Tune by ear: `INN_AMBIENCE_VOLUME` 0.15 and `INN_MUSIC_VOLUME` 0.2. The tracks use the complete mp3 cuts (the wav downloads were truncated mid-phrase) and end on their natural decays, with only the sub-`-45dB` tails trimmed
+    - [x] Item Store (bottle clink, uncork) — `bottleClink` via `ITEM_BUY_CLINK_SOUND` layered over the coin click on buy
 - [x] Dialogue:
   - [x] Dialogue text advance SFX (`mechanicalClick`)
 - [ ] Combat:
   - [x] Lower matching noise volume
   - [x] Make `getMatchSoundVolume` function that takes combo size as argument, setting min and max volume as constants
-  - [x] Item use sound (`shimmeringSuccessShorter`)
+  - [x] Empty match (no living hero acted): `match` at 0.4× volume, wider pitch variance
+  - [x] Item use sound (`uncork` via `BATTLE_ITEM_SOUND` when a consumable is spent, placeholder)
+  - [x] Skill activation (`shimmeringSuccessShort` in `party-display.tsx`)
   - [x] Guard block / hit absorption SFX (`blacksmithShorter`)
-  - [x] Wildcard bomb explosion SFX (`uncork` via `BOMB_EXPLOSION_SOUND`)
+  - [x] Enemy Break (`POISE_BREAK_SOUND` → `armorShatter` — real armor-hit shatter replacing the `blacksmithShorter` placeholder)
+  - [x] Wildcard bomb explosion SFX (`BOMB_EXPLOSION_SOUND` → `bombExplosion` — real impact replacing the `uncork` placeholder)
+  - [x] Row/Column Clear sweep (`LINE_CLEAR_SOUND` → `sweepSwish` — real stereo swosh replacing the `metalSharpening` placeholder)
   - [x] Combat background music (`combatMusic`)
   - [x] Victory rating screen tally SFX (`clickCoin`, `clickChangeTab`)
-  - [ ] Rogue:
-    - [ ] Light melee attack
-    - [ ] Flurry
-    - [ ] Ranged attack (maybe)
-  - [ ] Warrior:
-    - [ ] Medium melee attack
-    - [ ] Heavy melee attack
-  - [ ] Mage:
-    - [ ] Fireball
-    - [ ] Heavier fireball
-  - [ ] Healer:
-    - [ ] Healing
-    - [ ] Heavier healing
-  - [ ] Crit
-- [ ] Ally Death Voicelines
-- [ ] Generic Enemy Death Sounds
-- [ ] Victory fanfare
-- [x] Game over sound/Defeat sound (`gameOver`)
+- [x] Ally Death Voicelines (`CLASS_DEATH_VOICES` — male/female cries shared across the party with per-hero pitch offsets: Leon/Robin male, Mira/Ivy female; wired in `party-display.tsx` via `playClassDeathVoice`)
+- [x] Generic Enemy Death Sounds (`ENEMY_DEATH_SEQUENCE` — real monster grunt `monsterDeathGrunt` replacing the `beep` spiral placeholder)
+- [x] Victory fanfare (`VICTORY_FANFARE_SOUND` — combat music cuts out and the fanfare plays on the won transition in `battle-over-modal.tsx`)
+- [x] Game over sound/Defeat sound (`gameOver` — now the trimmed `game-over-shorter.wav` — plays on defeat in `battle-over-modal.tsx` and the combat music cuts out)
+- [ ] Game over book (`magic-book.tsx`) — real per-movement sounds wired: `BOOK_CLIP_SOUNDS` (`src/constants/audio.ts`) plays one sound per clip run, keyed by clip + direction; the same assets serve the [journal](#save--load-sounds) rework:
+  - [x] Book opening (0.9s animation) — `bookOpen` (Huglex's "D&D book" creak), started 250ms before the cover moves so it peaks mid-swing; closing — `bookClose` pitched down (speed 0.9), fired 310ms into the reversed clip because the slam sits ~365ms into the file and the cover shuts at ~680ms
+  - [x] Page turn (0.65s animation, to and from the saves page) — `pageTurn` with slight speed variance, delayed 150ms to when the page lifts; reversed plays it at speed 0.9 with no delay
+  - [x] Page riffle when loading a save — `pageRiffle`, a single 0.9s recording fired once at clip start, at speed 1.1 to match the 0.8s clip. This also fixed the old per-pass ticks: they were caught up by rAF elapsed-time, so frames swallowed during the load transition never sounded (only ~1 of 4 ticks fired in practice)
+  - [x] GM quill — `quillWrite` plays once per epilogue as the menu-page line fades in (`QUILL_WRITE_SOUND` in `defeat-epilogue.tsx`)
+  - [x] Library ambience — `libraryFire` crackle loop beds the whole scene (`LIBRARY_AMBIENCE_SOUND`, music channel so the music slider governs it, fade-in at mount, stopped on unmount)
+  - [ ] **Verify sync on real hardware** — headless playtesting can't judge audio-visual sync: the close slam's `delayMs` (310ms), the open creak's (-250ms), the page turn's (150ms), and the quill's start against the line fade-in all want nudging by ear. Tunables live in `BOOK_CLIP_SOUNDS` / `QUILL_WRITE_VOLUME` / `LIBRARY_AMBIENCE_VOLUME`
+  - [ ] **Audition the quill cut** — it's a blind 2.2s cut (26–28.2s) from a 54s recording; if it reads as random scratching rather than writing, recut — denser strokes sit around 0.7, 2.2, 4.9, 8 and 9.5s in the source
+  - [ ] **DEFEAT card Continue is silent** — the only control in the whole flow without feedback: `handleContinue` in `battle-over-modal.tsx` plays nothing and `ToffecButton` has no sound of its own. Candidate: `mechanicalClick` like the book's choices, or the book open firing early since that's what the click sets in motion
 - [ ] Map:
-  - [ ] Bzzt - bad tile noise
-  - [x] Contextual menus play `mechanicalClick` at low volume
+  - [x] Bzzt - bad tile noise (`wrong` via `BAD_TILE_SOUND`, plays on wall bumps)
+  - [x] Contextual menus play `mechanicalClick` at low volume (`CONTEXT_MENU_SOUND` — menu open + action buttons in `node-interaction-menu.tsx`)
+  - [x] Minimap open/close (`clickChangeTab`)
   - [ ] Battle start sound
-  - [x] Footstep system based on terrain (`mechanicalClick`, `bottleClink`, `beep`, `clickChangeTab`)
-  - [x] Landmark / node discovery chime (`rhodesmasChime`, `clickCoin`)
-- [ ] Loot:
-  - [x] Pickups (`clickCoin`)
-  - [x] Treasure (`shimmeringSuccessShort`, `rhodesmasChime`)
-  - [ ] Open Chest (maybe 1-2 sounds)
+  - [x] Footsteps: `footstep01`–`06` pool (minus `footstep04`) via `footstep-system.ts`, per-map walk/run profile — not terrain-based
+  - [x] Landmark / node discovery chime (`NODE_DISCOVERY_SOUND` → `rhodesmasChime`, first time each node's menu opens per map visit)
+- [x] Loot:
+  - [x] Floor loot pickups (`clickCoin`)
+  - [x] Open Chest (`chest-opening-overlay.tsx`): `mechanicalClick` rattles, `rhodesmasChime` + `shimmeringSuccessShort` on open, `clickCoin` / `shimmeringSuccessShorter` per item
+- [x] Dungeon:
+  - [x] Chest event (`rhodesmasChime`)
+  - [x] Rest (`shimmeringSuccessShorter`)
+  - [x] Clear screen (`shimmeringSuccess`, then `clickChangeTab` / `clickCoin` tally)
+  - [x] Leave Dungeon (`runningUpStairs` via the `stairs-ascent` global animation)
 - [ ] Level up:
   - [x] Level up sound (`levelUp`)
-  - [ ] Bar fill sound
-  - [ ] mechanicalClick for allocation buttons
-- [x] Save / Load:
+  - [x] Bar fill sound (`EXP_FILL_TICK_SOUND` wiring in `use-exp-gain-animation` — currently disabled/`null`: redundant with the level-up jingle per playtesting; set a sound to re-audition)
+  - [x] mechanicalClick for allocation buttons (`STAT_ALLOC_CLICK_SOUND` in `useStatAllocation` — covers level-up and respec; pitch splits increase vs decrease)
+- [ ] Save / Load (journal rework — see [Save & Load Sounds](#save--load-sounds)):
   - [x] Save chime (`saveChime`)
   - [x] Load chime (`loadChime`)
 - [x] Pause Menu & Skills:
   - [x] Tab switching (`clickChangeTab`)
   - [x] Button clicks / menu navigation (`mechanicalClick`)
+  - [x] Item use from the Items tab (`shimmeringSuccessShorter`)
   - [x] Skill unlock & upgrade (`shimmeringSuccess`)
 - [x] Music & Settings:
   - [x] Start menu music (`startMenuMusic`)
   - [x] Combat music (`combatMusic`)
   - [x] Audio settings UI with Master, Music, SFX sliders and Mute toggle in Options menu
 
+## Attack Sounds
+
+Two sounds per weapon class; skills reuse them. Play them very quietly — they fire on every match and must sit under the `match` SFX and music.
+
+Match attacks are wired: `landMatchEffects` in `match3-board.tsx` plays each acting hero's class sound via `playClassActionSound` (`src/services/combat-audio.ts`), tiered light/medium/heavy by orbs cleared (tunables in `CLASS_ATTACK_SOUNDS` and `MEDIUM_ATTACK_MIN_ORBS` / `HEAVY_ATTACK_MIN_ORBS`, `src/constants/audio.ts`). Skill activations are wired too: `party-display.tsx` plays the class ultimate sound via `playClassSkillSound` (`CLASS_SKILL_SOUNDS`, with per-skill `SKILL_SOUND_OVERRIDES` for the rogue's single-target shots).
+
+- [x] Warrior — **Swords**:
+  - [x] Sword slash (match attack) — `swordHitImpact` pitch-tiered light/medium, `heavyImpactWeapon` on heavy
+  - [x] Heavy sword impact on skills (Smash, Whirlwind, Overwhelm) — `heavyImpactWeapon` via `CLASS_SKILL_SOUNDS`
+- [x] Rogue — **Bows**:
+  - [x] Bow shot: twang + swish (match attack) — `arrowSwish`; single-target skills (Aimed Shot, Shadow Strike) reuse it via `SKILL_SOUND_OVERRIDES`
+  - [x] Arrow volley (match attack) — `multiArrows` on medium/heavy matches; volley skills (Multishot, Arrow Storm) use the class default
+- [x] Mage — **Staves**:
+  - [x] Magic bolt (match attack) — `fireSpellCast`; heavy matches escalate to `treeFallsBurning`
+  - [x] Spell blast (Fireball, Chain Lightning, Meteor) — `mageSpellBlast` via `CLASS_SKILL_SOUNDS`
+- [x] Healer — **Rods**:
+  - [x] Heal chime (match heal) — `healSpell`; heavy matches escalate to `healRestore`
+  - [x] Holy burst (Heal, Light Judgment, Resurrection) — `healerHolyBurst` via `CLASS_SKILL_SOUNDS`
+- [x] Crit (`CRIT_SOUND` → `punchImpact`, plays where the damage number reads as critical — skill hits, Broken-enemy hits, damage over `CRIT_DAMAGE_THRESHOLD`)
+
+## Save & Load Sounds
+
+Journal-themed: a scribe writing down the tale. Replaces the current chimes and UI clicks in `save-load-menu.tsx` / `use-save-game.ts`. The game over book batch already in the library covers most of the raw material: `bookOpen`/`bookClose`, `pageTurn`, `pageRiffle` and one 2.2s quill cut (`quill-write.ogg` — the 54s source, freesound 507864, has many more strokes to cut for the varied save/overwrite/autosave versions below).
+
+- [ ] Open the journal view: book opening / cover thump
+- [ ] Move between slots: soft page turn (replaces `clickChangeTab`)
+- [ ] Save: quill scratching across the page, ending in a short flourish (replaces `saveChime`)
+  - [ ] Autosave: a shorter, quieter quill stroke
+- [ ] Overwrite: quill crossing out a line, then writing
+- [ ] Load: pages flipping back to a chapter (replaces `loadChime`)
+- [ ] Delete: page torn out (replaces `mechanicalClick`)
+- [ ] Close the journal view: book closing
+
 ## Existing Sound Files
 
-- `bgNoiseMiner` → `/assets/audio/bg-noise/miner.mp3`
+Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but never played.
+
+- `bgNoiseMiner` → `/assets/audio/bg-noise/miner.mp3` — _unused_
 - `bgNoiseFarmer` → `/assets/audio/bg-noise/farmer.mp3`
 - `bgNoiseForum` → `/assets/audio/bg-noise/forum.mp3`
 - `clickChangeTab` → `/assets/audio/click-change-tab.mp3`
@@ -78,35 +120,163 @@
 - `blacksmithShorter` → `/assets/audio/bg-noise/blacksmith-shorter.ogg`
 - `metalSharpening` → `/assets/audio/bg-noise/metal-sharpening.ogg`
 - `wrong` → `/assets/audio/ui/wrong.mp3`
-- `jingle` → `/assets/audio/bg-noise/jingle.ogg`
+- `jingle` → `/assets/audio/bg-noise/jingle.ogg` — _unused_
 - `beep` → `/assets/audio/ui/beep.ogg`
-- `gameOver` → `/assets/audio/ui/game-over.mp3`
+- `gameOver` → `/assets/audio/ui/game-over-shorter.wav`
 - `combatMusic` → `/assets/audio/bg-noise/combatMusic.ogg`
 - `startMenuMusic` → `/assets/audio/ui/epic-cinematic.ogg`
-- `bossFight` → `/assets/audio/ui/boss-fight.ogg`
-- `fightMusicLoop` → `/assets/audio/ui/fight-music-loop.ogg`
+- `bossFight` → `/assets/audio/ui/boss-fight.ogg` — _unused_
+- `fightMusicLoop` → `/assets/audio/ui/fight-music-loop.ogg` — _unused_
 - `levelUp` → `/assets/audio/ui/levelup.ogg`
 - `rhodesmasChime` → `/assets/audio/ui/rhodesmas-chime.mp3`
 - `saveChime` → `/assets/audio/ui/chime-saved-1.mp3`
 - `loadChime` → `/assets/audio/ui/chimes-saved.mp3`
 - `runningUpStairs` → `/assets/audio/ui/running-up-the-stairs.ogg`
+- `footstep01`–`footstep06` → `/assets/audio/footsteps/0N-footstep.ogg` — `footstep04` left out of `FOOTSTEP_SOUNDS` (too hot)
+- `swordSlashShorter` → `/assets/audio/combat/sword-slash-shorter.wav`
+- `swordSlashCombo` → `/assets/audio/combat/sword-slash-combo.wav`
+- `swordHitImpact` → `/assets/audio/combat/sword-hit-impact.wav`
+- `fireSpellCast` → `/assets/audio/combat/fire-spell-cast.wav`
+- `treeFallsBurning` → `/assets/audio/combat/tree-falls-and-burns-down.mp3`
+- `healSpell` → `/assets/audio/combat/heal-spell.wav`
+- `healRestore` → `/assets/audio/combat/heal-restore.mp3`
+- `punchImpact` → `/assets/audio/combat/punch-impact.mp3`
+- `arrowSwish` → `/assets/audio/combat/arrow-swish.mp3`
+- `multiArrows` → `/assets/audio/combat/multi-arrows.wav`
+- `heavyImpactWeapon` → `/assets/audio/combat/heavy-impact-weapon.wav`
+- `monsterDeathGrunt` → `/assets/audio/combat/monster-death-grunt.mp3`
+- `mageSpellBlast` → `/assets/audio/combat/mage-spell-blast.wav`
+- `healerHolyBurst` → `/assets/audio/combat/healer-holy-burst.wav`
+- `maleAllyDeath` → `/assets/audio/combat/male-ally-death.wav`
+- `femaleAllyDeath` → `/assets/audio/combat/female-ally-death.wav`
+- `armorShatter` → `/assets/audio/combat/armor-shatter.ogg`
+- `sweepSwish` → `/assets/audio/combat/sweep-swish.ogg`
+- `victoryFanfare` → `/assets/audio/ui/victory-fanfare.mp3`
+- `bookOpen` → `/assets/audio/book/book-open.ogg`
+- `bookClose` → `/assets/audio/book/book-close.ogg`
+- `pageTurn` → `/assets/audio/book/page-turn.ogg`
+- `pageRiffle` → `/assets/audio/book/page-riffle.ogg`
+- `quillWrite` → `/assets/audio/book/quill-write.ogg`
+- `libraryFire` → `/assets/audio/bg-noise/library-fire.ogg`
 
 ## Active Sound Hooks
 
-1. **Title / Start Screen**: Plays `startMenuMusic` on load; Start Game / Continue fires `shimmeringSuccessShort`.
+1. **Title / Start Screen**: Plays `startMenuMusic` on load; Start Game / Continue fires `shimmeringSuccessShort`; other buttons play `mechanicalClick`.
 2. **Town Hub**: Randomly plays `bgNoiseFarmer` or `bgNoiseForum` on entry; sub-location navigation uses `TOWN_SFX_VOLUME` gains.
-3. **Shops & Economy**: Buying, selling, salvaging, upgrading, and resting play `clickCoin`.
-4. **Map Exploration**: Terrain footstep system plays `mechanicalClick` (road/stone), `bottleClink` (wood), `beep` (dirt), or `clickChangeTab` (grass); landmark nodes play `rhodesmasChime`.
+3. **Shops & Economy**: Buying, selling, salvaging, upgrading, training and resting play `clickCoin`; crafting / upgrading at the Blacksmith also plays `blacksmith` + `shimmeringSuccess`. Buying consumables at the item store layers `bottleClink` over the coins; upgrading gear layers `metalSharpening`; inside the inn the `tavernWalla` crowd loops as a bed while the bard rotation plays kaazoom tavern tunes one at a time (`INN_MUSIC_TRACKS`).
+4. **Map Exploration**: `footstep-system.ts` plays the footstep pool per the map's walk/run profile; floor loot plays `clickCoin`; minimap open/close plays `clickChangeTab`; chests use the chest-opening overlay; pushing into a wall or unwalkable tile plays `wrong` at low volume (`BAD_TILE_SOUND`), throttled to `WALL_BUMP_THROTTLE_MS`. Node interaction menus click open and on action (`CONTEXT_MENU_SOUND`); the first time each node opens on a visit it chimes instead (`NODE_DISCOVERY_SOUND`).
 5. **Combat**:
    - Background music: `combatMusic` loops during battle.
    - Match-3 matches: `match` scaled with match size via `getMatchSoundVolume`.
-   - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`uncork`) on 3×3 explosions.
+   - Match hero actions: per-class attack/heal sounds tiered light/medium/heavy by orbs cleared (`CLASS_ATTACK_SOUNDS` via `playClassActionSound`).
+   - Skill activation: per-class ultimate sound via `playClassSkillSound` (`CLASS_SKILL_SOUNDS` + `SKILL_SOUND_OVERRIDES`).
+   - Consumables: `BATTLE_ITEM_SOUND` (`uncork`) when an item is actually spent.
+   - Crit accent: `CRIT_SOUND` (`punchImpact`) when a damage number reads as critical.
+   - Enemy death: `ENEMY_DEATH_SEQUENCE` plays the `monsterDeathGrunt` as an enemy's HP reaches zero,
+     after a 220ms opening delay so it clears the killing blow's own noise. Playtest read it as
+     audible but quiet: the source recording peaked ~10dB under the rest of the combat batch, so the
+     file itself was gained +9dB (now peaks -1.4dB like its peers). Playback volume is 0.28 since the combat mix pass, level with
+     the other impacts.
+   - Ally death: `CLASS_DEATH_VOICES` cries when a hero's HP reaches zero — Leon/Robin share the male
+     recording, Mira/Ivy the female one, split by per-hero pitch offsets (tunables next to the map).
+   - Defeat: the combat music cuts out and `gameOver` plays. Victory: the combat music cuts out and
+     `victoryFanfare` plays, then the rating tally clicks over its tail.
+   - Game over book: a fire-crackle loop (`LIBRARY_AMBIENCE_SOUND`) beds the library scene; the book's
+     movements play per-clip sounds from `BOOK_CLIP_SOUNDS` — open creak, close slam (pitched down,
+     delayed to the cover landing), page turn (speed 0.9 in reverse), and a single-recording riffle when
+     loading. The GM's quill (`QUILL_WRITE_SOUND`) writes the defeat line once as it fades in. Choices
+     play `mechanicalClick`, arrow-key moves play `clickChangeTab`, and loading a save plays `loadChime`.
+   - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`bombExplosion`) on 3×3 explosions.
+   - Row/Column Clear: `LINE_CLEAR_SOUND` (`sweepSwish`) ahead of the match SFX.
    - Guard meter block: `blacksmithShorter` on incoming damage mitigation.
-   - Battle items: `shimmeringSuccessShorter` on item use.
+   - Enemy Break: `POISE_BREAK_SOUND` (`armorShatter`).
    - Victory rating: Star reveal and loot bonus tally play `clickChangeTab` and `clickCoin`.
-   - Defeat: `gameOver` on party defeat.
-6. **Progression & Skills**: Level-up screen transition plays `levelUp`; purchasing active/passive skills plays `shimmeringSuccess`.
-7. **Save & Load**: Saving progress plays `saveChime`; loading a save file plays `loadChime`.
-8. **Pause Menu & Modals**: Tab switching plays `clickChangeTab`; menu selections and dialog buttons play `mechanicalClick`.
+6. **Progression & Skills**: Level-up screen transition plays `levelUp`; purchasing active/passive skills plays `shimmeringSuccess`. On the allocation screen each point placed or withdrawn clicks (`STAT_ALLOC_CLICK_SOUND`, brighter up, duller down); the EXP fill tick train is wired but disabled (`EXP_FILL_TICK_SOUND` is `null` — redundant with the level-up jingle).
+7. **Save & Load**: Saving progress plays `saveChime` (quieter for autosave); loading a save file plays `loadChime`.
+8. **Pause Menu & Modals**: Tab switching and cursor moves play `clickChangeTab`; menu selections and dialog buttons play `mechanicalClick`.
 9. **Dialogue**: Advancing dialogue lines plays `mechanicalClick`.
-10. **Dungeon**: Leave Dungeon (after confirming) plays `runningUpStairs` through the `stairs-ascent` global animation before returning to the previous view.
+10. **Dungeon**: Chest events play `rhodesmasChime`; resting plays `shimmeringSuccessShorter`; the clear screen plays `shimmeringSuccess` plus a tally; Leave Dungeon plays `runningUpStairs` through the `stairs-ascent` global animation.
+
+## Mix targets
+
+Recordings are mastered at very different levels, so set volumes by measured loudness, not by copying a neighbour's number. Targets are the loudest 400ms (LUFS momentary max) at the in-game volume with sliders at the default 80%:
+
+- **Combat music**: -24
+- **Normal match attacks**: light -28, medium -27, heavy -25
+- **Ultimates**: -23
+- **Bomb, enemy Break**: -24
+- **Crit**: -28. It plays once per enemy hit, so `getStackedVolume` (`src/lib/sound-mix.ts`) lowers each copy
+- **Enemy deaths**: -26
+- **Hero deaths**: -31 for the male cry. The female one is a single sharp burst that this measure understates, so it is matched to the male cry on its loudest 50ms instead
+- **Victory fanfare**: -22; **defeat**: -25
+- **Save, load and chest chimes**: -18
+- **Game over book movements**: -31 to -34
+
+## Infra notes (lifecycle fixes, v4.0)
+
+- `startMusic` is idempotent per track (stops any running instance first) and `stopMusic` bumps a
+  per-alias generation counter so a `play()` promise resolving after the stop kills its instance
+  instead of leaking a loop — this was combat music echoing in battle and persisting onto the overworld.
+- The match-resolution timeout in `match3-board.tsx` is tracked and cleared on unmount, so a battle
+  left mid-resolution can't fire its SFX into dead views.
+- `visibilitychange` recovery in `sound-service.ts`: pixi-sound 6.0.1 auto-pauses on window blur but
+  never resumes the real AudioContext when the browser suspends it in the background — the listener
+  forces context resume + unpause when the tab returns. **Pending: evaluate upgrading to pixi-sound
+  6.1.0**, which fixes this properly upstream but ships behavior changes in pause/blur handling that
+  need their own playtest.
+
+## Wanted Assets (shopping list for new audio)
+
+Specs per pending sound, for hunting on freesound.org or similar. Prefer **CC0** (or CC-BY, which needs a line in `src/components/licenses/audio-licenses.tsx` — every file there is already attributed this way). Short one-shots can ship as WAV/MP3 directly (the `combat/` batch does); **Ogg Vorbis** is the compressed target for anything large, and WAVs can be converted with `npm run assets:audio-write` (`scripts/convert-audio.mjs`). One-shots should be short (0.2–1.5s) and dry (no long reverb tail) so pitch-shifting with `baseSpeed` stays usable.
+
+Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior sword impact + heavy weapon impact, mage fire cast + burning-tree escalation, healer spell + restoration, crit punch.
+
+### Combat — class attacks
+
+| Need | What to look for | Search terms |
+| --- | --- | --- |
+| ~~Rogue bow shot~~ — covered by `arrowSwish` | (kept for reference) | — |
+| ~~Rogue arrow volley~~ — covered by `multiArrows` | (kept for reference) | — |
+| ~~Warrior heavy impact~~ — covered by `heavyImpactWeapon` | (kept for reference) | — |
+| ~~Mage spell blast~~ — covered by `mageSpellBlast` | (kept for reference) | — |
+| ~~Healer holy burst~~ — covered by `healerHolyBurst` | (kept for reference) | — |
+| ~~Crit~~ — covered by `punchImpact` | (kept for reference) | — |
+| ~~Enemy death~~ — covered by `monsterDeathGrunt` | (kept for reference — wired as `ENEMY_DEATH_SEQUENCE`) | — |
+| ~~Ally death voicelines~~ — covered by `maleAllyDeath` / `femaleAllyDeath` | (kept for reference — extras welcome: more variety per gender would reduce repetition) | — |
+| ~~Victory fanfare~~ — covered by `victoryFanfare` | (kept for reference) | — |
+
+### Map
+
+| Need | What to look for | Search terms |
+| --- | --- | --- |
+| Battle start | Dramatic encounter sting — drum hit, sword draw, or short swoosh, 0.5–1.5s | "battle start sting", "encounter sound rpg", "sword draw shing", "war drum hit" |
+
+### Level up
+
+| Need | What to look for | Search terms |
+| --- | --- | --- |
+| Bar fill | Short neutral tick/blip that can repeat rapidly without grating (used as a fast tick train while the EXP bar fills), or a rising charge tone | "ui tick short", "exp fill blip", "charge up rising tone", "power up charge" |
+
+### Town — Inn
+
+| Need | What to look for | Search terms |
+| --- | --- | --- |
+| ~~Tavern noise~~ | sourced: `outdoors-walla` by freesound_community (Pixabay 20463) — 35s mid-section +10dB, loops as the bed | — |
+| ~~Tavern music~~ | sourced: three kaazoom cuts (Pixabay 616104 / 616108 / 620394, complete mp3 versions) — rotated like a bard's repertoire rather than looped, since short songs can't loop seamlessly; a true seamless-looping jig would still be an upgrade | — |
+
+### Save & Load (journal) and game over book
+
+| Need | What to look for | Search terms |
+| --- | --- | --- |
+| ~~Book open/close~~ — covered by `bookOpen`/`bookClose` | (kept for reference; close is a cut of johnvand 450139's slam segment) | — |
+| ~~Page turn~~ — covered by `pageTurn` | (kept for reference) | — |
+| ~~Page riffle~~ — covered by `pageRiffle` | (kept for reference) | — |
+| ~~Quill writing~~ — covered by `quillWrite` for the game over line | the journal rework still wants more varied strokes, cuttable from the same 54s source (freesound 507864) | — |
+| ~~Library/study fire crackle~~ — covered by `libraryFire` | (kept for reference; would also fit the journal) | — |
+| Page tear | Single page torn out, not too violent | "page tear", "paper rip single", "tear out page" |
+
+### Unused files already in the library (free candidates before hunting)
+
+- `save-magic.mp3` — in `public/assets/audio/ui/` but **not even registered** in `soundFiles`. Name suggests save-game magic, but nothing uses it; audition it for mage/healer spells.
+- `jingle.ogg` — registered as `jingle`, never played. RPG item jingle; candidate for victory fanfare or inn.
+- `boss-fight.ogg` / `fight-music-loop.ogg` — registered, never played. Full music tracks: candidates for boss-battle music or alternate combat music, not stings.

@@ -148,3 +148,6 @@ export const MAP_NODE_TYPE_LABELS: Record<MapNodeType, string> = {
 
 /** Node types that travel to another map. */
 export const MAP_EXIT_NODE_TYPES: readonly MapNodeType[] = ['NextMap', 'PreviousMap'];
+
+/** How long the node menu takes to pop out; keep in step with `.nim--leaving` in node-interaction-menu.css. */
+export const NODE_MENU_CLOSE_MS = 180;

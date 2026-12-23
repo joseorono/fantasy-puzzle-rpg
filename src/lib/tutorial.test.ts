@@ -6,6 +6,9 @@ import { buildWalkableMask, isMaskWalkable } from './tilemap-collision';
 import { findFloorLootAt, findNodeAt, getNodePositions } from './map-content';
 import { floodOpenTiles, getUnbeatenGateTiles } from './map-gates';
 import { FOE_DEFAULT_TUNABLES } from '~/constants/foe';
+import { INITIAL_PARTY } from '~/constants/party';
+import { DIALOGUE_CHARACTERS } from '~/constants/dialogue/characters';
+import type { DialogueCharacterId } from '~/types/dialogue';
 
 const FORGE = MAP_REGISTRY['map-00-apprentice-forge'];
 
@@ -32,17 +35,39 @@ describe('tutorial topics', () => {
   );
 });
 
-describe('buildTutorialScene', () => {
-  const scene = buildTutorialScene('tutorial-test', ['skills', 'enemies']);
+describe('dialogue characters', () => {
+  it('names each party member as the party does', () => {
+    for (const member of INITIAL_PARTY) {
+      expect(DIALOGUE_CHARACTERS[member.id as DialogueCharacterId]?.name, member.id).toBe(member.name);
+    }
+  });
 
-  it('narrates every line of every topic, in order', () => {
+  it('gives every tutorial teacher a portrait', () => {
+    for (const topic of Object.values(TUTORIAL_TOPICS)) {
+      expect(DIALOGUE_CHARACTERS[topic.teacher].portrait, topic.id).toBeDefined();
+    }
+  });
+});
+
+describe('buildTutorialScene', () => {
+  const scene = buildTutorialScene('tutorial-test', ['skills', 'enemies'], {
+    intro: [{ speakerId: 'gm', text: 'Intro.' }],
+    outro: [{ speakerId: 'mage', text: 'Outro.' }],
+  });
+
+  it('has each teacher speak their topic, between the intro and the outro', () => {
     expect(scene.id).toBe('tutorial-test');
-    expect(scene.lines.map((line) => line.text)).toEqual([
-      ...TUTORIAL_TOPICS.skills.lines,
-      ...TUTORIAL_TOPICS.enemies.lines,
+    expect(scene.lines.map((line) => [line.speakerId, line.text])).toEqual([
+      ['gm', 'Intro.'],
+      ...TUTORIAL_TOPICS.skills.lines.map((text) => [TUTORIAL_TOPICS.skills.teacher, text]),
+      ...TUTORIAL_TOPICS.enemies.lines.map((text) => [TUTORIAL_TOPICS.enemies.teacher, text]),
+      ['mage', 'Outro.'],
     ]);
-    expect(scene.lines.every((line) => line.speakerId === 'narrator')).toBe(true);
-    expect(scene.characters.map((character) => character.id)).toEqual(['narrator']);
+  });
+
+  it('casts every speaker once, in first-spoken order', () => {
+    const speakers = [...new Set(scene.lines.map((line) => line.speakerId))];
+    expect(scene.characters.map((character) => character.id)).toEqual(speakers);
   });
 
   it('gives every line a unique id', () => {
