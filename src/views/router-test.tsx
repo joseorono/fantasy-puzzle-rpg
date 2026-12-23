@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useSetAtom } from 'jotai';
 import { useRouterActions, useRouterState, useParty } from '~/stores/game-store';
 import { setupBattleAtom } from '~/stores/battle-atoms';
@@ -21,6 +22,8 @@ import {
   SWAMP_FROG,
 } from '~/constants/enemies/world-00';
 import { ALL_MAPS } from '~/constants/maps';
+import { useSaveGameActions } from '~/hooks/use-save-game';
+import { DefeatEpilogue } from '~/components/battle/defeat-epilogue';
 import { createLootTable } from '~/types/loot';
 import { cn } from '~/lib/utils';
 import type { EnemyData } from '~/types/rpg-elements';
@@ -191,6 +194,8 @@ export default function RouterTestView() {
   const router = useRouterState();
   const party = useParty();
   const setupBattle = useSetAtom(setupBattleAtom);
+  const { loadSlot } = useSaveGameActions();
+  const [isGameOverShown, setIsGameOverShown] = useState(false);
   const { goToTownHub, goToBattleDemo, goToMap, goToDialogueDemo, goToBattleRewards, goToDebug, goBack } =
     useRouterActions();
 
@@ -248,6 +253,14 @@ export default function RouterTestView() {
           }
         >
           Battle Rewards
+        </button>
+
+        <button
+          className="rounded bg-red-700 px-3 py-2 text-white transition-colors hover:bg-red-800"
+          title="Opens the game over book without a fight. Main Menu comes back here; picking a save really loads it."
+          onClick={() => setIsGameOverShown(true)}
+        >
+          Game Over Book
         </button>
 
         <button
@@ -336,6 +349,16 @@ export default function RouterTestView() {
           ))}
         </div>
       </div>
+
+      {isGameOverShown && (
+        <DefeatEpilogue
+          setting="map"
+          onLoadSlot={(slotId) => {
+            if (!loadSlot(slotId)) setIsGameOverShown(false);
+          }}
+          onMainMenu={() => setIsGameOverShown(false)}
+        />
+      )}
     </div>
   );
 }
