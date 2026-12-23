@@ -6,7 +6,7 @@
     - [ ] Blacksmith:
       - [x] Hammer clang on craft / upgrade (`blacksmith` + `shimmeringSuccess` in `crafting-success-overlay.tsx`)
       - [x] Sharpening (`metalSharpening` via `UPGRADE_SHARPEN_SOUND` on gear upgrade)
-    - [x] Inn (tavern noise + music) — `INN_AMBIENCE_SOUND` → `tavernWalla` looped as a bed while inside, plus the bard rotation: `INN_MUSIC_TRACKS` (three kaazoom tunes) plays one song at a time with random walla-only gaps (`INN_MUSIC_GAP_MIN/MAX_MS`) via `soundService.startMusicRotation` — the cuts end mid-phrase and can't loop, so they rotate like a repertoire. Tune by ear: `INN_AMBIENCE_VOLUME` 0.15 and `INN_MUSIC_VOLUME` 0.2. The tracks use the complete mp3 cuts (the wav downloads were truncated mid-phrase) and end on their natural decays, with only the sub-`-45dB` tails trimmed
+    - [x] Inn (tavern noise + music) — `INN_AMBIENCE_SOUND` → `tavernWalla` looped as a bed while inside, plus the bard rotation: `INN_MUSIC_TRACKS` (three kaazoom tunes) plays one song at a time with random walla-only gaps (`INN_MUSIC_GAP_MIN/MAX_MS`) via `soundService.startMusicRotation` — short songs can't hard-loop without jarring restarts, so they rotate like a repertoire instead. Tune by ear: `INN_AMBIENCE_VOLUME` 0.15 and `INN_MUSIC_VOLUME` 0.2. The tracks use the complete mp3 cuts (the wav downloads were truncated mid-phrase) and end on their natural decays, with only the sub-`-45dB` tails trimmed
     - [x] Item Store (bottle clink, uncork) — `bottleClink` via `ITEM_BUY_CLINK_SOUND` layered over the coin click on buy
 - [x] Dialogue:
   - [x] Dialogue text advance SFX (`mechanicalClick`)
