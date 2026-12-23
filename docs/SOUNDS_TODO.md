@@ -220,11 +220,8 @@ Recordings are mastered at very different levels, so set volumes by measured lou
   instead of leaking a loop — this was combat music echoing in battle and persisting onto the overworld.
 - The match-resolution timeout in `match3-board.tsx` is tracked and cleared on unmount, so a battle
   left mid-resolution can't fire its SFX into dead views.
-- `visibilitychange` recovery in `sound-service.ts`: pixi-sound 6.0.1 auto-pauses on window blur but
-  never resumes the real AudioContext when the browser suspends it in the background — the listener
-  forces context resume + unpause when the tab returns. **Pending: evaluate upgrading to pixi-sound
-  6.1.0**, which fixes this properly upstream but ships behavior changes in pause/blur handling that
-  need their own playtest.
+- Returning to the tab is handled by `@pixi/sound` itself (we are on 6.2.0), on focus and on the next tap. The
+  `visibilitychange` workaround that 6.0.1 needed is gone.
 
 ## Wanted Assets (shopping list for new audio)
 
