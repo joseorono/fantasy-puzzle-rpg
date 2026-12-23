@@ -158,9 +158,9 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
    - Consumables: `BATTLE_ITEM_SOUND` (`uncork`) when an item is actually spent.
    - Crit accent: `CRIT_SOUND` (`punchImpact`) when a damage number reads as critical.
    - Enemy death: `ENEMY_DEATH_SEQUENCE` plays the `monsterDeathGrunt` as an enemy's HP reaches zero,
-     after a 220ms opening delay so it clears the killing blow's own noise. The real grunt replaces
-     the `beep` spiral the v4.0 playtest found imperceptible — **re-playtest to confirm it reads in
-     the mix** (volume is the tunable if it's still buried).
+     after a 220ms opening delay so it clears the killing blow's own noise. Playtest read it as
+     audible but quiet: the source recording peaked ~10dB under the rest of the combat batch, so the
+     file itself was gained +9dB (now peaks -1.4dB like its peers — playback volume stays 0.7).
    - Ally death: `CLASS_DEATH_VOICES` cries when a hero's HP reaches zero — Leon/Robin share the male
      recording, Mira/Ivy the female one, split by per-hero pitch offsets (tunables next to the map).
    - Defeat: the combat music cuts out and `gameOver` plays. Victory: the combat music cuts out and
@@ -205,7 +205,7 @@ Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior s
 | ~~Mage spell blast~~ — covered by `mageSpellBlast` | (kept for reference) | — |
 | ~~Healer holy burst~~ — covered by `healerHolyBurst` | (kept for reference) | — |
 | ~~Crit~~ — covered by `punchImpact` | (kept for reference) | — |
-| ~~Enemy death~~ — covered by `monsterDeathGrunt` | (kept for reference — wired as `ENEMY_DEATH_SEQUENCE`, needs playtest verification that it's audible in the mix) | — |
+| ~~Enemy death~~ — covered by `monsterDeathGrunt` | (kept for reference — wired as `ENEMY_DEATH_SEQUENCE`) | — |
 | ~~Ally death voicelines~~ — covered by `maleAllyDeath` / `femaleAllyDeath` | (kept for reference — extras welcome: more variety per gender would reduce repetition) | — |
 | ~~Victory fanfare~~ — covered by `victoryFanfare` | (kept for reference) | — |
 
