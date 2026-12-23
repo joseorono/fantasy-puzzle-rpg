@@ -18,7 +18,7 @@
   - [x] Skill activation (`shimmeringSuccessShort` in `party-display.tsx`)
   - [x] Guard block / hit absorption SFX (`blacksmithShorter`)
   - [x] Enemy Break (`POISE_BREAK_SOUND` → `armorShatter` — real armor-hit shatter replacing the `blacksmithShorter` placeholder)
-  - [x] Wildcard bomb explosion SFX (`BOMB_EXPLOSION_SOUND` → `uncork`, placeholder)
+  - [x] Wildcard bomb explosion SFX (`BOMB_EXPLOSION_SOUND` → `bombExplosion` — real impact replacing the `uncork` placeholder)
   - [x] Row/Column Clear sweep (`LINE_CLEAR_SOUND` → `sweepSwish` — real stereo swosh replacing the `metalSharpening` placeholder)
   - [x] Combat background music (`combatMusic`)
   - [x] Victory rating screen tally SFX (`clickCoin`, `clickChangeTab`)
@@ -165,7 +165,7 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
      recording, Mira/Ivy the female one, split by per-hero pitch offsets (tunables next to the map).
    - Defeat: the combat music cuts out and `gameOver` plays. Victory: the combat music cuts out and
      `victoryFanfare` plays, then the rating tally clicks over its tail.
-   - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`uncork`) on 3×3 explosions.
+   - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`bombExplosion`) on 3×3 explosions.
    - Row/Column Clear: `LINE_CLEAR_SOUND` (`sweepSwish`) ahead of the match SFX.
    - Guard meter block: `blacksmithShorter` on incoming damage mitigation.
    - Enemy Break: `POISE_BREAK_SOUND` (`armorShatter`).

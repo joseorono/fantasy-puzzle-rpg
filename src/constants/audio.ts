@@ -54,6 +54,7 @@ export enum SoundNames {
   femaleAllyDeath = 'femaleAllyDeath',
   armorShatter = 'armorShatter',
   sweepSwish = 'sweepSwish',
+  bombExplosion = 'bombExplosion',
   tavernWalla = 'tavernWalla',
   tavernEmbersShort = 'tavernEmbersShort',
   tavernEmbersLong = 'tavernEmbersLong',
@@ -119,6 +120,7 @@ export const soundFiles = {
   [SoundNames.femaleAllyDeath]: '/assets/audio/combat/female-ally-death.wav',
   [SoundNames.armorShatter]: '/assets/audio/combat/armor-shatter.ogg',
   [SoundNames.sweepSwish]: '/assets/audio/combat/sweep-swish.ogg',
+  [SoundNames.bombExplosion]: '/assets/audio/combat/bomb-explosion.ogg',
   [SoundNames.tavernWalla]: '/assets/audio/town/tavern-walla.ogg',
   [SoundNames.tavernEmbersShort]: '/assets/audio/town/tavern-embers-short.ogg',
   [SoundNames.tavernEmbersLong]: '/assets/audio/town/tavern-embers-long.ogg',
@@ -162,9 +164,10 @@ export const MAX_MATCH_SOUND_VOLUME = 1;
 
 /**
  * Sound played when wildcard bomb orbs explode. Set to `null` to disable.
- * Temporary: reuses the uncork SFX until a dedicated explosion sound exists.
+ * `bomb-explosion.ogg` is Finnegan Cramer's impact (Pixabay 152508), attenuated 1.5dB
+ * off its clipped-at-zero master. Replacing the `uncork` placeholder.
  */
-export const BOMB_EXPLOSION_SOUND: SoundNames | null = SoundNames.uncork;
+export const BOMB_EXPLOSION_SOUND: SoundNames | null = SoundNames.bombExplosion;
 
 /**
  * Sound played when an enemy Breaks (poise emptied, attack cancelled). Set to `null` to disable.

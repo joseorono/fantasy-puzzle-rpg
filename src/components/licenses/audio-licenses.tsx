@@ -287,6 +287,13 @@ export default function AudioLicensesDialogContent() {
         </p>
 
         <p>
+          Impact (bombExplosion) by Finnegan Cramer — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/finntastico-33933679/">
+            https://pixabay.com/users/finntastico-33933679/
+          </a>
+        </p>
+
+        <p>
           Outdoors walla (tavernWalla) by freesound_community — License: Pixabay Content License&nbsp;
           <a href="https://pixabay.com/users/freesound_community-46691455/">
             https://pixabay.com/users/freesound_community-46691455/
