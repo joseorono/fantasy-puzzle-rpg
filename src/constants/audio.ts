@@ -291,14 +291,14 @@ export const SKILL_SOUND_OVERRIDES: Record<string, AttackSoundSpec> = {
  * Voice cried when a party member falls in battle. Two recordings cover four heroes —
  * Leon and Robin share the male cry, Mira and Ivy the female one — so a small fixed pitch
  * offset per hero keeps their deaths distinct: Robin reads younger than Leon, Mira brighter
- * than Ivy. First-pass tuning on the offsets. The female recording is ~12 dB quieter than the
- * male one, hence the gap in volume.
+ * than Ivy. First-pass tuning on the offsets. Volumes match the two recordings on their
+ * loudest 50ms: the female cry is one sharp burst, so longer averages make it look too quiet.
  */
 export const CLASS_DEATH_VOICES: Record<CharacterClass, AttackSoundSpec> = {
-  warrior: { sound: SoundNames.maleAllyDeath, volume: 0.27, speed: 0.95 },
-  rogue: { sound: SoundNames.maleAllyDeath, volume: 0.27, speed: 1.08 },
-  mage: { sound: SoundNames.femaleAllyDeath, volume: 1, speed: 1.05 },
-  healer: { sound: SoundNames.femaleAllyDeath, volume: 1, speed: 0.95 },
+  warrior: { sound: SoundNames.maleAllyDeath, volume: 0.15, speed: 0.95 },
+  rogue: { sound: SoundNames.maleAllyDeath, volume: 0.15, speed: 1.08 },
+  mage: { sound: SoundNames.femaleAllyDeath, volume: 0.33, speed: 1.05 },
+  healer: { sound: SoundNames.femaleAllyDeath, volume: 0.33, speed: 0.95 },
 };
 
 // ─── Battle outcomes ────────────────────────────────────────────────────────
