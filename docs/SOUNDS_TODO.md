@@ -20,7 +20,8 @@
   - [x] Enemy Break (`POISE_BREAK_SOUND` → `armorShatter` — real armor-hit shatter replacing the `blacksmithShorter` placeholder)
   - [x] Wildcard bomb explosion SFX (`BOMB_EXPLOSION_SOUND` → `bombExplosion` — real impact replacing the `uncork` placeholder)
   - [x] Row/Column Clear sweep (`LINE_CLEAR_SOUND` → `sweepSwish` — real stereo swosh replacing the `metalSharpening` placeholder)
-  - [x] Combat background music (`combatMusic`)
+  - [x] Combat background music (`BATTLE_MUSIC.standard` → `combatMusic`)
+  - [x] Boss music (`BATTLE_MUSIC.boss` → `bossFight`) — map Boss nodes and dungeon boss floors; FOEs, elite ones included, keep the standard track
   - [x] Victory rating screen tally SFX (`clickCoin`, `clickChangeTab`)
 - [x] Ally Death Voicelines (`CLASS_DEATH_VOICES` — male/female cries shared across the party with per-hero pitch offsets: Leon/Robin male, Mira/Ivy female; wired in `party-display.tsx` via `playClassDeathVoice`)
 - [x] Generic Enemy Death Sounds (`ENEMY_DEATH_SEQUENCE` — real monster grunt `monsterDeathGrunt` replacing the `beep` spiral placeholder)
@@ -125,7 +126,7 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 - `gameOver` → `/assets/audio/ui/game-over-shorter.wav`
 - `combatMusic` → `/assets/audio/bg-noise/combatMusic.ogg`
 - `startMenuMusic` → `/assets/audio/ui/epic-cinematic.ogg`
-- `bossFight` → `/assets/audio/ui/boss-fight.ogg` — _unused_
+- `bossFight` → `/assets/audio/ui/boss-fight.ogg`
 - `fightMusicLoop` → `/assets/audio/ui/fight-music-loop.ogg` — _unused_
 - `levelUp` → `/assets/audio/ui/levelup.ogg`
 - `rhodesmasChime` → `/assets/audio/ui/rhodesmas-chime.mp3`
@@ -166,7 +167,7 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 3. **Shops & Economy**: Buying, selling, salvaging, upgrading, training and resting play `clickCoin`; crafting / upgrading at the Blacksmith also plays `blacksmith` + `shimmeringSuccess`. Buying consumables at the item store layers `bottleClink` over the coins; upgrading gear layers `metalSharpening`; inside the inn the `tavernWalla` crowd loops as a bed while the bard rotation plays kaazoom tavern tunes one at a time (`INN_MUSIC_TRACKS`).
 4. **Map Exploration**: `footstep-system.ts` plays the footstep pool per the map's walk/run profile; floor loot plays `clickCoin`; minimap open/close plays `clickChangeTab`; chests use the chest-opening overlay; pushing into a wall or unwalkable tile plays `wrong` at low volume (`BAD_TILE_SOUND`), throttled to `WALL_BUMP_THROTTLE_MS`. Node interaction menus click open and on action (`CONTEXT_MENU_SOUND`); the first time each node opens on a visit it chimes instead (`NODE_DISCOVERY_SOUND`).
 5. **Combat**:
-   - Background music: `combatMusic` loops during battle.
+   - Background music: `combatMusic` loops during battle, `bossFight` against level bosses (`BATTLE_MUSIC`).
    - Match-3 matches: `match` scaled with match size via `getMatchSoundVolume`.
    - Match hero actions: per-class attack/heal sounds tiered light/medium/heavy by orbs cleared (`CLASS_ATTACK_SOUNDS` via `playClassActionSound`).
    - Skill activation: per-class ultimate sound via `playClassSkillSound` (`CLASS_SKILL_SOUNDS` + `SKILL_SOUND_OVERRIDES`).
@@ -201,7 +202,7 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 
 Recordings are mastered at very different levels, so set volumes by measured loudness, not by copying a neighbour's number. Targets are the loudest 400ms (LUFS momentary max) at the in-game volume with sliders at the default 80%:
 
-- **Combat music**: -24
+- **Combat music**: -24; **boss music**: -25. It is denser, so it still sounds slightly louder
 - **Normal match attacks**: light -28, medium -27, heavy -25
 - **Ultimates**: -23
 - **Bomb, enemy Break**: -24
@@ -279,4 +280,4 @@ Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior s
 
 - `save-magic.mp3` — in `public/assets/audio/ui/` but **not even registered** in `soundFiles`. Name suggests save-game magic, but nothing uses it; audition it for mage/healer spells.
 - `jingle.ogg` — registered as `jingle`, never played. RPG item jingle; candidate for victory fanfare or inn.
-- `boss-fight.ogg` / `fight-music-loop.ogg` — registered, never played. Full music tracks: candidates for boss-battle music or alternate combat music, not stings.
+- `fight-music-loop.ogg` — registered, never played. A full music track: candidate for alternate combat music, not a sting.
