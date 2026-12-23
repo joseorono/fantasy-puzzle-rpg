@@ -286,6 +286,29 @@ export default function AudioLicensesDialogContent() {
           </a>
         </p>
 
+        <p>
+          Outdoors walla (tavernWalla) by freesound_community — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/freesound_community-46691455/">
+            https://pixabay.com/users/freesound_community-46691455/
+          </a>
+        </p>
+
+        <p>
+          Embers on the Flagstone — stinger (tavernEmbersShort) by Paul Winter — License: Pixabay Content
+          License&nbsp;
+          <a href="https://pixabay.com/users/kaazoom-448850/">https://pixabay.com/users/kaazoom-448850/</a>
+        </p>
+
+        <p>
+          Embers on the Flagstone — 30 sec edit (tavernEmbersLong) by Paul Winter — License: Pixabay Content
+          License&nbsp;
+          <a href="https://pixabay.com/users/kaazoom-448850/">https://pixabay.com/users/kaazoom-448850/</a>
+        </p>
+
+        <p>
+          By the Rafters Glow — stinger (tavernRafters) by Paul Winter — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/kaazoom-448850/">https://pixabay.com/users/kaazoom-448850/</a>
+        </p>
       </div>
     </>
   );

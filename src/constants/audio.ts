@@ -54,6 +54,10 @@ export enum SoundNames {
   femaleAllyDeath = 'femaleAllyDeath',
   armorShatter = 'armorShatter',
   sweepSwish = 'sweepSwish',
+  tavernWalla = 'tavernWalla',
+  tavernEmbersShort = 'tavernEmbersShort',
+  tavernEmbersLong = 'tavernEmbersLong',
+  tavernRafters = 'tavernRafters',
 }
 
 /**
@@ -115,6 +119,10 @@ export const soundFiles = {
   [SoundNames.femaleAllyDeath]: '/assets/audio/combat/female-ally-death.wav',
   [SoundNames.armorShatter]: '/assets/audio/combat/armor-shatter.ogg',
   [SoundNames.sweepSwish]: '/assets/audio/combat/sweep-swish.ogg',
+  [SoundNames.tavernWalla]: '/assets/audio/town/tavern-walla.ogg',
+  [SoundNames.tavernEmbersShort]: '/assets/audio/town/tavern-embers-short.ogg',
+  [SoundNames.tavernEmbersLong]: '/assets/audio/town/tavern-embers-long.ogg',
+  [SoundNames.tavernRafters]: '/assets/audio/town/tavern-rafters.ogg',
 };
 
 /** Map footstep sample pool. `footstep04` is left out: it is ~5 dB hotter than the rest. */
@@ -362,11 +370,28 @@ export const EXP_FILL_TICK_SPEED_END = 1.5;
 // ─── Town ───────────────────────────────────────────────────────────────────
 
 /**
- * Crowd murmur played once when entering the inn — the `forum` ambience doubling as a
- * tavern walla until a dedicated recording exists. Set to `null` to disable.
+ * Tavern crowd walla looped while inside the inn — a dedicated recording now, replacing the
+ * `forum` one-shot stand-in (which still serves the town hub ambience pool). Runs on the
+ * music channel like the defeat-epilogue fire bed, so the music slider governs it.
+ * Set to `null` to disable.
  */
-export const INN_AMBIENCE_SOUND: SoundNames | null = SoundNames.bgNoiseForum;
-export const INN_AMBIENCE_VOLUME = 0.12;
+export const INN_AMBIENCE_SOUND: SoundNames | null = SoundNames.tavernWalla;
+export const INN_AMBIENCE_VOLUME = 0.15;
+
+/**
+ * The inn's bard rotation: while inside, one tune at a time plays from this pool, followed
+ * by a random walla-only gap before the next — the kaazoom cuts end mid-phrase and can't
+ * loop seamlessly on their own, so they rotate like a bard working through a repertoire
+ * instead. Every entry into the inn starts on a random tune. Empty list disables the music.
+ */
+export const INN_MUSIC_TRACKS = [
+  SoundNames.tavernEmbersLong,
+  SoundNames.tavernRafters,
+  SoundNames.tavernEmbersShort,
+] as const;
+export const INN_MUSIC_VOLUME = 0.3;
+export const INN_MUSIC_GAP_MIN_MS = 2000;
+export const INN_MUSIC_GAP_MAX_MS = 4500;
 
 /**
  * Bottle clink layered over the coin click when buying consumables at the item store.

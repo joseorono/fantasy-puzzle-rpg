@@ -6,7 +6,16 @@ import { useResources, useResourcesActions } from '~/stores/game-store';
 import { createResources } from '~/lib/resources';
 import { chunk, cn } from '~/lib/utils';
 import { soundService } from '~/services/sound-service';
-import { SoundNames, TOWN_SFX_VOLUME, INN_AMBIENCE_SOUND, INN_AMBIENCE_VOLUME } from '~/constants/audio';
+import {
+  SoundNames,
+  TOWN_SFX_VOLUME,
+  INN_AMBIENCE_SOUND,
+  INN_AMBIENCE_VOLUME,
+  INN_MUSIC_TRACKS,
+  INN_MUSIC_VOLUME,
+  INN_MUSIC_GAP_MIN_MS,
+  INN_MUSIC_GAP_MAX_MS,
+} from '~/constants/audio';
 import { ToffecButton } from '~/components/ui-custom/toffec-button';
 import { KeyHintPill } from '~/components/ui-custom/key-hint-pill';
 import { FrostyRpgIcon } from '~/components/sprite-icons/frost-icons';
@@ -43,9 +52,20 @@ export default function Inn({
   const resourcesActions = useResourcesActions();
   const resources = useResources();
 
-  // Tavern walla on entry (one-shot murmur, not a loop — the crowd beds in and fades).
+  // Tavern soundscape while inside: the crowd walla loops as a bed on the music channel,
+  // and the bard works through the tune rotation with walla-only gaps between songs.
   useEffect(() => {
-    if (INN_AMBIENCE_SOUND) soundService.playSound(INN_AMBIENCE_SOUND, INN_AMBIENCE_VOLUME);
+    if (INN_AMBIENCE_SOUND) {
+      soundService.startMusic(INN_AMBIENCE_SOUND, INN_AMBIENCE_VOLUME, { fadeIn: true, fadeInDurationMs: 2000 });
+    }
+    soundService.startMusicRotation(INN_MUSIC_TRACKS, INN_MUSIC_VOLUME, {
+      gapMinMs: INN_MUSIC_GAP_MIN_MS,
+      gapMaxMs: INN_MUSIC_GAP_MAX_MS,
+    });
+    return () => {
+      if (INN_AMBIENCE_SOUND) soundService.stopMusic(INN_AMBIENCE_SOUND);
+      soundService.stopMusicRotation();
+    };
   }, []);
 
   // Healing a single member scales with how hurt they are: a full-price heal

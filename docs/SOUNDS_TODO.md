@@ -6,7 +6,7 @@
     - [ ] Blacksmith:
       - [x] Hammer clang on craft / upgrade (`blacksmith` + `shimmeringSuccess` in `crafting-success-overlay.tsx`)
       - [x] Sharpening (`metalSharpening` via `UPGRADE_SHARPEN_SOUND` on gear upgrade)
-    - [ ] Inn (tavern noise + music) — noise interim wired: `INN_AMBIENCE_SOUND` → `bgNoiseForum` walla on entry; still needs a real tavern crowd + music loop
+    - [x] Inn (tavern noise + music) — `INN_AMBIENCE_SOUND` → `tavernWalla` looped as a bed while inside, plus the bard rotation: `INN_MUSIC_TRACKS` (three kaazoom tunes) plays one song at a time with random walla-only gaps (`INN_MUSIC_GAP_MIN/MAX_MS`) via `soundService.startMusicRotation` — the cuts end mid-phrase and can't loop, so they rotate like a repertoire. Tune by ear: `INN_AMBIENCE_VOLUME` 0.15 and `INN_MUSIC_VOLUME` 0.3. The tracks use the complete mp3 cuts (the wav downloads were truncated mid-phrase) and end on their natural decays, with only the sub-`-45dB` tails trimmed
     - [x] Item Store (bottle clink, uncork) — `bottleClink` via `ITEM_BUY_CLINK_SOUND` layered over the coin click on buy
 - [x] Dialogue:
   - [x] Dialogue text advance SFX (`mechanicalClick`)
@@ -148,7 +148,7 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 
 1. **Title / Start Screen**: Plays `startMenuMusic` on load; Start Game / Continue fires `shimmeringSuccessShort`; other buttons play `mechanicalClick`.
 2. **Town Hub**: Randomly plays `bgNoiseFarmer` or `bgNoiseForum` on entry; sub-location navigation uses `TOWN_SFX_VOLUME` gains.
-3. **Shops & Economy**: Buying, selling, salvaging, upgrading, training and resting play `clickCoin`; crafting / upgrading at the Blacksmith also plays `blacksmith` + `shimmeringSuccess`. Buying consumables at the item store layers `bottleClink` over the coins; upgrading gear layers `metalSharpening`; entering the inn plays the `bgNoiseForum` walla once (`INN_AMBIENCE_SOUND`).
+3. **Shops & Economy**: Buying, selling, salvaging, upgrading, training and resting play `clickCoin`; crafting / upgrading at the Blacksmith also plays `blacksmith` + `shimmeringSuccess`. Buying consumables at the item store layers `bottleClink` over the coins; upgrading gear layers `metalSharpening`; inside the inn the `tavernWalla` crowd loops as a bed while the bard rotation plays kaazoom tavern tunes one at a time (`INN_MUSIC_TRACKS`).
 4. **Map Exploration**: `footstep-system.ts` plays the footstep pool per the map's walk/run profile; floor loot plays `clickCoin`; minimap open/close plays `clickChangeTab`; chests use the chest-opening overlay; pushing into a wall or unwalkable tile plays `wrong` at low volume (`BAD_TILE_SOUND`), throttled to `WALL_BUMP_THROTTLE_MS`. Node interaction menus click open and on action (`CONTEXT_MENU_SOUND`); the first time each node opens on a visit it chimes instead (`NODE_DISCOVERY_SOUND`).
 5. **Combat**:
    - Background music: `combatMusic` loops during battle.
@@ -225,8 +225,8 @@ Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior s
 
 | Need | What to look for | Search terms |
 | --- | --- | --- |
-| Tavern noise | Crowd walla/murmur with mugs and distant laughter, loopable or long one-shot | "tavern ambience crowd", "medieval tavern walla", "pub crowd murmur" |
-| Tavern music | Folk/medieval jig or lute loop, seamless loop preferred | "medieval tavern music loop", "folk jig loop", "bard lute loop" |
+| ~~Tavern noise~~ | sourced: `outdoors-walla` by freesound_community (Pixabay 20463) — 35s mid-section +10dB, loops as the bed | — |
+| ~~Tavern music~~ | sourced: three kaazoom cuts (Pixabay 616104 / 616108 / 620394, complete mp3 versions) — rotated like a bard's repertoire rather than looped, since short songs can't loop seamlessly; a true seamless-looping jig would still be an upgrade | — |
 
 ### Save & Load (journal)
 
