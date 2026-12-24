@@ -40,7 +40,8 @@ npm run build
 - [Routing Reference](./docs/ROUTING_QUICK_REFERENCE.md) - View navigation API
 - [Store Architecture](./src/stores/STORE_DOCS.md) - Zustand slices, Jotai atoms, and save-slot persistence
 - [Remaining Work](./docs/REMAINING_WORK.md) - Audited checklist of open work
-- [Audio Progress & TODO](./docs/SOUNDS_TODO.md) - SFX and music tracking
+- [Sound Effects Progress & TODO](./docs/SOUNDS_TODO.md) - SFX tracking
+- [Music Progress & TODO](./docs/MUSIC_TODO.md) - Music tracking
 
 ## Tech Stack
 
