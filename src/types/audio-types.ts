@@ -16,4 +16,4 @@ export const audioSettingsSchema = z.object({
 export type AudioSettings = z.infer<typeof audioSettingsSchema>;
 
 /** Which track a battle plays; the tracks live in `BATTLE_MUSIC`. */
-export type BattleMusicKey = 'standard' | 'boss';
+export type BattleMusicKey = 'standard' | 'foe' | 'boss';

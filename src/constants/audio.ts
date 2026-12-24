@@ -141,9 +141,10 @@ export const soundFiles = {
   [SoundNames.libraryFire]: '/assets/audio/bg-noise/library-fire.ogg',
 };
 
-/** Looping battle tracks. The boss track is mastered ~9 dB hotter, hence the lower gain. */
+/** Looping battle tracks. The FOE and boss tracks are mastered much hotter, hence the lower gains. */
 export const BATTLE_MUSIC: Record<BattleMusicKey, { sound: SoundNames; volume: number }> = {
   standard: { sound: SoundNames.combatMusic, volume: 0.5 },
+  foe: { sound: SoundNames.fightMusicLoop, volume: 0.14 },
   boss: { sound: SoundNames.bossFight, volume: 0.2 },
 };
 

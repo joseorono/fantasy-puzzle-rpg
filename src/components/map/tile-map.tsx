@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import type { TilemapData } from '../../types/tilemap';
 import type { MapDefinition } from '~/types/map';
 import type { FoeDefinition } from '~/types/foe';
+import type { BattleMusicKey } from '~/types/audio-types';
 import type { GridPosition, Position } from '~/types/geometry';
 import { DEBUG_MODE } from '~/constants/dev';
 import { DialogueTriggerModal } from './dialogue-trigger-modal';
@@ -608,7 +609,12 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
    * map frozen, then navigate under it. A fought node is only marked pending here; the rewards
    * screen completes it on victory.
    */
-  async function startBattle(nodeId: string, foughtNode?: InteractiveMapNode, isBossFight = false) {
+  async function startBattle(
+    nodeId: string,
+    foughtNode?: InteractiveMapNode,
+    isBossFight = false,
+    battleMusic: BattleMusicKey = foughtNode?.type === 'Boss' ? 'boss' : 'standard',
+  ) {
     const encounter = map.encounters?.[nodeId];
     if (!encounter) {
       console.warn('No encounter found for node:', nodeId);
@@ -623,7 +629,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
       enemyId: nodeId,
       location: displayMapName,
       isBossFight,
-      battleMusic: foughtNode?.type === 'Boss' ? 'boss' : 'standard',
+      battleMusic,
     });
   }
 
@@ -632,7 +638,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
     setShowNodeMenu(false);
     setCurrentNode(null);
     mapProgressActions.setPendingFoeBattle(foe.id);
-    void startBattle(foe.encounterId ?? foe.id, undefined, foe.isElite === true);
+    void startBattle(foe.encounterId ?? foe.id, undefined, foe.isElite === true, 'foe');
   }
 
   /** Walk into a town: checkpoint, cover transition with the map frozen, then the hub. */
