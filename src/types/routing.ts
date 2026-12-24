@@ -42,7 +42,7 @@ export interface BattleViewData {
   bgImage?: string;
   /** A dungeon boss floor or an elite FOE; a defeat here gets the boss send-off. */
   isBossFight?: boolean;
-  /** Track to play; level bosses use `boss`, FOEs (elite ones too) keep the standard track. */
+  /** Track to play; level bosses use `boss`, FOEs (elite ones too) use `foe`. */
   battleMusic?: BattleMusicKey;
 }
 
