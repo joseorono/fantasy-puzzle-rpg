@@ -37,6 +37,10 @@ import {
   GAME_OVER_SOUND_VOLUME,
   VICTORY_FANFARE_SOUND,
   VICTORY_FANFARE_VOLUME,
+  VICTORY_CONTINUE_SOUND,
+  VICTORY_CONTINUE_VOLUME,
+  DEFEAT_CONTINUE_SOUND,
+  DEFEAT_CONTINUE_VOLUME,
 } from '~/constants/audio';
 import { DEFEAT_EPILOGUE_TIMING } from '~/constants/defeat-epilogue';
 import { useSaveGameActions } from '~/hooks/use-save-game';
@@ -136,6 +140,9 @@ export function BattleOverModal() {
     if (!isVictory && !isDefeatInputArmed) return;
     if (hasContinuedRef.current) return;
     hasContinuedRef.current = true;
+    const continueSound = isVictory ? VICTORY_CONTINUE_SOUND : DEFEAT_CONTINUE_SOUND;
+    const continueVolume = isVictory ? VICTORY_CONTINUE_VOLUME : DEFEAT_CONTINUE_VOLUME;
+    if (continueSound) soundService.playSound(continueSound, continueVolume);
     if (isVictory) {
       // Carry post-battle HP back to the persistent party before showing rewards.
       syncBattleHp(battleParty);

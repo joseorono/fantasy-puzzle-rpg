@@ -35,12 +35,12 @@ Music has its own list: [MUSIC_TODO.md](./MUSIC_TODO.md).
   - [x] Library ambience — `libraryFire` crackle loop beds the whole scene (`LIBRARY_AMBIENCE_SOUND`, music channel so the music slider governs it, fade-in at mount, stopped on unmount)
   - [ ] **Verify sync on real hardware** — headless playtesting can't judge audio-visual sync: the close slam's `delayMs` (310ms), the open creak's (-250ms), the page turn's (150ms), and the quill's start against the line fade-in all want nudging by ear. Tunables live in `BOOK_CLIP_SOUNDS` / `QUILL_WRITE_VOLUME` / `LIBRARY_AMBIENCE_VOLUME`
   - [ ] **Audition the quill cut** — it's a blind 2.2s cut (26–28.2s) from a 54s recording; if it reads as random scratching rather than writing, recut — denser strokes sit around 0.7, 2.2, 4.9, 8 and 9.5s in the source
-  - [ ] **DEFEAT card Continue is silent** — the only control in the whole flow without feedback: `handleContinue` in `battle-over-modal.tsx` plays nothing and `ToffecButton` has no sound of its own. Candidate: `mechanicalClick` like the book's choices, or the book open firing early since that's what the click sets in motion
-- [ ] Map:
+  - [x] **DEFEAT card Continue is silent** — fixed: `handleContinue` in `battle-over-modal.tsx` plays feedback per ending (`VICTORY_CONTINUE_SOUND` → `shimmeringSuccessShort`, `DEFEAT_CONTINUE_SOUND` → `pageTurn`). `mechanicalClick` was the first pick and playtesting heard nothing: a 50ms tick can't read through the defeat sting (sustains -13 LUFS for 5s; the card arms after 1) nor the fanfare tail — loudness integrates over ~200ms, so duration was the fix, not gain. First-pass volumes, audition pending like the rest
+- [x] Map:
   - [x] Bzzt - bad tile noise (`wrong` via `BAD_TILE_SOUND`, plays on wall bumps)
   - [x] Contextual menus play `mechanicalClick` at low volume (`CONTEXT_MENU_SOUND` — menu open + action buttons in `node-interaction-menu.tsx`)
   - [x] Minimap open/close (`clickChangeTab`)
-  - [ ] Battle start sound
+  - [x] Battle start sound — `swordSlashShorter` wired as the `sound` of all four `battle-*` transition animations in `animation-system.ts`, so it fires as the cover starts under every entry path (map nodes, FOEs, training sparring, dungeon floors). **Placeholder**: a slash attack recording standing in for a real encounter sting — volume 0.3 is a first pass by measured loudness (the file peaks ~8dB hotter than `swordHitImpact`); audition and re-hunt per the wanted-assets table
   - [x] Footsteps: `footstep01`–`06` pool (minus `footstep04`) via `footstep-system.ts`, per-map walk/run profile — not terrain-based
   - [x] Landmark / node discovery chime (`NODE_DISCOVERY_SOUND` → `rhodesmasChime`, first time each node's menu opens per map visit)
 - [x] Loot:
@@ -90,14 +90,17 @@ Match attacks are wired: `landMatchEffects` in `match3-board.tsx` plays each act
 
 Journal-themed: a scribe writing down the tale. Replaces the current chimes and UI clicks in `save-load-menu.tsx` / `use-save-game.ts`. The game over book batch already in the library covers most of the raw material: `bookOpen`/`bookClose`, `pageTurn`, `pageRiffle` and one 2.2s quill cut (`quill-write.ogg` — the 54s source, freesound 507864, has many more strokes to cut for the varied save/overwrite/autosave versions below).
 
-- [ ] Open the journal view: book opening / cover thump
-- [ ] Move between slots: soft page turn (replaces `clickChangeTab`)
-- [ ] Save: quill scratching across the page, ending in a short flourish (replaces `saveChime`)
-  - [ ] Autosave: a shorter, quieter quill stroke
-- [ ] Overwrite: quill crossing out a line, then writing
-- [ ] Load: pages flipping back to a chapter (replaces `loadChime`)
-- [ ] Delete: page torn out (replaces `mechanicalClick`)
-- [ ] Close the journal view: book closing
+- [x] Open the journal view: book opening — `JOURNAL_OPEN_SOUND` on the title screen's Load Game view. The pause menu's save/load panes are tabs, not a journal view: they keep the shared tab tick until the visual journal rework lands
+- [x] Move between slots: soft page turn — `JOURNAL_TICK_SOUND` (`pageTurn` at speed 1.2, volume 0.25) replaces `clickChangeTab` in `save-load-menu.tsx`. **Audition**: 0.5s of page turn per cursor move may mush on rapid scrolling — tune `JOURNAL_TICK_VOLUME` / `JOURNAL_TICK_SPEED` by ear
+- [x] Save: quill scratching across the page — `JOURNAL_SAVE_SOUND` (`quillWrite` at 0.6) replaces `saveChime` in `use-save-game.ts`. The trailing flourish is not there yet: it wants a second quill stroke cut from the source (see below)
+  - [x] Autosave: a shorter, quieter quill stroke — same recording at speed 1.4, volume 0.3 (playback speed is the only trim playback has)
+  - [ ] Save flourish / varied strokes — the save, overwrite and epilogue quill all share the one 2.2s cut; more strokes cuttable from the same 54s source (freesound 507864, dense spots around 0.7, 2.2, 4.9, 8 and 9.5s)
+- [x] Overwrite: quill crossing out a line, then writing — `JOURNAL_OVERWRITE_SEQUENCE`: a faster, quieter pass (speed 1.4) then the full stroke at 1.6s. Both passes are the one recording at different speeds; dedicated cross-out material would read better
+- [x] Load: pages flipping back to a chapter — `JOURNAL_LOAD_SOUND` (`pageRiffle` at 0.65) replaces `loadChime` in `use-save-game.ts`
+- [ ] Delete: page torn out (replaces `mechanicalClick`) — **needs the asset**, see the wanted-assets table
+- [x] Close the journal view: book closing — `JOURNAL_CLOSE_SOUND` on leaving the title screen's Load Game view, pitched down to 0.9 like the epilogue's close
+
+All volumes above are first-pass guesses by measured loudness (the quill cut peaks ~13dB under the chime it replaces — it intentionally reads more intimate than the old feedback). Everything wants one ear pass on real hardware.
 
 ## Existing Sound Files
 
@@ -124,12 +127,12 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 - `gameOver` → `/assets/audio/ui/game-over-shorter.wav`
 - `levelUp` → `/assets/audio/ui/levelup.ogg`
 - `rhodesmasChime` → `/assets/audio/ui/rhodesmas-chime.mp3`
-- `saveChime` → `/assets/audio/ui/chime-saved-1.mp3`
-- `loadChime` → `/assets/audio/ui/chimes-saved.mp3`
+- `saveChime` → `/assets/audio/ui/chime-saved-1.mp3` — _unused_ (replaced by the journal quill)
+- `loadChime` → `/assets/audio/ui/chimes-saved.mp3` — _unused_ (replaced by the journal page riffle)
 - `runningUpStairs` → `/assets/audio/ui/running-up-the-stairs.ogg`
 - `footstep01`–`footstep06` → `/assets/audio/footsteps/0N-footstep.ogg` — `footstep04` left out of `FOOTSTEP_SOUNDS` (too hot)
 - `swordSlashShorter` → `/assets/audio/combat/sword-slash-shorter.wav`
-- `swordSlashCombo` → `/assets/audio/combat/sword-slash-combo.wav`
+- `swordSlashCombo` → `/assets/audio/combat/sword-slash-combo.wav` — _unused_
 - `swordHitImpact` → `/assets/audio/combat/sword-hit-impact.wav`
 - `fireSpellCast` → `/assets/audio/combat/fire-spell-cast.wav`
 - `treeFallsBurning` → `/assets/audio/combat/tree-falls-and-burns-down.mp3`
@@ -186,7 +189,7 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
    - Enemy Break: `POISE_BREAK_SOUND` (`armorShatter`).
    - Victory rating: Star reveal and loot bonus tally play `clickChangeTab` and `clickCoin`.
 6. **Progression & Skills**: Level-up screen transition plays `levelUp`; purchasing active/passive skills plays `shimmeringSuccess`. On the allocation screen each point placed or withdrawn clicks (`STAT_ALLOC_CLICK_SOUND`, brighter up, duller down); the EXP fill tick train is wired but disabled (`EXP_FILL_TICK_SOUND` is `null` — redundant with the level-up jingle).
-7. **Save & Load**: Saving progress plays `saveChime` (quieter for autosave); loading a save file plays `loadChime`.
+7. **Save & Load**: The journal rework replaced the chimes — saving plays the quill (`JOURNAL_SAVE_SOUND`: full stroke for a fresh manual save, shorter and quieter for autosaves, a cross-out-then-write sequence on overwrite), loading flips pages back (`JOURNAL_LOAD_SOUND` → `pageRiffle`), and moving between slots ticks a soft page turn. The title screen's Load Game view opens and closes with the book sounds; deleting a slot keeps `mechanicalClick` until a page-tear asset lands.
 8. **Pause Menu & Modals**: Tab switching and cursor moves play `clickChangeTab`; menu selections and dialog buttons play `mechanicalClick`.
 9. **Dialogue**: Advancing dialogue lines plays `mechanicalClick`.
 10. **Dungeon**: Chest events play `rhodesmasChime`; resting plays `shimmeringSuccessShorter`; the clear screen plays `shimmeringSuccess` plus a tally; Leave Dungeon plays `runningUpStairs` through the `stairs-ascent` global animation.
@@ -236,7 +239,7 @@ Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior s
 
 | Need | What to look for | Search terms |
 | --- | --- | --- |
-| Battle start | Dramatic encounter sting — drum hit, sword draw, or short swoosh, 0.5–1.5s | "battle start sting", "encounter sound rpg", "sword draw shing", "war drum hit" |
+| Battle start | Dramatic encounter sting — drum hit, sword draw, or short swoosh, 0.5–1.5s. `swordSlashShorter` is wired as a placeholder; a real sting should also avoid reading as just another attack slash | "battle start sting", "encounter sound rpg", "sword draw shing", "war drum hit" |
 
 ### Level up
 

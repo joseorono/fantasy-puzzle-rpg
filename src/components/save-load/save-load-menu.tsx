@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { SoundNames } from '~/constants/audio';
+import { JOURNAL_TICK_SOUND, JOURNAL_TICK_VOLUME, JOURNAL_TICK_SPEED, SoundNames } from '~/constants/audio';
 import { getNavDirection, isConfirmKey } from '~/constants/keyboard';
 import { MANUAL_SAVE_SLOT_IDS, SAVE_SLOT_LABELS, type SaveSlotId } from '~/constants/storage-keys';
 import { useConfirm } from '~/hooks/use-confirm';
@@ -58,7 +58,12 @@ export function SaveLoadMenu({
 
   const selection = useKeyboardSelection(
     slotIds.map((id) => [{ id, disabled: mode === 'load' && slots[id] === null }]),
-    { onMove: () => soundService.playSound(SoundNames.clickChangeTab, 0.35, 0.1, 0.05) },
+    {
+      onMove: () => {
+        if (JOURNAL_TICK_SOUND)
+          soundService.playSound(JOURNAL_TICK_SOUND, JOURNAL_TICK_VOLUME, 0.1, 0.05, JOURNAL_TICK_SPEED);
+      },
+    },
   );
 
   // Entering the pane reveals the first slot right away (not on the next keypress).

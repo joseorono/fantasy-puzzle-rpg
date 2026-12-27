@@ -381,6 +381,62 @@ export const LOAD_CHIME_VOLUME = 0.3;
 export const SAVE_CHIME_VOLUME = 0.5;
 export const AUTOSAVE_CHIME_VOLUME = 0.25;
 
+// ─── Save & load journal ────────────────────────────────────────────────────
+
+/**
+ * Cursor tick when moving between save slots: a soft page turn replacing the generic
+ * `clickChangeTab` tick — moving through the slots is flipping through the journal.
+ * Sped up so rapid moves read as a quick flip rather than one heavy turn each.
+ * Set to `null` to disable.
+ */
+export const JOURNAL_TICK_SOUND: SoundNames | null = SoundNames.pageTurn;
+export const JOURNAL_TICK_VOLUME = 0.25;
+export const JOURNAL_TICK_SPEED = 1.2;
+
+/**
+ * Quill stroke played as a save writes — the scribe setting the tale down, replacing
+ * `saveChime`. Manual saves get the full stroke; the autosave a shorter, quieter one
+ * (sped up, playback speed being the only trim playback has). First-pass tuning by
+ * measured loudness — `quill-write.ogg` peaks ~13dB under the chime it replaces, so
+ * it intentionally sits lower in the mix than the old feedback did. Set to `null` to disable.
+ */
+export const JOURNAL_SAVE_SOUND: SoundNames | null = SoundNames.quillWrite;
+export const JOURNAL_SAVE_VOLUME = 0.6;
+export const JOURNAL_AUTOSAVE_VOLUME = 0.3;
+export const JOURNAL_AUTOSAVE_SPEED = 1.4;
+
+/**
+ * Overwriting an occupied slot writes twice: a faster, quieter pass for the old line
+ * being struck through, then the full stroke of the new entry starting as the cross-out
+ * ends (at 1.4 speed the quill cut runs ~1.6s). Set to `null` to fall back to the single
+ * save stroke.
+ */
+export const JOURNAL_OVERWRITE_SEQUENCE: SequenceSoundStep[] | null = [
+  { sound: SoundNames.quillWrite, volume: 0.45, speed: 1.4, speedVariance: 0.03 },
+  { sound: SoundNames.quillWrite, volume: JOURNAL_SAVE_VOLUME, speed: 1.0, speedVariance: 0.03, delayMs: 1600 },
+];
+
+/**
+ * Pages flipped back to an earlier chapter when a save loads, replacing `loadChime`.
+ * In the defeat epilogue it lands after the on-screen riffle has finished, filling the
+ * black gap while the map loads underneath. Set to `null` to disable.
+ */
+export const JOURNAL_LOAD_SOUND: SoundNames | null = SoundNames.pageRiffle;
+export const JOURNAL_LOAD_VOLUME = 0.65;
+
+/**
+ * Book open/close for the title screen's Load Game view, the one save/load surface with
+ * clear open and close moments. The pause menu's save/load panes are tabs rather than a
+ * journal view, so they keep the shared tab tick until the visual journal rework lands.
+ * Set either to `null` to disable.
+ */
+export const JOURNAL_OPEN_SOUND: SoundNames | null = SoundNames.bookOpen;
+export const JOURNAL_OPEN_VOLUME = 0.55;
+export const JOURNAL_CLOSE_SOUND: SoundNames | null = SoundNames.bookClose;
+export const JOURNAL_CLOSE_VOLUME = 0.5;
+/** Pitched down like the epilogue's close slam, so the book sounds the same everywhere. */
+export const JOURNAL_CLOSE_SPEED = 0.9;
+
 /** SFX gain for `rhodesmasChime` when a chest opens, on the map and in dungeons. */
 export const CHEST_CHIME_VOLUME = 0.55;
 
@@ -391,6 +447,23 @@ export const CHEST_CHIME_VOLUME = 0.55;
  */
 export const VICTORY_FANFARE_SOUND: SoundNames | null = SoundNames.victoryFanfare;
 export const VICTORY_FANFARE_VOLUME = 0.4;
+
+/**
+ * Continue feedback of the battle-over cards. `mechanicalClick` was the first pick and
+ * playtesting heard nothing: it is a 50ms tick, and both endings bury it — the defeat
+ * sting sustains -13 LUFS for five straight seconds (the card arms after one), and the
+ * fanfare tail covers fast clickers on victory. Loudness perception integrates over
+ * ~200ms, so no gain setting makes a 50ms tick read through that; the feedback needs
+ * half a second or more. The replacements anticipate where the press leads: a bright
+ * confirm for the rewards ahead (the title screen's Start/Continue precedent), and the
+ * journal's page turn for the epilogue — the GM turning to the page the defeat gets
+ * written on. The turn ends well before the book's own creak fires (~1s in), so the
+ * two never blend. Set either to `null` to disable.
+ */
+export const VICTORY_CONTINUE_SOUND: SoundNames | null = SoundNames.shimmeringSuccessShort;
+export const VICTORY_CONTINUE_VOLUME = 0.4;
+export const DEFEAT_CONTINUE_SOUND: SoundNames | null = SoundNames.pageTurn;
+export const DEFEAT_CONTINUE_VOLUME = 0.55;
 
 /**
  * Accent played when a damage number reads as a crit — skill hits, hits on a Broken enemy,

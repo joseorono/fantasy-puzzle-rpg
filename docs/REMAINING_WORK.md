@@ -96,15 +96,16 @@ Measured 2026-09-14 with `npm run visualize-bundle:json` (`vite-bundle-visualize
 ## Audio content gaps (`docs/SOUNDS_TODO.md`)
 
 - [x] Per-class **match-attack** SFX and crit — done: every class plays its own light/medium/heavy sound by orbs cleared (`CLASS_ATTACK_SOUNDS` via `playClassActionSound`), plus `CRIT_SOUND`.
-- [ ] Per-class **skill** SFX — skills still all play the generic `shimmeringSuccessShort`.
-- [ ] Ally-death voicelines.
-- [x] Generic enemy-death sounds — wired as the `ENEMY_DEATH_SEQUENCE` `beep` placeholder, but the v4.0 playtest found it **imperceptible**; a real monster death grunt is still wanted (see `docs/SOUNDS_TODO.md`).
-- [ ] Victory fanfare.
+- [x] Per-class **skill** SFX — done: per-class ultimate sounds (`CLASS_SKILL_SOUNDS` + `SKILL_SOUND_OVERRIDES` via `playClassSkillSound` in `party-display.tsx`).
+- [x] Ally-death voicelines — done: `CLASS_DEATH_VOICES` male/female cries with per-hero pitch offsets.
+- [x] Generic enemy-death sounds — done: `ENEMY_DEATH_SEQUENCE` plays the real `monsterDeathGrunt` (the `beep` placeholder it replaced was imperceptible in the v4.0 playtest).
+- [x] Victory fanfare — done: `VICTORY_FANFARE_SOUND` plays as the combat music cuts out on the won transition.
 - [x] Map "bad tile" buzz — done (`BAD_TILE_SOUND` on wall bumps).
-- [ ] Battle-start sound.
+- [x] Battle-start sound — wired: `swordSlashShorter` plays with every `battle-*` transition animation. **Placeholder** — a real encounter sting is still wanted (see `docs/SOUNDS_TODO.md`).
 - [x] Chest-open sounds — done (rattles, open chime and per-item sounds in `chest-opening-overlay.tsx`).
 - [x] Level-up bar-fill sound — wired (`EXP_FILL_TICK_SOUND`) and deliberately left `null`: redundant with the level-up jingle per playtesting.
-- [ ] Dedicated Inn ambience track — only an interim `bgNoiseForum` walla plays on entry (`INN_AMBIENCE_SOUND`); still needs a real tavern crowd and music loop.
+- [x] Dedicated Inn ambience track — done: the `tavernWalla` crowd loops as a bed while inside. The looping tavern tune is still missing — tracked in `docs/MUSIC_TODO.md`.
+- [x] Save/load journal rework — done except the delete page-tear, which needs a new asset (see `docs/SOUNDS_TODO.md`). The pause menu panes keep the shared tab tick until the visual journal rework lands.
 
 ## Testing / tech debt
 

@@ -2,7 +2,14 @@ import { useState, useEffect, useRef } from 'react';
 import { PauseMenuOptions } from './pause-menu/tabs/pause-menu-options';
 import { SaveLoadMenu } from './save-load/save-load-menu';
 import { soundService } from '~/services/sound-service';
-import { SoundNames } from '~/constants/audio';
+import {
+  SoundNames,
+  JOURNAL_OPEN_SOUND,
+  JOURNAL_OPEN_VOLUME,
+  JOURNAL_CLOSE_SOUND,
+  JOURNAL_CLOSE_VOLUME,
+  JOURNAL_CLOSE_SPEED,
+} from '~/constants/audio';
 import { getNavDirection, isConfirmKey, isCancelKey } from '~/constants/keyboard';
 import { useWindowKeyDown } from '~/hooks/use-window-keydown';
 import { useKeyboardSelection } from '~/hooks/use-keyboard-selection';
@@ -87,12 +94,18 @@ export function StartMenuModal({ onStartGame }: StartMenuModalProps) {
   };
 
   const handleOpenLoad = () => {
-    soundService.playSound(SoundNames.mechanicalClick, 0.5);
+    if (JOURNAL_OPEN_SOUND) soundService.playSound(JOURNAL_OPEN_SOUND, JOURNAL_OPEN_VOLUME);
     setActiveTab('load');
   };
 
   const handleBackToMain = () => {
-    soundService.playSound(SoundNames.mechanicalClick, 0.5);
+    // Leaving the load view shuts the journal; the other tabs keep the plain click.
+    if (activeTab === 'load') {
+      if (JOURNAL_CLOSE_SOUND)
+        soundService.playSound(JOURNAL_CLOSE_SOUND, JOURNAL_CLOSE_VOLUME, 0, 0, JOURNAL_CLOSE_SPEED);
+    } else {
+      soundService.playSound(SoundNames.mechanicalClick, 0.5);
+    }
     setActiveTab('main');
   };
 

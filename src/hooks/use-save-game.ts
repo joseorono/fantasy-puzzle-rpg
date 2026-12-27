@@ -1,6 +1,14 @@
 import { useAtomValue, useStore } from 'jotai';
 import { RESET } from 'jotai/utils';
-import { AUTOSAVE_CHIME_VOLUME, LOAD_CHIME_VOLUME, SAVE_CHIME_VOLUME, SoundNames } from '~/constants/audio';
+import {
+  JOURNAL_AUTOSAVE_SPEED,
+  JOURNAL_AUTOSAVE_VOLUME,
+  JOURNAL_LOAD_SOUND,
+  JOURNAL_LOAD_VOLUME,
+  JOURNAL_OVERWRITE_SEQUENCE,
+  JOURNAL_SAVE_SOUND,
+  JOURNAL_SAVE_VOLUME,
+} from '~/constants/audio';
 import { DEBUG_MODE } from '~/constants/dev';
 import { DEFAULT_MAP_ID, STARTER_MAP_ID } from '~/constants/maps';
 import { SAVE_SLOT_IDS, type SaveSlotId } from '~/constants/storage-keys';
@@ -41,6 +49,7 @@ export function useSaveGameActions() {
    */
   function saveToSlot(slotId: SaveSlotId): void {
     if (slotId !== 'autosave' && store.get(activeDungeonIdAtom) !== null) return;
+    const isOverwrite = slotId !== 'autosave' && store.get(saveSlotAtoms[slotId]) !== null;
     const { router } = useGameStore.getState();
     store.set(
       saveSlotAtoms[slotId],
@@ -53,7 +62,14 @@ export function useSaveGameActions() {
     // Flashed here rather than in `autosave()` so manual saves get the badge too, and the
     // slot id is what decides the wording.
     store.set(saveIndicatorAtom, (prev) => ({ id: (prev?.id ?? 0) + 1, isAutosave: slotId === 'autosave' }));
-    soundService.playSound(SoundNames.saveChime, slotId === 'autosave' ? AUTOSAVE_CHIME_VOLUME : SAVE_CHIME_VOLUME);
+    if (!JOURNAL_SAVE_SOUND) return;
+    if (slotId === 'autosave') {
+      soundService.playSound(JOURNAL_SAVE_SOUND, JOURNAL_AUTOSAVE_VOLUME, 0.05, 0.03, JOURNAL_AUTOSAVE_SPEED);
+    } else if (isOverwrite && JOURNAL_OVERWRITE_SEQUENCE) {
+      soundService.playSoundSequence(JOURNAL_OVERWRITE_SEQUENCE);
+    } else {
+      soundService.playSound(JOURNAL_SAVE_SOUND, JOURNAL_SAVE_VOLUME, 0.05, 0.03);
+    }
   }
 
   /**
@@ -97,7 +113,7 @@ export function useSaveGameActions() {
       goToMap({ mapId: save.currentMapId, showLoadingScreen: true }, { history: 'reset' });
     }
     store.set(isGameStartedAtom, true);
-    soundService.playSound(SoundNames.loadChime, LOAD_CHIME_VOLUME);
+    if (JOURNAL_LOAD_SOUND) soundService.playSound(JOURNAL_LOAD_SOUND, JOURNAL_LOAD_VOLUME, 0.05, 0.03);
     return true;
   }
 
