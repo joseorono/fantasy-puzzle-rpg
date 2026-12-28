@@ -577,6 +577,21 @@ export const ITEM_BUY_CLINK_VOLUME = 0.4;
 export const UPGRADE_SHARPEN_SOUND: SoundNames | null = SoundNames.metalSharpening;
 export const UPGRADE_SHARPEN_VOLUME = 0.5;
 
+// ─── Map loading screen ─────────────────────────────────────────────────────
+
+/**
+ * Clockwork tick under the map loading screen — the bronze gear cluster turning.
+ * `mechanicalClick` fired once a second, alternating pitch for the tick-tock feel.
+ * Kept well under everything else: the file is mastered near full scale, so even
+ * texture-level gain wants a small number. Ambience, not feedback — first-pass
+ * tuning, audition pending. Set to `null` to disable.
+ */
+export const LOADING_TICK_SOUND: SoundNames | null = SoundNames.mechanicalClick;
+export const LOADING_TICK_VOLUME = 0.1;
+export const LOADING_TICK_INTERVAL_MS = 1000;
+export const LOADING_TICK_SPEED = 1.0;
+export const LOADING_TOCK_SPEED = 0.9;
+
 // ─── Map menus ──────────────────────────────────────────────────────────────
 
 /**

@@ -43,6 +43,7 @@ Music has its own list: [MUSIC_TODO.md](./MUSIC_TODO.md).
   - [x] Battle start sound — `swordSlashShorter` wired as the `sound` of all four `battle-*` transition animations in `animation-system.ts`, so it fires as the cover starts under every entry path (map nodes, FOEs, training sparring, dungeon floors). **Placeholder**: a slash attack recording standing in for a real encounter sting — volume 0.3 is a first pass by measured loudness (the file peaks ~8dB hotter than `swordHitImpact`); audition and re-hunt per the wanted-assets table
   - [x] Footsteps: `footstep01`–`06` pool (minus `footstep04`) via `footstep-system.ts`, per-map walk/run profile — not terrain-based
   - [x] Landmark / node discovery chime (`NODE_DISCOVERY_SOUND` → `rhodesmasChime`, first time each node's menu opens per map visit)
+  - [x] Loading screen clockwork — `LOADING_TICK_SOUND` (`mechanicalClick` at 0.1) ticks once a second while the Now Loading screen is up, alternating pitch for the tick-tock feel of the bronze gears; stops when the fade-out starts. First-pass volume — audition whether 0.1 reads as "bien bajito" or disappears entirely; a real clock-tick recording would beat the UI click if it reads wrong
 - [x] Loot:
   - [x] Floor loot pickups (`clickCoin`)
   - [x] Open Chest (`chest-opening-overlay.tsx`): `mechanicalClick` rattles, `rhodesmasChime` + `shimmeringSuccessShort` on open, `clickCoin` / `shimmeringSuccessShorter` per item
