@@ -418,8 +418,9 @@ export const JOURNAL_OVERWRITE_SEQUENCE: SequenceSoundStep[] | null = [
 
 /**
  * Pages flipped back to an earlier chapter when a save loads, replacing `loadChime`.
- * In the defeat epilogue it lands after the on-screen riffle has finished, filling the
- * black gap while the map loads underneath. Set to `null` to disable.
+ * The defeat epilogue opts out (`loadSlot`'s `silent` option): its book already riffles
+ * its pages on screen, and the second copy landed on the map loading screen, where it
+ * read as the loader's own sound. Set to `null` to disable.
  */
 export const JOURNAL_LOAD_SOUND: SoundNames | null = SoundNames.pageRiffle;
 export const JOURNAL_LOAD_VOLUME = 0.65;

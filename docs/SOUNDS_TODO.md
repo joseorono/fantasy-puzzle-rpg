@@ -96,7 +96,7 @@ Journal-themed: a scribe writing down the tale. Replaces the current chimes and 
   - [x] Autosave: a shorter, quieter quill stroke — same recording at speed 1.4, volume 0.3 (playback speed is the only trim playback has)
   - [ ] Save flourish / varied strokes — the save, overwrite and epilogue quill all share the one 2.2s cut; more strokes cuttable from the same 54s source (freesound 507864, dense spots around 0.7, 2.2, 4.9, 8 and 9.5s)
 - [x] Overwrite: quill crossing out a line, then writing — `JOURNAL_OVERWRITE_SEQUENCE`: a faster, quieter pass (speed 1.4) then the full stroke at 1.6s. Both passes are the one recording at different speeds; dedicated cross-out material would read better
-- [x] Load: pages flipping back to a chapter — `JOURNAL_LOAD_SOUND` (`pageRiffle` at 0.65) replaces `loadChime` in `use-save-game.ts`
+- [x] Load: pages flipping back to a chapter — `JOURNAL_LOAD_SOUND` (`pageRiffle` at 0.65) replaces `loadChime` in `use-save-game.ts`. The defeat epilogue opts out (`loadSlot`'s `silent` option): the book already riffles on screen, and the duplicate copy landed on the map loading screen reading as the loader's own sound
 - [ ] Delete: page torn out (replaces `mechanicalClick`) — **needs the asset**, see the wanted-assets table
 - [x] Close the journal view: book closing — `JOURNAL_CLOSE_SOUND` on leaving the title screen's Load Game view, pitched down to 0.9 like the epilogue's close
 
