@@ -46,7 +46,7 @@ Music has its own list: [MUSIC_TODO.md](./MUSIC_TODO.md).
   - [x] Loading screen clockwork — `LOADING_CLOCK_SOUND` (`clockTicking` at 0.08) loops under the Now Loading screen through the music channel, like the other ambience beds; stops when the fade-out starts. The recording is a real clock (Pixabay, DRAGON-STUDIO) cut to a seamless 7s loop — ticks exactly 1s apart. First-pass volume: the file masters ~3dB hotter than the tavern walla, 0.1 matched the walla's presence at its 0.15, and playtesting still wanted it lower — audition whether that reads as "bien bajito" or disappears entirely
 - [x] Loot:
   - [x] Floor loot pickups (`clickCoin`)
-  - [x] Open Chest (`chest-opening-overlay.tsx`): `mechanicalClick` rattles, `rhodesmasChime` + `shimmeringSuccessShort` on open, `clickCoin` / `shimmeringSuccessShorter` per item
+  - [x] Open Chest (`chest-opening-overlay.tsx`): `rhodesmasChime` + `shimmeringSuccessShort` as the lid pops, then `clickCoin` / `shimmeringSuccessShorter` per item with volume/pitch variance riding under the per-index pitch escalation (so repeat openings don't sound like the same recording). The shake phase is now silent: playtesting rejected the winding `mechanicalClick` rattles — UI clicks are not wooden-chest foley — and a real rattle is in the wanted-assets table
 - [x] Dungeon:
   - [x] Chest event (`rhodesmasChime`)
   - [x] Rest (`shimmeringSuccessShorter`)
@@ -241,6 +241,7 @@ Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior s
 | Need | What to look for | Search terms |
 | --- | --- | --- |
 | Battle start | Dramatic encounter sting — drum hit, sword draw, or short swoosh, 0.5–1.5s. `swordSlashShorter` is wired as a placeholder; a real sting should also avoid reading as just another attack slash | "battle start sting", "encounter sound rpg", "sword draw shing", "war drum hit" |
+| Chest rattle | Wooden chest shaking/rattling, 2–3 knock-on-wood impacts for the 550ms shake before the lid pops — dry and mid-heavy, no metal. Wired as 3 one-shots at 0/200/385ms in the old implementation, so separate knocks work too | "wooden chest rattle", "wood knock impact", "chest shake", "wooden thump knock" |
 
 ### Level up
 

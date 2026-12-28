@@ -96,7 +96,9 @@ export function ChestOpeningOverlay({ variant, loot, onDone }: ChestOpeningOverl
     setPhase('parade');
     setParadeIndex(index);
     const sound = lootIcon.kind === 'resource' ? SoundNames.clickCoin : SoundNames.shimmeringSuccessShorter;
-    soundService.playSound(sound, PARADE.volume, 0, 0, 1 + index * PARADE.pitchStep);
+    // Variance rides under the per-index pitch escalation (both vary downward only),
+    // so repeated openings of the same loot don't sound like the same recording.
+    soundService.playSound(sound, PARADE.volume, 0.15, PARADE.speedVariance, 1 + index * PARADE.pitchStep);
     schedule(() => launchIcon(index + 1), PARADE_ICON_MS);
   }
 
@@ -116,11 +118,8 @@ export function ChestOpeningOverlay({ variant, loot, onDone }: ChestOpeningOverl
   }
 
   useEffect(() => {
-    // Each rattle clicks a little higher, winding up to the pop.
-    CHEST_OPENING.rattleAtMs.forEach((atMs, index) => {
-      const pitch = 1 + index * CHEST_OPENING.rattlePitchStep;
-      schedule(() => soundService.playSound(SoundNames.mechanicalClick, CHEST_OPENING.rattleVolume, 0, 0, pitch), atMs);
-    });
+    // The shake is silent: `mechanicalClick` wound up here once, but UI clicks are not
+    // wooden-chest foley — the wanted-assets table in SOUNDS_TODO has the real rattle.
     schedule(openLid, CHEST_OPENING.shakeMs);
     return clearTimers;
     // Runs once: the timeline starts on mount, and every later beat schedules its own.
