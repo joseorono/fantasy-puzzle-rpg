@@ -43,9 +43,10 @@ Music has its own list: [MUSIC_TODO.md](./MUSIC_TODO.md).
   - [x] Battle start sound — `swordSlashShorter` wired as the `sound` of all four `battle-*` transition animations in `animation-system.ts`, so it fires as the cover starts under every entry path (map nodes, FOEs, training sparring, dungeon floors). **Placeholder**: a slash attack recording standing in for a real encounter sting — volume 0.3 is a first pass by measured loudness (the file peaks ~8dB hotter than `swordHitImpact`); audition and re-hunt per the wanted-assets table
   - [x] Footsteps: `footstep01`–`06` pool (minus `footstep04`) via `footstep-system.ts`, per-map walk/run profile — not terrain-based
   - [x] Landmark / node discovery chime (`NODE_DISCOVERY_SOUND` → `rhodesmasChime`, first time each node's menu opens per map visit)
+  - [x] Loading screen clockwork — `LOADING_CLOCK_SOUND` (`clockTicking` at 0.08) loops under the Now Loading screen through the music channel, like the other ambience beds; stops when the fade-out starts. The recording is a real clock (Pixabay, DRAGON-STUDIO) cut to a seamless 7s loop — ticks exactly 1s apart. First-pass volume: the file masters ~3dB hotter than the tavern walla, 0.1 matched the walla's presence at its 0.15, and playtesting still wanted it lower — audition whether that reads as "bien bajito" or disappears entirely
 - [x] Loot:
   - [x] Floor loot pickups (`clickCoin`)
-  - [x] Open Chest (`chest-opening-overlay.tsx`): `mechanicalClick` rattles, `rhodesmasChime` + `shimmeringSuccessShort` on open, `clickCoin` / `shimmeringSuccessShorter` per item
+  - [x] Open Chest (`chest-opening-overlay.tsx`): `shimmeringSuccessShort` as the lid pops, then `clickCoin` / `shimmeringSuccessShorter` per item with volume/pitch variance riding under the per-index pitch escalation (so repeat openings don't sound like the same recording). No `rhodesmasChime` at the pop: the chest node already chimed the same file when it was discovered, and a fast opener still had that tail decaying — the doubled chime was the "mucho sonido junto". The shake phase is also silent: playtesting rejected the winding `mechanicalClick` rattles — UI clicks are not wooden-chest foley — and a real rattle is in the wanted-assets table
 - [x] Dungeon:
   - [x] Chest event (`rhodesmasChime`)
   - [x] Rest (`shimmeringSuccessShorter`)
@@ -96,7 +97,7 @@ Journal-themed: a scribe writing down the tale. Replaces the current chimes and 
   - [x] Autosave: a shorter, quieter quill stroke — same recording at speed 1.4, volume 0.3 (playback speed is the only trim playback has)
   - [ ] Save flourish / varied strokes — the save, overwrite and epilogue quill all share the one 2.2s cut; more strokes cuttable from the same 54s source (freesound 507864, dense spots around 0.7, 2.2, 4.9, 8 and 9.5s)
 - [x] Overwrite: quill crossing out a line, then writing — `JOURNAL_OVERWRITE_SEQUENCE`: a faster, quieter pass (speed 1.4) then the full stroke at 1.6s. Both passes are the one recording at different speeds; dedicated cross-out material would read better
-- [x] Load: pages flipping back to a chapter — `JOURNAL_LOAD_SOUND` (`pageRiffle` at 0.65) replaces `loadChime` in `use-save-game.ts`
+- [x] Load: bright confirm — `JOURNAL_LOAD_SOUND` (`shimmeringSuccessShort` at 0.4) replaces `loadChime`, played at the click site (`save-load-menu.tsx`, title Continue) before navigation. The paper riffle was tried here first and failed structurally: every load lands on the map loading screen within a frame, so a paper tail crossing that cut is heard as the loader's own sound no matter where it fires — the shimmer's tail instead reads as transition magic, as it has since the title screen shipped. Paper flipping stays in the defeat epilogue's book, where it riffles visibly on screen
 - [ ] Delete: page torn out (replaces `mechanicalClick`) — **needs the asset**, see the wanted-assets table
 - [x] Close the journal view: book closing — `JOURNAL_CLOSE_SOUND` on leaving the title screen's Load Game view, pitched down to 0.9 like the epilogue's close
 
@@ -128,7 +129,7 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 - `levelUp` → `/assets/audio/ui/levelup.ogg`
 - `rhodesmasChime` → `/assets/audio/ui/rhodesmas-chime.mp3`
 - `saveChime` → `/assets/audio/ui/chime-saved-1.mp3` — _unused_ (replaced by the journal quill)
-- `loadChime` → `/assets/audio/ui/chimes-saved.mp3` — _unused_ (replaced by the journal page riffle)
+- `loadChime` → `/assets/audio/ui/chimes-saved.mp3` — _unused_ (replaced by the load shimmer)
 - `runningUpStairs` → `/assets/audio/ui/running-up-the-stairs.ogg`
 - `footstep01`–`footstep06` → `/assets/audio/footsteps/0N-footstep.ogg` — `footstep04` left out of `FOOTSTEP_SOUNDS` (too hot)
 - `swordSlashShorter` → `/assets/audio/combat/sword-slash-shorter.wav`
@@ -182,14 +183,14 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
      movements play per-clip sounds from `BOOK_CLIP_SOUNDS` — open creak, close slam (pitched down,
      delayed to the cover landing), page turn (speed 0.9 in reverse), and a single-recording riffle when
      loading. The GM's quill (`QUILL_WRITE_SOUND`) writes the defeat line once as it fades in. Choices
-     play `mechanicalClick`, arrow-key moves play `clickChangeTab`, and loading a save plays `loadChime`.
+     play `mechanicalClick` and arrow-key moves play `clickChangeTab`.
    - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`bombExplosion`) on 3×3 explosions.
    - Row/Column Clear: `LINE_CLEAR_SOUND` (`sweepSwish`) ahead of the match SFX.
    - Guard meter block: `blacksmithShorter` on incoming damage mitigation.
    - Enemy Break: `POISE_BREAK_SOUND` (`armorShatter`).
    - Victory rating: Star reveal and loot bonus tally play `clickChangeTab` and `clickCoin`.
 6. **Progression & Skills**: Level-up screen transition plays `levelUp`; purchasing active/passive skills plays `shimmeringSuccess`. On the allocation screen each point placed or withdrawn clicks (`STAT_ALLOC_CLICK_SOUND`, brighter up, duller down); the EXP fill tick train is wired but disabled (`EXP_FILL_TICK_SOUND` is `null` — redundant with the level-up jingle).
-7. **Save & Load**: The journal rework replaced the chimes — saving plays the quill (`JOURNAL_SAVE_SOUND`: full stroke for a fresh manual save, shorter and quieter for autosaves, a cross-out-then-write sequence on overwrite), loading flips pages back (`JOURNAL_LOAD_SOUND` → `pageRiffle`), and moving between slots ticks a soft page turn. The title screen's Load Game view opens and closes with the book sounds; deleting a slot keeps `mechanicalClick` until a page-tear asset lands.
+7. **Save & Load**: The journal rework replaced the chimes — saving plays the quill (`JOURNAL_SAVE_SOUND`: full stroke for a fresh manual save, shorter and quieter for autosaves, a cross-out-then-write sequence on overwrite), loading confirms with the shimmer (`JOURNAL_LOAD_SOUND` → `shimmeringSuccessShort`, fired at the click site before navigation), and moving between slots ticks a soft page turn. The title screen's Load Game view opens and closes with the book sounds; deleting a slot keeps `mechanicalClick` until a page-tear asset lands.
 8. **Pause Menu & Modals**: Tab switching and cursor moves play `clickChangeTab`; menu selections and dialog buttons play `mechanicalClick`.
 9. **Dialogue**: Advancing dialogue lines plays `mechanicalClick`.
 10. **Dungeon**: Chest events play `rhodesmasChime`; resting plays `shimmeringSuccessShorter`; the clear screen plays `shimmeringSuccess` plus a tally; Leave Dungeon plays `runningUpStairs` through the `stairs-ascent` global animation.
@@ -240,6 +241,7 @@ Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior s
 | Need | What to look for | Search terms |
 | --- | --- | --- |
 | Battle start | Dramatic encounter sting — drum hit, sword draw, or short swoosh, 0.5–1.5s. `swordSlashShorter` is wired as a placeholder; a real sting should also avoid reading as just another attack slash | "battle start sting", "encounter sound rpg", "sword draw shing", "war drum hit" |
+| Chest rattle | Wooden chest shaking/rattling, 2–3 knock-on-wood impacts for the 550ms shake before the lid pops — dry and mid-heavy, no metal. Wired as 3 one-shots at 0/200/385ms in the old implementation, so separate knocks work too | "wooden chest rattle", "wood knock impact", "chest shake", "wooden thump knock" |
 
 ### Level up
 

@@ -9,6 +9,8 @@ import {
   JOURNAL_CLOSE_SOUND,
   JOURNAL_CLOSE_VOLUME,
   JOURNAL_CLOSE_SPEED,
+  JOURNAL_LOAD_SOUND,
+  JOURNAL_LOAD_VOLUME,
 } from '~/constants/audio';
 import { getNavDirection, isConfirmKey, isCancelKey } from '~/constants/keyboard';
 import { useWindowKeyDown } from '~/hooks/use-window-keydown';
@@ -89,7 +91,7 @@ export function StartMenuModal({ onStartGame }: StartMenuModalProps) {
   const handleContinue = () => {
     if (!mostRecentSlotId) return;
     soundService.stopMusic(SoundNames.startMenuMusic);
-    soundService.playSound(SoundNames.shimmeringSuccessShort, 0.4, 0.1);
+    if (JOURNAL_LOAD_SOUND) soundService.playSound(JOURNAL_LOAD_SOUND, JOURNAL_LOAD_VOLUME, 0.1);
     loadSlot(mostRecentSlotId);
   };
 
