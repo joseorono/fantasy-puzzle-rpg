@@ -419,13 +419,17 @@ export const JOURNAL_OVERWRITE_SEQUENCE: SequenceSoundStep[] | null = [
 ];
 
 /**
- * Pages flipped back to an earlier chapter when a save loads, replacing `loadChime`.
- * The defeat epilogue opts out (`loadSlot`'s `silent` option): its book already riffles
- * its pages on screen, and the second copy landed on the map loading screen, where it
- * read as the loader's own sound. Set to `null` to disable.
+ * Bright confirm when a load is chosen from a menu, replacing `loadChime` — the same
+ * shimmer the title screen's Continue has always used. The paper riffle was tried here
+ * first and failed structurally: every load lands on the map loading screen within a
+ * frame, so a paper tail crossing that cut is heard as the loader's own sound no matter
+ * where it is fired from. The shimmer's tail instead reads as transition magic (it has
+ * overlapped the loader since the title screen shipped, unnoticed). Paper flipping stays
+ * where it belongs — the defeat epilogue's book, riffling visibly on screen. Played at
+ * the click site, before navigation. Set to `null` to disable.
  */
-export const JOURNAL_LOAD_SOUND: SoundNames | null = SoundNames.pageRiffle;
-export const JOURNAL_LOAD_VOLUME = 0.65;
+export const JOURNAL_LOAD_SOUND: SoundNames | null = SoundNames.shimmeringSuccessShort;
+export const JOURNAL_LOAD_VOLUME = 0.4;
 
 /**
  * Book open/close for the title screen's Load Game view, the one save/load surface with

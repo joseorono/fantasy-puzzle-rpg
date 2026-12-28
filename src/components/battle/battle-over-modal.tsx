@@ -232,8 +232,7 @@ export function BattleOverModal() {
           setting={isBossFight ? 'boss' : isInDungeonRun ? 'dungeon' : 'map'}
           onLoadSlot={(slotId) => {
             // The save is gone: leave for the title screen rather than stay on black.
-            // Silent: the book already riffled its pages for this load on screen.
-            if (!loadSlot(slotId, { silent: true })) finishDefeat();
+            if (!loadSlot(slotId)) finishDefeat();
           }}
           onMainMenu={finishDefeat}
         />

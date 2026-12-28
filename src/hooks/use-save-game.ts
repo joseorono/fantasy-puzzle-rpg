@@ -3,8 +3,6 @@ import { RESET } from 'jotai/utils';
 import {
   JOURNAL_AUTOSAVE_SPEED,
   JOURNAL_AUTOSAVE_VOLUME,
-  JOURNAL_LOAD_SOUND,
-  JOURNAL_LOAD_VOLUME,
   JOURNAL_OVERWRITE_SEQUENCE,
   JOURNAL_SAVE_SOUND,
   JOURNAL_SAVE_VOLUME,
@@ -95,12 +93,13 @@ export function useSaveGameActions() {
    * the map's back button visible — it hides itself when `canGoBack()` is false. For players
    * the map is the entry view with nothing behind it, so the button stays hidden.
    *
-   * @param options.silent Skip the journal page-riffle — for hosts that already played
-   * their own load ceremony (the defeat epilogue's book riffles its pages on screen).
-   * Without this the riffle fires twice, and the copy lands on the map loading screen.
+   * Plays nothing itself: every load lands on the map loading screen within a frame, so a
+   * sound fired here is heard as the loader's own. Feedback belongs to the calling menu,
+   * where the click actually happens.
+   *
    * @returns Whether the slot held a save. Another tab may have cleared it since it was picked.
    */
-  function loadSlot(slotId: SaveSlotId, options?: { silent?: boolean }): boolean {
+  function loadSlot(slotId: SaveSlotId): boolean {
     const save = store.get(saveSlotAtoms[slotId]);
     if (!save) return false;
 
@@ -116,8 +115,6 @@ export function useSaveGameActions() {
       goToMap({ mapId: save.currentMapId, showLoadingScreen: true }, { history: 'reset' });
     }
     store.set(isGameStartedAtom, true);
-    if (JOURNAL_LOAD_SOUND && options?.silent !== true)
-      soundService.playSound(JOURNAL_LOAD_SOUND, JOURNAL_LOAD_VOLUME, 0.05, 0.03);
     return true;
   }
 

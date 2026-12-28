@@ -1,5 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { JOURNAL_TICK_SOUND, JOURNAL_TICK_VOLUME, JOURNAL_TICK_SPEED, SoundNames } from '~/constants/audio';
+import {
+  JOURNAL_TICK_SOUND,
+  JOURNAL_TICK_VOLUME,
+  JOURNAL_TICK_SPEED,
+  JOURNAL_LOAD_SOUND,
+  JOURNAL_LOAD_VOLUME,
+  SoundNames,
+} from '~/constants/audio';
 import { getNavDirection, isConfirmKey } from '~/constants/keyboard';
 import { MANUAL_SAVE_SLOT_IDS, SAVE_SLOT_LABELS, type SaveSlotId } from '~/constants/storage-keys';
 import { useConfirm } from '~/hooks/use-confirm';
@@ -107,6 +114,9 @@ export function SaveLoadMenu({
       return;
     }
 
+    // In the menu, before navigation: once the loader is up, anything still
+    // sounding is heard as the loader's own (see the constant's rationale).
+    if (JOURNAL_LOAD_SOUND) soundService.playSound(JOURNAL_LOAD_SOUND, JOURNAL_LOAD_VOLUME, 0.1);
     loadSlot(slotId);
     onLoaded?.();
   }
