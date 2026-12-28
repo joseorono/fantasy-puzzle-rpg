@@ -86,6 +86,7 @@ export function GameLoader() {
     return (
       <div className="game-view start-menu-view">
         <StartMenu onStartClick={handleStartMenuClick} />
+        <ConfirmDialogHost />
       </div>
     );
   }

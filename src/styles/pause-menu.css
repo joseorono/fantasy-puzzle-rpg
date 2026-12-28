@@ -1896,7 +1896,7 @@
 .pause-menu-options-list {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
 .pause-menu-option-row {
@@ -1960,11 +1960,22 @@
   cursor: pointer;
 }
 
-/* Checkbox + explanatory copy (e.g. Reduced Motion), separated from the audio controls above. */
-.pause-menu-option-row--toggle {
-  gap: 0.5rem;
-  padding-top: 1.25rem;
+/* Mute on the left, Reset on the right; wraps when narrow. */
+.pause-menu-options-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+/* Reduced Motion and its explanatory copy, separated from the audio controls above. */
+.pause-menu-options-footer {
+  padding-top: 0.75rem;
   border-top: 1px solid rgba(212, 165, 116, 0.22);
+}
+
+.pause-menu-option-row--reset {
+  margin-left: auto;
 }
 
 .pause-menu-option-description {
@@ -1972,9 +1983,9 @@
   text-shadow: 1px 1px 0px #3a1e05;
   margin: 0;
   padding: 0 0.25rem;
-  max-width: 48ch;
-  font-size: 0.6rem;
-  line-height: 1.8;
+  max-width: 56ch;
+  font-size: 0.5rem;
+  line-height: 1.6;
   color: #b38a63;
 }
 
@@ -2023,6 +2034,10 @@
   padding: 0.35rem 0.4rem;
   margin: -0.35rem -0.4rem;
   background: rgba(212, 165, 116, 0.06);
+}
+
+.pause-menu-option-row--reset.pause-menu-option-row--kb-selected {
+  margin-left: auto;
 }
 
 /* A slider open for adjusting — the same gold, turned up, so edit mode is unmistakable
