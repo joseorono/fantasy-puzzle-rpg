@@ -34,6 +34,11 @@ export const CHEST_OPENING = {
   displayScale: 2,
   /** How long the chest rattles before the lid pops. */
   shakeMs: 550,
+  /** When each rattle starts, within `shakeMs`; keep in step with `chest-rattle` (and its duration) in chest-opening.css. */
+  rattleAtMs: [0, 200, 385],
+  rattleVolume: 0.35,
+  /** Playback speed added per rattle, so the clicks wind up. */
+  rattlePitchStep: 0.12,
   /** Per frame of the open row. */
   openFrameMs: 80,
   /**

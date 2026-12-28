@@ -118,8 +118,13 @@ export function ChestOpeningOverlay({ variant, loot, onDone }: ChestOpeningOverl
   }
 
   useEffect(() => {
-    // The shake is silent: `mechanicalClick` wound up here once, but UI clicks are not
-    // wooden-chest foley — the wanted-assets table in SOUNDS_TODO has the real rattle.
+    // Each rattle clicks a little higher, winding up to the pop. `mechanicalClick` is
+    // wrong-ish foley for a wooden chest, but a silent shake read worse — the real
+    // rattle is in the wanted-assets table in SOUNDS_TODO.
+    CHEST_OPENING.rattleAtMs.forEach((atMs, index) => {
+      const pitch = 1 + index * CHEST_OPENING.rattlePitchStep;
+      schedule(() => soundService.playSound(SoundNames.mechanicalClick, CHEST_OPENING.rattleVolume, 0, 0, pitch), atMs);
+    });
     schedule(openLid, CHEST_OPENING.shakeMs);
     return clearTimers;
     // Runs once: the timeline starts on mount, and every later beat schedules its own.
