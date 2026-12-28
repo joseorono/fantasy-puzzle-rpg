@@ -445,9 +445,10 @@ export const JOURNAL_CLOSE_VOLUME = 0.5;
 export const JOURNAL_CLOSE_SPEED = 0.9;
 
 /**
- * SFX gain for `rhodesmasChime` on dungeon chest events — instant loot with no ceremony,
- * so the chime is the whole feedback. Map chests don't use it: their node already chimed
- * the same file on discovery, and firing it again at the lid pop doubled up.
+ * SFX gain for `rhodesmasChime` when a chest opens, on the map and in dungeons. On the
+ * map the same file also chimes when the chest's node is first discovered — worst-case
+ * overlap for a mashing opener is the discovery's decaying tail under the pop's attack,
+ * which playtesting preferred over a pop with no chime at all.
  */
 export const CHEST_CHIME_VOLUME = 0.55;
 
