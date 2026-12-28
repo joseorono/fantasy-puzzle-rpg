@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSetAtom } from 'jotai';
 import { MAP_LOADING_MIN_DURATION_MS } from '~/constants/loading-screen';
-import {
-  LOADING_TICK_SOUND,
-  LOADING_TICK_VOLUME,
-  LOADING_TICK_INTERVAL_MS,
-  LOADING_TICK_SPEED,
-  LOADING_TOCK_SPEED,
-} from '~/constants/audio';
+import { LOADING_CLOCK_SOUND, LOADING_CLOCK_VOLUME } from '~/constants/audio';
 import { soundService } from '~/services/sound-service';
 import { isMapLoadingScreenActiveAtom } from '~/stores/app-atoms';
 
@@ -39,19 +33,13 @@ export function useMapLoadingScreen({ isEnabled, isReady }: UseMapLoadingScreenO
     return () => setIsActive(false);
   }, [isVisible, setIsActive]);
 
-  // The gears turn for as long as the screen is up: one tick a second, alternating
-  // pitch for the tick-tock. Stops when the fade-out starts, not when it ends.
+  // The gears turn for as long as the screen is up. The loop stops when the
+  // fade-out starts, not when it ends — the screen is already leaving by then.
   useEffect(() => {
-    if (!isVisible || !LOADING_TICK_SOUND) return;
-    const tickSound = LOADING_TICK_SOUND;
-    let isTock = false;
-    const tick = () => {
-      isTock = !isTock;
-      soundService.playSound(tickSound, LOADING_TICK_VOLUME, 0, 0, isTock ? LOADING_TOCK_SPEED : LOADING_TICK_SPEED);
-    };
-    tick();
-    const intervalId = setInterval(tick, LOADING_TICK_INTERVAL_MS);
-    return () => clearInterval(intervalId);
+    if (!isVisible || !LOADING_CLOCK_SOUND) return;
+    const clockSound = LOADING_CLOCK_SOUND;
+    soundService.startMusic(clockSound, LOADING_CLOCK_VOLUME);
+    return () => soundService.stopMusic(clockSound);
   }, [isVisible]);
 
   return { isVisible };

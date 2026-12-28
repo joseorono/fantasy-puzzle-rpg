@@ -288,9 +288,7 @@ export default function AudioLicensesDialogContent() {
 
         <p>
           Impact (bombExplosion) by Finnegan Cramer — License: Pixabay Content License&nbsp;
-          <a href="https://pixabay.com/users/finntastico-33933679/">
-            https://pixabay.com/users/finntastico-33933679/
-          </a>
+          <a href="https://pixabay.com/users/finntastico-33933679/">https://pixabay.com/users/finntastico-33933679/</a>
         </p>
 
         <p>
@@ -301,8 +299,14 @@ export default function AudioLicensesDialogContent() {
         </p>
 
         <p>
-          Embers on the Flagstone — stinger (tavernEmbersShort) by Paul Winter — License: Pixabay Content
-          License&nbsp;
+          Slow cinematic clock ticking (clockTicking) by DRAGON-STUDIO — License: Pixabay Content License&nbsp;
+          <a href="https://pixabay.com/users/dragon-studio-38165424/">
+            https://pixabay.com/users/dragon-studio-38165424/
+          </a>
+        </p>
+
+        <p>
+          Embers on the Flagstone — stinger (tavernEmbersShort) by Paul Winter — License: Pixabay Content License&nbsp;
           <a href="https://pixabay.com/users/kaazoom-448850/">https://pixabay.com/users/kaazoom-448850/</a>
         </p>
 

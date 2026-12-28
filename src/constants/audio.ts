@@ -67,6 +67,7 @@ export enum SoundNames {
   pageRiffle = 'pageRiffle',
   quillWrite = 'quillWrite',
   libraryFire = 'libraryFire',
+  clockTicking = 'clockTicking',
 }
 
 /**
@@ -139,6 +140,7 @@ export const soundFiles = {
   [SoundNames.pageRiffle]: '/assets/audio/book/page-riffle.ogg',
   [SoundNames.quillWrite]: '/assets/audio/book/quill-write.ogg',
   [SoundNames.libraryFire]: '/assets/audio/bg-noise/library-fire.ogg',
+  [SoundNames.clockTicking]: '/assets/audio/bg-noise/clock-ticking.ogg',
 };
 
 /** Looping battle tracks. The FOE and boss tracks are mastered much hotter, hence the lower gains. */
@@ -580,17 +582,14 @@ export const UPGRADE_SHARPEN_VOLUME = 0.5;
 // ─── Map loading screen ─────────────────────────────────────────────────────
 
 /**
- * Clockwork tick under the map loading screen — the bronze gear cluster turning.
- * `mechanicalClick` fired once a second, alternating pitch for the tick-tock feel.
- * Kept well under everything else: the file is mastered near full scale, so even
- * texture-level gain wants a small number. Ambience, not feedback — first-pass
- * tuning, audition pending. Set to `null` to disable.
+ * Clockwork loop under the map loading screen — the bronze gear cluster turning.
+ * `clockTicking` is a real clock recording cut to a seamless 7s loop (ticks exactly
+ * 1s apart), played through the music channel like the other ambience beds. It is
+ * mastered ~3dB hotter than the tavern walla, hence the lower gain for the same
+ * background presence — first-pass tuning, audition pending. Set to `null` to disable.
  */
-export const LOADING_TICK_SOUND: SoundNames | null = SoundNames.mechanicalClick;
-export const LOADING_TICK_VOLUME = 0.1;
-export const LOADING_TICK_INTERVAL_MS = 1000;
-export const LOADING_TICK_SPEED = 1.0;
-export const LOADING_TOCK_SPEED = 0.9;
+export const LOADING_CLOCK_SOUND: SoundNames | null = SoundNames.clockTicking;
+export const LOADING_CLOCK_VOLUME = 0.08;
 
 // ─── Map menus ──────────────────────────────────────────────────────────────
 
