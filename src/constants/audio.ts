@@ -444,7 +444,11 @@ export const JOURNAL_CLOSE_VOLUME = 0.5;
 /** Pitched down like the epilogue's close slam, so the book sounds the same everywhere. */
 export const JOURNAL_CLOSE_SPEED = 0.9;
 
-/** SFX gain for `rhodesmasChime` when a chest opens, on the map and in dungeons. */
+/**
+ * SFX gain for `rhodesmasChime` on dungeon chest events — instant loot with no ceremony,
+ * so the chime is the whole feedback. Map chests don't use it: their node already chimed
+ * the same file on discovery, and firing it again at the lid pop doubled up.
+ */
 export const CHEST_CHIME_VOLUME = 0.55;
 
 /**

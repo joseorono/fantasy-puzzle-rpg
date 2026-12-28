@@ -11,7 +11,7 @@ import { ChestSprite } from './chest-sprite';
 import { buildChestLootIcons } from './chest-loot-icons';
 import { CHEST_OPENING } from '~/constants/chest';
 import { RESOURCE_DISPLAY_ORDER, RESOURCE_ICON_NAMES, RESOURCE_LABELS } from '~/constants/resources';
-import { CHEST_CHIME_VOLUME, SoundNames } from '~/constants/audio';
+import { SoundNames } from '~/constants/audio';
 import { KeyboardKeys } from '~/constants/keyboard';
 import { getBestLootRarity } from '~/lib/loot';
 import { getRarityColor, getRarityLabel } from '~/lib/rarity';
@@ -105,7 +105,11 @@ export function ChestOpeningOverlay({ variant, loot, onDone }: ChestOpeningOverl
   function openLid() {
     clearTimers();
     setPhase('open');
-    soundService.playSound(SoundNames.rhodesmasChime, CHEST_CHIME_VOLUME, 0.1, 0.05);
+    // No chime here: the chest node already chimed `rhodesmasChime` when it was
+    // discovered, and a fast opener still has that tail decaying — the same file
+    // firing again at the pop stacks into a doubled chime. The discovery bell
+    // belongs to the discovery; the pop is carried by the treasure-sparkle family
+    // the items then continue.
     soundService.playSound(SoundNames.shimmeringSuccessShort, 0.8);
     schedule(() => launchIcon(0), CHEST_OPENING.revealDelayMs);
   }
