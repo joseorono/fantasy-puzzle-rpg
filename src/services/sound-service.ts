@@ -11,6 +11,8 @@ interface MusicPlayOptions {
   fadeIn?: boolean;
   /** Duration of fade-in in milliseconds. Defaults to 1000. */
   fadeInDurationMs?: number;
+  /** Where in the track to start, in seconds. Later loops still play the whole track. Defaults to 0. */
+  startSeconds?: number;
 }
 
 interface MusicRotationOptions {
@@ -235,6 +237,7 @@ class SoundService {
 
     const fadeIn = options?.fadeIn ?? false;
     const fadeInDurationMs = options?.fadeInDurationMs ?? 1000;
+    const start = options?.startSeconds ?? 0;
     const adjustedVolume = volume * this.musicVolume;
     const generation = this.musicGenerations.get(alias) ?? 0;
 
@@ -248,7 +251,7 @@ class SoundService {
     };
 
     if (!fadeIn) {
-      this.play(alias, { volume: adjustedVolume, loop: true }, trackInstance);
+      this.play(alias, { volume: adjustedVolume, loop: true, start }, trackInstance);
       return;
     }
 
@@ -275,7 +278,7 @@ class SoundService {
       }, stepIntervalMs);
     };
 
-    this.play(alias, { volume: 0, loop: true }, applyFade);
+    this.play(alias, { volume: 0, loop: true, start }, applyFade);
   }
 
   stopMusic(alias: SoundNames) {

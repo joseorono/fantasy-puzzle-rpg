@@ -591,6 +591,11 @@ export const UPGRADE_SHARPEN_VOLUME = 0.5;
  */
 export const LOADING_CLOCK_SOUND: SoundNames | null = SoundNames.clockTicking;
 export const LOADING_CLOCK_VOLUME = 0.08;
+/**
+ * Where in the loop the clock starts. From 0 the first tick lands under the load shimmer and
+ * the next is a full second away; from here the first tick comes about 0.35s in, in the clear.
+ */
+export const LOADING_CLOCK_START_SECONDS = 0.68;
 
 // ─── Map menus ──────────────────────────────────────────────────────────────
 

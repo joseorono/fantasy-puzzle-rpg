@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSetAtom } from 'jotai';
 import { MAP_LOADING_MIN_DURATION_MS } from '~/constants/loading-screen';
-import { LOADING_CLOCK_SOUND, LOADING_CLOCK_VOLUME } from '~/constants/audio';
+import { LOADING_CLOCK_SOUND, LOADING_CLOCK_START_SECONDS, LOADING_CLOCK_VOLUME } from '~/constants/audio';
 import { soundService } from '~/services/sound-service';
 import { isMapLoadingScreenActiveAtom } from '~/stores/app-atoms';
 
@@ -38,7 +38,7 @@ export function useMapLoadingScreen({ isEnabled, isReady }: UseMapLoadingScreenO
   useEffect(() => {
     if (!isVisible || !LOADING_CLOCK_SOUND) return;
     const clockSound = LOADING_CLOCK_SOUND;
-    soundService.startMusic(clockSound, LOADING_CLOCK_VOLUME);
+    soundService.startMusic(clockSound, LOADING_CLOCK_VOLUME, { startSeconds: LOADING_CLOCK_START_SECONDS });
     return () => soundService.stopMusic(clockSound);
   }, [isVisible]);
 
