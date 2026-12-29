@@ -490,6 +490,15 @@ describe('totalDamageDealt', () => {
     expect(store.get(totalDamageDealtAtom)).toBe(store.get(battleStateAtom).lastDamage?.amount);
   });
 
+  it('records how deep in a combo a match hit landed', () => {
+    const store = createBattleStore();
+    store.set(damageEnemyAtom, { hits: [{ amount: 1 }], cascadeLevel: 3 });
+    expect(store.get(battleStateAtom).lastDamage?.cascadeLevel).toBe(3);
+
+    store.set(damageEnemyAtom, { hits: [{ amount: 1 }] });
+    expect(store.get(battleStateAtom).lastDamage?.cascadeLevel).toBe(0);
+  });
+
   it('counts every hero skill by the HP it actually removed, so heals add nothing', () => {
     const store = createBattleStore([0, 0, 0, 0]);
 

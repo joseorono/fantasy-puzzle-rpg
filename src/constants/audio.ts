@@ -1,6 +1,6 @@
 import type { CharacterClass } from '~/types/rpg-elements';
 import type { BookClipName } from '~/types/magic-book';
-import type { BattleMusicKey, SoundClip } from '~/types/audio-types';
+import type { BattleMusicKey, ComboFade, ComboSoundKey, SoundClip } from '~/types/audio-types';
 
 export enum SoundNames {
   bgNoiseMiner = 'bgNoiseMiner',
@@ -181,9 +181,37 @@ export const TOWN_SFX_VOLUME = {
   navTick: 0.35,
 } as const;
 
+// ─── Combo sound mix ────────────────────────────────────────────────────────
+
+/**
+ * How each sound that repeats through a combo fades, step by step. The player's own move is always
+ * at full volume and every new move starts over. Enemy deaths, Breaks and ultimates never fade.
+ */
+export const COMBO_SOUND_FADE: Record<ComboSoundKey, ComboFade> = {
+  attack: { rate: 0.85, floor: 0.5 },
+  crit: { rate: 0.85, floor: 0.5 },
+  bomb: { rate: 0.85, floor: 0.5 },
+  /** The orb pop holds steady, so the combo keeps its beat. */
+  match: { rate: 1, floor: 1 },
+};
+
+/**
+ * How much sounds that start together (several heroes, crits or Breaks) share their volume:
+ * 0 leaves each at full volume, 1 splits it evenly. 0.5 keeps the group near the level of one.
+ */
+export const SIMULTANEOUS_SOUND_EXPONENT = 0.5;
+
+// ─── Match & battle impacts ─────────────────────────────────────────────────
+
 // Volume range for match-3 sounds (scaled by match size)
 export const MIN_MATCH_SOUND_VOLUME = 0.6;
 export const MAX_MATCH_SOUND_VOLUME = 0.75;
+export const MATCH_SOUND_VOLUME_VARIANCE = 0.1;
+export const MATCH_SOUND_SPEED_VARIANCE = 0.03;
+
+/** A match no living hero could act on: quieter, with a looser pitch. */
+export const EMPTY_MATCH_VOLUME_SCALE = 0.4;
+export const EMPTY_MATCH_SPEED_VARIANCE = 0.15;
 
 /**
  * Sound played when wildcard bomb orbs explode. Set to `null` to disable.
@@ -192,6 +220,10 @@ export const MAX_MATCH_SOUND_VOLUME = 0.75;
  */
 export const BOMB_EXPLOSION_SOUND: SoundNames | null = SoundNames.bombExplosion;
 export const BOMB_EXPLOSION_VOLUME = 0.32;
+export const BOMB_EXPLOSION_VOLUME_VARIANCE = 0.1;
+export const BOMB_EXPLOSION_SPEED_VARIANCE = 0.1;
+/** Wait (ms) from a match lighting up to its bombs going off. */
+export const BOMB_EXPLOSION_DELAY_MS = 200;
 
 /**
  * Sound played when an enemy Breaks (poise emptied, attack cancelled). Set to `null` to disable.
@@ -484,6 +516,8 @@ export const DEFEAT_CONTINUE_VOLUME = 0.55;
  */
 export const CRIT_SOUND: SoundNames | null = SoundNames.punchImpact;
 export const CRIT_SOUND_VOLUME = 0.2;
+export const CRIT_SOUND_VOLUME_VARIANCE = 0.1;
+export const CRIT_SOUND_SPEED_VARIANCE = 0.1;
 
 /**
  * One step of a sound sequence. The first step plays immediately; each later step fires

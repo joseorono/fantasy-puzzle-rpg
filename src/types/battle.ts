@@ -131,6 +131,8 @@ export interface BattleState {
     amountByEnemyId?: Record<string, number>;
     /** What produced the hit. A missing value is treated as `'match'` by consumers. */
     source?: 'match' | 'skill' | 'enemy';
+    /** Chain depth of the match that landed the hit (0 = the player's own move). Skills leave it unset. */
+    cascadeLevel?: number;
     /** Set when the incoming party hit was mitigated by Guard. */
     wasGuarded?: boolean;
     /** Set when Guard fully blocked the incoming hit. */

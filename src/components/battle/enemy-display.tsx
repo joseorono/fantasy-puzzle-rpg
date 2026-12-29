@@ -15,13 +15,16 @@ import {
 import { ENEMY_HP_THRESHOLD_BG, WEAK_CALLOUT_CLASSES } from '~/constants/ui';
 import { CRIT_DAMAGE_THRESHOLD, POISE_BREAK_CALLOUT_DURATION_MS } from '~/constants/battle';
 import {
+  COMBO_SOUND_FADE,
   CRIT_SOUND,
+  CRIT_SOUND_SPEED_VARIANCE,
   CRIT_SOUND_VOLUME,
+  CRIT_SOUND_VOLUME_VARIANCE,
   ENEMY_DEATH_SEQUENCE,
   POISE_BREAK_SOUND,
   POISE_BREAK_VOLUME,
 } from '~/constants/audio';
-import { getStackedVolume } from '~/lib/sound-mix';
+import { getComboFade, getStackedVolume } from '~/lib/sound-mix';
 import { cn } from '~/lib/utils';
 import { AdmurinEnemySprite } from '~/components/battle/admurin-enemy-sprite';
 import { useAdmurinEnemyMotion } from '~/hooks/use-admurin-enemy-motion';
@@ -121,7 +124,13 @@ function EnemySprite({ enemy, isSelected, isBattlePaused, onSelect }: EnemySprit
       ) {
         // Every enemy hit plays its own crit at the same moment.
         const hitCount = lastDamage.enemyIds?.length ?? 1;
-        soundService.playSound(CRIT_SOUND, getStackedVolume(CRIT_SOUND_VOLUME, hitCount), 0.1, 0.1);
+        const comboFade = getComboFade(COMBO_SOUND_FADE.crit, lastDamage.cascadeLevel ?? 0);
+        soundService.playSound(
+          CRIT_SOUND,
+          getStackedVolume(CRIT_SOUND_VOLUME, hitCount) * comboFade,
+          CRIT_SOUND_VOLUME_VARIANCE,
+          CRIT_SOUND_SPEED_VARIANCE,
+        );
       }
       setShowDamage(true);
       setIsRecoiling(true);

@@ -18,6 +18,17 @@ export type AudioSettings = z.infer<typeof audioSettingsSchema>;
 /** Which track a battle plays; the tracks live in `BATTLE_MUSIC`. */
 export type BattleMusicKey = 'standard' | 'foe' | 'boss';
 
+/** Sounds that repeat on every step of a combo; each has its own row in `COMBO_SOUND_FADE`. */
+export type ComboSoundKey = 'attack' | 'crit' | 'bomb' | 'match';
+
+/** How a repeated sound gets quieter as a combo grows. */
+export interface ComboFade {
+  /** Share of the volume kept on each further step: 0.85 is 15% quieter every time, 1 never fades. */
+  rate: number;
+  /** Lowest share of the volume it fades to. */
+  floor: number;
+}
+
 /** The part of a recording to play, in seconds from its start. */
 export interface SoundClip {
   startSeconds: number;

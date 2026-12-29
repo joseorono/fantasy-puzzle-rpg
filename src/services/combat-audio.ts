@@ -40,12 +40,13 @@ export function getMatchIntensity(orbCount: number): MatchIntensity {
  *
  * @param characterClass - The acting hero's class
  * @param orbCount - Orbs the move cleared, driving the intensity tier
+ * @param volumeScale - Share of the usual volume to play at, for combos and heroes acting together
  */
-export function playClassActionSound(characterClass: CharacterClass, orbCount: number): void {
+export function playClassActionSound(characterClass: CharacterClass, orbCount: number, volumeScale: number = 1): void {
   const spec = CLASS_ATTACK_SOUNDS[characterClass][getMatchIntensity(orbCount)];
   soundService.playSound(
     spec.sound,
-    spec.volume,
+    spec.volume * volumeScale,
     spec.volumeVariance ?? DEFAULT_VOLUME_VARIANCE,
     spec.speedVariance ?? DEFAULT_SPEED_VARIANCE,
     spec.speed ?? 1,
