@@ -91,15 +91,14 @@ Match attacks are wired: `landMatchEffects` in `match3-board.tsx` plays each act
 
 Journal-themed: a scribe writing down the tale. Replaces the current chimes and UI clicks in `save-load-menu.tsx` / `use-save-game.ts`. The game over book batch already in the library covers most of the raw material: `bookOpen`/`bookClose`, `pageTurn`, `pageRiffle` and one 2.2s quill cut (`quill-write.ogg` — the 54s source, freesound 507864, has many more strokes to cut for the varied save/overwrite/autosave versions below).
 
-- [x] Open the journal view: book opening — `JOURNAL_OPEN_SOUND` on the title screen's Load Game view. The pause menu's save/load panes are tabs, not a journal view: they keep the shared tab tick until the visual journal rework lands
-- [x] Move between slots: soft page turn — `JOURNAL_TICK_SOUND` (`pageTurn` at speed 1.2, volume 0.25) replaces `clickChangeTab` in `save-load-menu.tsx`. **Audition**: 0.5s of page turn per cursor move may mush on rapid scrolling — tune `JOURNAL_TICK_VOLUME` / `JOURNAL_TICK_SPEED` by ear
+- [x] Open / close the title screen's Load Game view: `mechanicalClick` at `START_MENU_MODAL_CLICK_VOLUME` (0.15), same as Settings and Credits. Book open/close sounds were tried and dropped, because that view doesn't look like a book
+- [x] Move between slots: `clickChangeTab` in the title screen and pause menu lists; a soft page turn only on the game over book — `JOURNAL_TICK_SOUND` (`pageTurn` at speed 1.2, volume 0.25). **Audition**: 0.5s of page turn per cursor move may mush on rapid scrolling — tune `JOURNAL_TICK_VOLUME` / `JOURNAL_TICK_SPEED` by ear
 - [x] Save: quill scratching across the page — `JOURNAL_SAVE_SOUND` (`quillWrite` at 0.6) replaces `saveChime` in `use-save-game.ts`. The trailing flourish is not there yet: it wants a second quill stroke cut from the source (see below)
   - [x] Autosave: a shorter, quieter quill stroke — same recording at speed 1.4, volume 0.3 (playback speed is the only trim playback has)
   - [ ] Save flourish / varied strokes — the save, overwrite and epilogue quill all share the one 2.2s cut; more strokes cuttable from the same 54s source (freesound 507864, dense spots around 0.7, 2.2, 4.9, 8 and 9.5s)
 - [x] Overwrite: quill crossing out a line, then writing — `JOURNAL_OVERWRITE_SEQUENCE`: a faster, quieter pass (speed 1.4) then the full stroke at 1.6s. Both passes are the one recording at different speeds; dedicated cross-out material would read better
 - [x] Load: bright confirm — `JOURNAL_LOAD_SOUND` (`shimmeringSuccessShort` at 0.4) replaces `loadChime`, played at the click site (`save-load-menu.tsx`, title Continue) before navigation. The paper riffle was tried here first and failed structurally: every load lands on the map loading screen within a frame, so a paper tail crossing that cut is heard as the loader's own sound no matter where it fires — the shimmer's tail instead reads as transition magic, as it has since the title screen shipped. Paper flipping stays in the defeat epilogue's book, where it riffles visibly on screen
 - [ ] Delete: page torn out (replaces `mechanicalClick`) — **needs the asset**, see the wanted-assets table
-- [x] Close the journal view: book closing — `JOURNAL_CLOSE_SOUND` on leaving the title screen's Load Game view, pitched down to 0.9 like the epilogue's close
 
 All volumes above are first-pass guesses by measured loudness (the quill cut peaks ~13dB under the chime it replaces — it intentionally reads more intimate than the old feedback). Everything wants one ear pass on real hardware.
 
@@ -183,14 +182,15 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
      movements play per-clip sounds from `BOOK_CLIP_SOUNDS` — open creak, close slam (pitched down,
      delayed to the cover landing), page turn (speed 0.9 in reverse), and a single-recording riffle when
      loading. The GM's quill (`QUILL_WRITE_SOUND`) writes the defeat line once as it fades in. Choices
-     play `mechanicalClick` and arrow-key moves play `clickChangeTab`.
+     play `mechanicalClick`, arrow-key moves play `clickChangeTab`, and moving between save slots plays a
+     soft page turn (`JOURNAL_TICK_SOUND`).
    - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`bombExplosion`) on 3×3 explosions.
    - Row/Column Clear: `LINE_CLEAR_SOUND` (`sweepSwish`) ahead of the match SFX.
    - Guard meter block: `blacksmithShorter` on incoming damage mitigation.
    - Enemy Break: `POISE_BREAK_SOUND` (`armorShatter`).
    - Victory rating: Star reveal and loot bonus tally play `clickChangeTab` and `clickCoin`.
 6. **Progression & Skills**: Level-up screen transition plays `levelUp`; purchasing active/passive skills plays `shimmeringSuccess`. On the allocation screen each point placed or withdrawn clicks (`STAT_ALLOC_CLICK_SOUND`, brighter up, duller down); the EXP fill tick train is wired but disabled (`EXP_FILL_TICK_SOUND` is `null` — redundant with the level-up jingle).
-7. **Save & Load**: The journal rework replaced the chimes — saving plays the quill (`JOURNAL_SAVE_SOUND`: full stroke for a fresh manual save, shorter and quieter for autosaves, a cross-out-then-write sequence on overwrite), loading confirms with the shimmer (`JOURNAL_LOAD_SOUND` → `shimmeringSuccessShort`, fired at the click site before navigation), and moving between slots ticks a soft page turn. The title screen's Load Game view opens and closes with the book sounds; deleting a slot keeps `mechanicalClick` until a page-tear asset lands.
+7. **Save & Load**: The journal rework replaced the chimes — saving plays the quill (`JOURNAL_SAVE_SOUND`: full stroke for a fresh manual save, shorter and quieter for autosaves, a cross-out-then-write sequence on overwrite), loading confirms with the shimmer (`JOURNAL_LOAD_SOUND` → `shimmeringSuccessShort`, fired at the click site before navigation), and moving between slots plays `clickChangeTab` (a soft page turn on the game over book). The title screen's Load Game, Settings and Credits modals open and close with a quiet `mechanicalClick` (`START_MENU_MODAL_CLICK_VOLUME`); deleting a slot keeps `mechanicalClick` until a page-tear asset lands.
 8. **Pause Menu & Modals**: Tab switching and cursor moves play `clickChangeTab`; menu selections and dialog buttons play `mechanicalClick`.
 9. **Dialogue**: Advancing dialogue lines plays `mechanicalClick`.
 10. **Dungeon**: Chest events play `rhodesmasChime`; resting plays `shimmeringSuccessShorter`; the clear screen plays `shimmeringSuccess` plus a tally; Leave Dungeon plays `runningUpStairs` through the `stairs-ascent` global animation.
