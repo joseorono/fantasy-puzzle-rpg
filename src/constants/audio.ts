@@ -400,10 +400,11 @@ export const AUTOSAVE_CHIME_VOLUME = 0.25;
 /**
  * Cursor tick when moving between save slots on the defeat epilogue's book: a soft page
  * turn, sped up so rapid moves read as a quick flip. Slot lists that aren't drawn as a
- * book keep the shared `clickChangeTab` tick. Set to `null` to disable.
+ * book keep the shared `clickChangeTab` tick, which this volume is level-matched to: the
+ * recording is far hotter, and must sit well under the book's own turn. Set to `null` to disable.
  */
 export const JOURNAL_TICK_SOUND: SoundNames | null = SoundNames.pageTurn;
-export const JOURNAL_TICK_VOLUME = 0.25;
+export const JOURNAL_TICK_VOLUME = 0.09;
 export const JOURNAL_TICK_SPEED = 1.2;
 
 /**
