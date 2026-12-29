@@ -28,7 +28,7 @@ Looping tracks and the inn's tunes. One-shot stings (victory, defeat, level up) 
 Registered in `src/constants/audio.ts` and credited in `src/components/licenses/audio-licenses.tsx`.
 
 - `startMenuMusic` → `/assets/audio/ui/epic-cinematic.ogg`
-  - Volume 0.15
+  - Volume 0.08 (`START_MENU_MUSIC_VOLUME`)
 - `combatMusic` → `/assets/audio/bg-noise/combatMusic.ogg`
   - 0:14, volume 0.5
 - `fightMusicLoop` → `/assets/audio/ui/fight-music-loop.ogg`

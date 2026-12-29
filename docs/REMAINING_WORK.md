@@ -105,7 +105,7 @@ Measured 2026-09-14 with `npm run visualize-bundle:json` (`vite-bundle-visualize
 - [x] Chest-open sounds — done (rattles, open chime and per-item sounds in `chest-opening-overlay.tsx`).
 - [x] Level-up bar-fill sound — wired (`EXP_FILL_TICK_SOUND`) and deliberately left `null`: redundant with the level-up jingle per playtesting.
 - [x] Dedicated Inn ambience track — done: the `tavernWalla` crowd loops as a bed while inside. The looping tavern tune is still missing — tracked in `docs/MUSIC_TODO.md`.
-- [x] Save/load journal rework — done except the delete page-tear, which needs a new asset (see `docs/SOUNDS_TODO.md`). The pause menu panes keep the shared tab tick until the visual journal rework lands.
+- [x] Save/load journal rework — done except the delete page-tear, which needs a new asset (see `docs/SOUNDS_TODO.md`). The title screen and pause menu slot lists use the shared menu sounds; book sounds play only on the game over book.
 
 ## Testing / tech debt
 
