@@ -11,7 +11,7 @@ import { ChestSprite } from './chest-sprite';
 import { buildChestLootIcons } from './chest-loot-icons';
 import { CHEST_OPENING } from '~/constants/chest';
 import { RESOURCE_DISPLAY_ORDER, RESOURCE_ICON_NAMES, RESOURCE_LABELS } from '~/constants/resources';
-import { SoundNames } from '~/constants/audio';
+import { CHEST_CHIME_VOLUME, SoundNames } from '~/constants/audio';
 import { KeyboardKeys } from '~/constants/keyboard';
 import { getBestLootRarity } from '~/lib/loot';
 import { getRarityColor, getRarityLabel } from '~/lib/rarity';
@@ -105,11 +105,7 @@ export function ChestOpeningOverlay({ variant, loot, onDone }: ChestOpeningOverl
   function openLid() {
     clearTimers();
     setPhase('open');
-    // No chime here: the chest node already chimed `rhodesmasChime` when it was
-    // discovered, and a fast opener still has that tail decaying — the same file
-    // firing again at the pop stacks into a doubled chime. The discovery bell
-    // belongs to the discovery; the pop is carried by the treasure-sparkle family
-    // the items then continue.
+    soundService.playSound(SoundNames.rhodesmasChime, CHEST_CHIME_VOLUME, 0.1, 0.05);
     soundService.playSound(SoundNames.shimmeringSuccessShort, 0.8);
     schedule(() => launchIcon(0), CHEST_OPENING.revealDelayMs);
   }
@@ -122,8 +118,13 @@ export function ChestOpeningOverlay({ variant, loot, onDone }: ChestOpeningOverl
   }
 
   useEffect(() => {
-    // The shake is silent: `mechanicalClick` wound up here once, but UI clicks are not
-    // wooden-chest foley — the wanted-assets table in SOUNDS_TODO has the real rattle.
+    // Each rattle clicks a little higher, winding up to the pop. `mechanicalClick` is
+    // wrong-ish foley for a wooden chest, but a silent shake read worse — the real
+    // rattle is in the wanted-assets table in SOUNDS_TODO.
+    CHEST_OPENING.rattleAtMs.forEach((atMs, index) => {
+      const pitch = 1 + index * CHEST_OPENING.rattlePitchStep;
+      schedule(() => soundService.playSound(SoundNames.mechanicalClick, CHEST_OPENING.rattleVolume, 0, 0, pitch), atMs);
+    });
     schedule(openLid, CHEST_OPENING.shakeMs);
     return clearTimers;
     // Runs once: the timeline starts on mount, and every later beat schedules its own.
