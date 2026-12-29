@@ -1,4 +1,4 @@
-import { useGlobalAnimation } from '~/components/global-animations-system';
+import { useGlobalAnimation } from '~/hooks/use-global-animation';
 import { BATTLE_TRANSITION_ANIMATIONS, MAP_TRAVEL_ANIMATION, TOWN_ENTRY_ANIMATION } from '~/constants/animation-system';
 
 /**

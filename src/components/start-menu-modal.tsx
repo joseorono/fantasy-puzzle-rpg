@@ -2,7 +2,13 @@ import { useState, useEffect, useRef } from 'react';
 import { PauseMenuOptions } from './pause-menu/tabs/pause-menu-options';
 import { SaveLoadMenu } from './save-load/save-load-menu';
 import { soundService } from '~/services/sound-service';
-import { SoundNames } from '~/constants/audio';
+import {
+  SoundNames,
+  JOURNAL_LOAD_SOUND,
+  JOURNAL_LOAD_VOLUME,
+  START_MENU_MODAL_CLICK_VOLUME,
+  START_MENU_MUSIC_VOLUME,
+} from '~/constants/audio';
 import { getNavDirection, isConfirmKey, isCancelKey } from '~/constants/keyboard';
 import { useWindowKeyDown } from '~/hooks/use-window-keydown';
 import { useKeyboardSelection } from '~/hooks/use-keyboard-selection';
@@ -53,7 +59,7 @@ export function StartMenuModal({ onStartGame }: StartMenuModalProps) {
   );
 
   useEffect(() => {
-    soundService.startMusic(SoundNames.startMenuMusic, 0.15);
+    soundService.startMusic(SoundNames.startMenuMusic, START_MENU_MUSIC_VOLUME);
     return () => {
       soundService.stopMusic(SoundNames.startMenuMusic);
     };
@@ -82,27 +88,27 @@ export function StartMenuModal({ onStartGame }: StartMenuModalProps) {
   const handleContinue = () => {
     if (!mostRecentSlotId) return;
     soundService.stopMusic(SoundNames.startMenuMusic);
-    soundService.playSound(SoundNames.shimmeringSuccessShort, 0.4, 0.1);
+    if (JOURNAL_LOAD_SOUND) soundService.playSound(JOURNAL_LOAD_SOUND, JOURNAL_LOAD_VOLUME, 0.1);
     loadSlot(mostRecentSlotId);
   };
 
   const handleOpenLoad = () => {
-    soundService.playSound(SoundNames.mechanicalClick, 0.5);
+    soundService.playSound(SoundNames.mechanicalClick, START_MENU_MODAL_CLICK_VOLUME);
     setActiveTab('load');
   };
 
   const handleBackToMain = () => {
-    soundService.playSound(SoundNames.mechanicalClick, 0.5);
+    soundService.playSound(SoundNames.mechanicalClick, START_MENU_MODAL_CLICK_VOLUME);
     setActiveTab('main');
   };
 
   const handleOpenSettings = () => {
-    soundService.playSound(SoundNames.mechanicalClick, 0.5);
+    soundService.playSound(SoundNames.mechanicalClick, START_MENU_MODAL_CLICK_VOLUME);
     setActiveTab('settings');
   };
 
   const handleOpenCredits = () => {
-    soundService.playSound(SoundNames.mechanicalClick, 0.5);
+    soundService.playSound(SoundNames.mechanicalClick, START_MENU_MODAL_CLICK_VOLUME);
     setIsCreditsOpen(true);
   };
 

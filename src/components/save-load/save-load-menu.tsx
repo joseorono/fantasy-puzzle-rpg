@@ -1,5 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { SoundNames } from '~/constants/audio';
+import {
+  JOURNAL_TICK_SOUND,
+  JOURNAL_TICK_VOLUME,
+  JOURNAL_TICK_SPEED,
+  JOURNAL_LOAD_SOUND,
+  JOURNAL_LOAD_VOLUME,
+  SoundNames,
+} from '~/constants/audio';
 import { getNavDirection, isConfirmKey } from '~/constants/keyboard';
 import { MANUAL_SAVE_SLOT_IDS, SAVE_SLOT_LABELS, type SaveSlotId } from '~/constants/storage-keys';
 import { useConfirm } from '~/hooks/use-confirm';
@@ -56,16 +63,28 @@ export function SaveLoadMenu({
 
   const slotIds = mode === 'save' ? MANUAL_SAVE_SLOT_IDS : LOAD_SLOT_ORDER;
 
+  /** Set while the pane selects its first slot by itself, which the book does without a sound. */
+  const isRevealingRef = useRef(false);
+
   const selection = useKeyboardSelection(
     slotIds.map((id) => [{ id, disabled: mode === 'load' && slots[id] === null }]),
-    { onMove: () => soundService.playSound(SoundNames.clickChangeTab, 0.35, 0.1, 0.05) },
+    {
+      onMove: () => {
+        if (variant !== 'book') soundService.playSound(SoundNames.clickChangeTab, 0.35, 0.1, 0.05);
+        else if (JOURNAL_TICK_SOUND && !isRevealingRef.current)
+          soundService.playSound(JOURNAL_TICK_SOUND, JOURNAL_TICK_VOLUME, 0.1, 0.05, JOURNAL_TICK_SPEED);
+      },
+    },
   );
 
   // Entering the pane reveals the first slot right away (not on the next keypress).
   const selectionRef = useRef(selection);
   selectionRef.current = selection;
   useEffect(() => {
-    if (keyboardActive && selectionRef.current.selectedId === null) selectionRef.current.move('down');
+    if (!keyboardActive || selectionRef.current.selectedId !== null) return;
+    isRevealingRef.current = true;
+    selectionRef.current.move('down');
+    isRevealingRef.current = false;
   }, [keyboardActive]);
 
   async function handleActivate(slotId: SaveSlotId) {
@@ -102,6 +121,9 @@ export function SaveLoadMenu({
       return;
     }
 
+    // In the menu, before navigation: once the loader is up, anything still
+    // sounding is heard as the loader's own (see the constant's rationale).
+    if (JOURNAL_LOAD_SOUND) soundService.playSound(JOURNAL_LOAD_SOUND, JOURNAL_LOAD_VOLUME, 0.1);
     loadSlot(slotId);
     onLoaded?.();
   }

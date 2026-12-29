@@ -82,3 +82,23 @@ export function canPlayerOccupy(
   if (open === null || isGateTile) return true;
   return open[row * mask.width + col] === 1;
 }
+
+/**
+ * Whether a tile is ground the player could walk on if not for an unbeaten gate, as opposed to
+ * a wall, which is never walkable.
+ *
+ * @param mask Ground walkability.
+ * @param open From {@link floodOpenTiles}, or `null` when the map has no unbeaten gates.
+ * @param isGateTile Whether the tile holds an unbeaten gate.
+ * @param row Grid row.
+ * @param col Grid column.
+ */
+export function isSealedByGate(
+  mask: WalkableMask,
+  open: Uint8Array | null,
+  isGateTile: boolean,
+  row: number,
+  col: number,
+): boolean {
+  return isMaskWalkable(mask, row, col) && !canPlayerOccupy(mask, open, isGateTile, row, col);
+}

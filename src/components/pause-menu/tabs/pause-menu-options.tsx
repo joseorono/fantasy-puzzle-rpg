@@ -9,18 +9,21 @@ import {
 } from '~/stores/pause-menu-atoms';
 import { soundService } from '~/services/sound-service';
 import { SoundNames } from '~/constants/audio';
+import { ACCESSIBILITY_DEFAULTS, AUDIO_DEFAULTS } from '~/constants/storage-keys';
 import { getNavDirection, isConfirmKey, isCancelKey } from '~/constants/keyboard';
+import { useConfirm } from '~/hooks/use-confirm';
 import { useWindowKeyDown } from '~/hooks/use-window-keydown';
 import { useKeyboardSelection } from '~/hooks/use-keyboard-selection';
 import { FranukaSlider } from '~/components/ui-custom/franuka-slider';
 import { IndigolayCheckbox } from '~/components/ui-custom/indigolay-checkbox';
+import { ToffecButton } from '~/components/ui-custom/toffec-button';
 import { PauseMenuTabHeader } from '~/components/pause-menu/pause-menu-tab-header';
 import { KeyHintPill } from '~/components/ui-custom/key-hint-pill';
 import { cn } from '~/lib/utils';
 
-type OptionRowId = 'master' | 'music' | 'sfx' | 'mute' | 'reduced-motion';
+type OptionRowId = 'master' | 'music' | 'sfx' | 'mute' | 'reduced-motion' | 'reset';
 
-const OPTION_ROWS: OptionRowId[] = ['master', 'music', 'sfx', 'mute', 'reduced-motion'];
+const OPTION_ROWS: OptionRowId[] = ['master', 'music', 'sfx', 'mute', 'reset', 'reduced-motion'];
 const SLIDER_ROWS: OptionRowId[] = ['master', 'music', 'sfx'];
 
 /** How far ←/→ nudges a volume slider per keypress (native key repeat gives held-key sweeps). */
@@ -51,9 +54,17 @@ export function PauseMenuOptions({
   const [sfxVolume, setSfxVolume] = useAtom(sfxVolumeAtom);
   const [isMuted, setIsMuted] = useAtom(isMutedAtom);
   const [reducedMotion, setReducedMotion] = useAtom(reducedMotionAtom);
+  const confirm = useConfirm();
+
+  const isAtDefaults =
+    masterVolume === AUDIO_DEFAULTS.masterVolume &&
+    musicVolume === AUDIO_DEFAULTS.musicVolume &&
+    sfxVolume === AUDIO_DEFAULTS.sfxVolume &&
+    isMuted === AUDIO_DEFAULTS.muted &&
+    reducedMotion === ACCESSIBILITY_DEFAULTS.reducedMotion;
 
   const selection = useKeyboardSelection(
-    OPTION_ROWS.map((id) => [{ id }]),
+    OPTION_ROWS.map((id) => [{ id, disabled: id === 'reset' && isAtDefaults }]),
     { onMove: () => soundService.playSound(SoundNames.clickChangeTab, 0.35, 0.1, 0.05) },
   );
 
@@ -91,10 +102,30 @@ export function PauseMenuOptions({
     soundService.setSfxVolume(vol / 100);
   }
 
-  function handleMuteToggle() {
-    const nextMuted = !isMuted;
+  function applyMuted(nextMuted: boolean) {
     setIsMuted(nextMuted);
     soundService.setMuted(nextMuted);
+  }
+
+  function handleMuteToggle() {
+    applyMuted(!isMuted);
+  }
+
+  async function handleReset() {
+    if (isAtDefaults) return;
+    const ok = await confirm({
+      title: 'Reset Settings?',
+      message: 'Volume and accessibility settings will return to their defaults.',
+      confirmLabel: 'Reset',
+    });
+    if (!ok) return;
+
+    handleMasterChange([AUDIO_DEFAULTS.masterVolume]);
+    handleMusicChange([AUDIO_DEFAULTS.musicVolume]);
+    handleSfxChange([AUDIO_DEFAULTS.sfxVolume]);
+    applyMuted(AUDIO_DEFAULTS.muted);
+    setReducedMotion(ACCESSIBILITY_DEFAULTS.reducedMotion);
+    soundService.playSound(SoundNames.mechanicalClick, 0.5);
   }
 
   function nudgeVolume(id: OptionRowId, delta: number) {
@@ -169,6 +200,7 @@ export function PauseMenuOptions({
         setEditingRowId(selectedId);
       } else if (selectedId === 'mute') handleMuteToggle();
       else if (selectedId === 'reduced-motion') setReducedMotion(!reducedMotion);
+      else if (selectedId === 'reset') void handleReset();
     }
   }, keyboardActive);
 
@@ -272,35 +304,53 @@ export function PauseMenuOptions({
           />
         </div>
 
-        <div className={rowClass('mute', 'pause-menu-option-row--mute')}>
-          <button type="button" className="pause-menu-mute-toggle" aria-pressed={isMuted} onClick={handleMuteToggle}>
-            <img
-              className="pause-menu-mute-toggle__icon"
-              src={
-                isMuted === true ? '/assets/icons/indigolay/icon-mute.png' : '/assets/icons/indigolay/icon-unmute.png'
-              }
-              alt=""
-              draggable={false}
-            />
-            <span className="pause-menu-option-label">{isMuted ? 'Unmute Audio' : 'Mute Audio'}</span>
-          </button>
+        <div className="pause-menu-options-actions">
+          <div className={rowClass('mute', 'pause-menu-option-row--mute')}>
+            <button type="button" className="pause-menu-mute-toggle" aria-pressed={isMuted} onClick={handleMuteToggle}>
+              <img
+                className="pause-menu-mute-toggle__icon"
+                src={
+                  isMuted === true ? '/assets/icons/indigolay/icon-mute.png' : '/assets/icons/indigolay/icon-unmute.png'
+                }
+                alt=""
+                draggable={false}
+              />
+              <span className="pause-menu-option-label">{isMuted ? 'Unmute Audio' : 'Mute Audio'}</span>
+            </button>
+          </div>
+          <div className={rowClass('reset', 'pause-menu-option-row--reset')}>
+            <ToffecButton
+              type="button"
+              variant="tan"
+              size="xs"
+              disabled={isAtDefaults}
+              onClick={() => void handleReset()}
+            >
+              Reset to Defaults
+            </ToffecButton>
+          </div>
         </div>
 
-        <div className={rowClass('reduced-motion', 'pause-menu-option-row--toggle')}>
-          <IndigolayCheckbox
-            size="sm"
-            checked={reducedMotion}
-            onChange={(event) => setReducedMotion(event.target.checked)}
-            label="Reduced Motion"
-          />
-          <p className="pause-menu-option-description">
-            Calms the screen down: no shakes, freeze-frames, or flashing bursts, and menus snap into place instead of
-            sliding. Easier on the eyes if motion makes you queasy — the trade-off is that combat loses most of its
-            juice.
-          </p>
-          <p className="pause-menu-option-note pixel-outlined-text italic">
-            Off by default. <br /> Flip it any time — your choice is remembered.
-          </p>
+        <div className="pause-menu-options-footer">
+          <div className={rowClass('reduced-motion')}>
+            <IndigolayCheckbox
+              size="sm"
+              checked={reducedMotion}
+              onChange={(event) => setReducedMotion(event.target.checked)}
+              label="Reduced Motion"
+            />
+            <p className="pause-menu-option-description">
+              Calms the screen down: no shakes, freeze-frames, or flashing bursts, and menus snap into place instead of
+              sliding. Easier on the eyes if motion makes you queasy — the trade-off is that combat loses most of its
+              juice.
+            </p>
+            {reducedMotion && (
+              <p className="pause-menu-option-note pixel-outlined-text italic">
+                Heads up: this breaks many animations and makes the game feel worse. <br /> It's off by default, so only
+                keep it on if you need it.
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </>

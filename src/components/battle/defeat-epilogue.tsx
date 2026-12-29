@@ -7,6 +7,9 @@ import {
   LIBRARY_AMBIENCE_VOLUME,
   QUILL_WRITE_SOUND,
   QUILL_WRITE_VOLUME,
+  JOURNAL_TICK_SOUND,
+  JOURNAL_TICK_VOLUME,
+  JOURNAL_TICK_SPEED,
 } from '~/constants/audio';
 import { BOOK_LIBRARY_IMAGE, BOOK_MAP_IMAGE } from '~/constants/magic-book';
 import { DEFEAT_EPILOGUE_TIMING } from '~/constants/defeat-epilogue';
@@ -176,7 +179,9 @@ export function DefeatEpilogue({ setting, onLoadSlot, onMainMenu }: DefeatEpilog
     if (card === hoverCardRef.current) return;
     hoverCardRef.current = card;
     if (!card || card.classList.contains('save-slot-card--disabled')) return;
-    playCursorTick();
+    // Slots tick the journal page turn on keyboard moves — the pointer gets the same.
+    if (JOURNAL_TICK_SOUND)
+      soundService.playSound(JOURNAL_TICK_SOUND, JOURNAL_TICK_VOLUME, 0.1, 0.05, JOURNAL_TICK_SPEED);
   }
 
   function handlePlaybackEnd() {

@@ -75,21 +75,25 @@ export const ANIMATION_CONFIG: Record<GlobalAnimationType, AnimationConfig> = {
     duration: 1200,
     strategy: 'overlay',
     className: 'anim-battle-swirl',
+    sound: { name: SoundNames.swordSlashShorter, volume: 0.3 },
   },
   'battle-flash-wipe': {
     duration: 1000,
     strategy: 'overlay',
     className: 'anim-battle-flash-wipe',
+    sound: { name: SoundNames.swordSlashShorter, volume: 0.3 },
   },
   'battle-blinds': {
     duration: 600,
     strategy: 'overlay',
     className: 'anim-battle-blinds',
+    sound: { name: SoundNames.swordSlashShorter, volume: 0.3 },
   },
   'battle-zoom-shake': {
     duration: 900,
     strategy: 'game-screen',
     className: 'anim-battle-zoom-shake',
+    sound: { name: SoundNames.swordSlashShorter, volume: 0.3 },
   },
 };
 

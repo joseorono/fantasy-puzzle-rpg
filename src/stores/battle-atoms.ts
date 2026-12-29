@@ -326,6 +326,7 @@ export const damageEnemyAtom = atom(null, (get, set, hit: number | EnemyHit | En
       enemyId: selectedId,
       characterId,
       hits: finalHits,
+      cascadeLevel,
       weaknessByEnemyId: weakness.weakSource ? { [selectedId]: weakness.weakSource } : undefined,
     },
     lastPreemptiveStrike: isPreemptive ? { timestamp } : currentState.lastPreemptiveStrike,

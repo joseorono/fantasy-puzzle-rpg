@@ -1,16 +1,18 @@
 /* this is carl's domain */
-import { sound } from '@pixi/sound';
+import { sound, type IMediaInstance, type PlayOptions } from '@pixi/sound';
 import { betweenZeroAndOne, getRandomlyVariedValue } from '~/lib/math';
 import { SoundNames } from '~/constants/audio';
 import { soundFiles, type SequenceSoundStep } from '~/constants/audio';
 import { AUDIO_DEFAULTS, AUDIO_STORAGE_KEYS } from '~/constants/storage-keys';
 import { readPersistedValue, writePersistedValue } from '~/lib/storage';
-import { mutedSchema, volumePercentSchema, type AudioSettings } from '~/types/audio-types';
+import { mutedSchema, volumePercentSchema, type AudioSettings, type SoundClip } from '~/types/audio-types';
 
 interface MusicPlayOptions {
   fadeIn?: boolean;
   /** Duration of fade-in in milliseconds. Defaults to 1000. */
   fadeInDurationMs?: number;
+  /** Where in the track to start, in seconds. Later loops still play the whole track. Defaults to 0. */
+  startSeconds?: number;
 }
 
 interface MusicRotationOptions {
@@ -62,30 +64,9 @@ class SoundService {
       this.audioLoaded = false;
       this.isPreloading = false;
       this.initVolumeFromStorage();
-      this.initTabReturnRecovery();
       SoundService.instance = this;
     }
     return SoundService.instance;
-  }
-
-  /**
-   * pixi-sound 6.x auto-pauses everything when the window blurs, but its focus handler never
-   * resumes the real AudioContext when the browser also suspended it while the tab was hidden —
-   * the sound system then stays dead until something else resumes the context. Fixed upstream
-   * in 6.1.0; until the upgrade lands, force both layers back to life when the tab returns.
-   */
-  private initTabReturnRecovery() {
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) return;
-      const ctx = sound.context;
-      const state = ctx.audioContext.state as AudioContextState | 'interrupted';
-      if (state === 'suspended' || state === 'interrupted') {
-        void ctx.audioContext.resume();
-      }
-      if (!ctx.paused) return;
-      ctx.paused = false;
-      (ctx as { refreshPaused?: () => void }).refreshPaused?.();
-    });
   }
 
   /**
@@ -122,29 +103,45 @@ class SoundService {
    * Loads every entry in `soundFiles`. Re-entrant: resolves immediately once loaded and
    * shares the in-flight promise while loading. The pixi `loaded` callback fires once per
    * file, so completions are counted before the batch is reported as loaded.
+   *
+   * Pixi's library outlives this service on a hot reload, so sounds it already holds are kept:
+   * adding one again would leave its playing tracks out of `stopMusic`'s reach.
    */
   preloadAudios(): Promise<boolean> {
     if (this.audioLoaded) return Promise.resolve(true);
     if (this.preloadPromise) return this.preloadPromise;
 
     this.preloadPromise = new Promise<boolean>((resolve, reject) => {
-      const soundsList: Record<string, string> = { ...soundFiles };
+      const soundsList: Record<string, string> = {};
+      for (const [alias, path] of Object.entries(soundFiles)) {
+        if (sound.exists(alias, false)) {
+          if (sound.find(alias).isPlayable) continue;
+          sound.remove(alias);
+        }
+        soundsList[alias] = path;
+      }
       const total = Object.keys(soundsList).length;
       let settledCount = 0;
       let firstError: Error | null = null;
 
       const finish = () => {
         this.isPreloading = false;
+        // Applied even after an error: the game still opens when a sound fails to load.
+        sound.context.volume = this.globalVolume;
         if (firstError) {
           this.preloadPromise = null;
           reject(firstError);
           return;
         }
         this.audioLoaded = true;
-        sound.context.volume = this.globalVolume;
         console.log('sound service loaded successfully');
         resolve(true);
       };
+
+      if (total === 0) {
+        finish();
+        return;
+      }
 
       try {
         this.isPreloading = true;
@@ -178,12 +175,32 @@ class SoundService {
     }
   }
 
+  /**
+   * Plays `alias` and hands the instance to `onStart`, right away or once the sound is decoded.
+   * Pixi stays silent about unknown aliases, so those are reported here.
+   */
+  private play(alias: SoundNames, options: PlayOptions, onStart?: (instance: IMediaInstance) => void) {
+    if (!sound.exists(alias, false)) {
+      console.warn(`Sound "${alias}" is not registered`);
+      return;
+    }
+
+    const instance = sound.play(alias, options);
+    if (instance instanceof Promise) {
+      instance.then(onStart).catch((error) => console.warn(`Sound "${alias}" could not be played`, error));
+      return;
+    }
+    onStart?.(instance);
+  }
+
+  /** Plays a one-shot. Pass `clip` to play only part of the recording. */
   playSound(
     alias: SoundNames,
     volume: number = 1,
     volVariance: number = 0,
     spdVariance: number = 0,
     baseSpeed: number = 1,
+    clip?: SoundClip,
   ) {
     volume = betweenZeroAndOne(volume, 'volume');
     volVariance = betweenZeroAndOne(volVariance, 'volVariance');
@@ -191,10 +208,12 @@ class SoundService {
 
     this.ensureContextRunning();
     const gain = volume * this.sfxVolume;
-    sound.play(alias, {
+    this.play(alias, {
       // Variance is a share of the gain, so quiet sounds don't swing more than loud ones.
       volume: getRandomlyVariedValue(gain, gain * volVariance),
       speed: getRandomlyVariedValue(baseSpeed, spdVariance),
+      start: clip?.startSeconds,
+      end: clip?.endSeconds,
     });
   }
 
@@ -237,32 +256,25 @@ class SoundService {
 
     const fadeIn = options?.fadeIn ?? false;
     const fadeInDurationMs = options?.fadeInDurationMs ?? 1000;
+    const start = options?.startSeconds ?? 0;
     const adjustedVolume = volume * this.musicVolume;
     const generation = this.musicGenerations.get(alias) ?? 0;
 
-    const trackInstance = (mediaInstance: { volume: number; stop?: () => void }) => {
+    const trackInstance = (mediaInstance: IMediaInstance) => {
       if (this.musicGenerations.get(alias) !== generation) {
         // A stopMusic landed while this instance was still decoding — kill it before it sounds.
-        mediaInstance.stop?.();
+        mediaInstance.stop();
         return;
       }
       this.activeMusicInstances.set(alias, { mediaInstance, baseVolume: volume });
     };
 
     if (!fadeIn) {
-      const instance = sound.play(alias, { volume: adjustedVolume, loop: true });
-      if (instance instanceof Promise) {
-        instance.then(trackInstance);
-      } else {
-        trackInstance(instance);
-      }
+      this.play(alias, { volume: adjustedVolume, loop: true, start }, trackInstance);
       return;
     }
 
-    const instance = sound.play(alias, { volume: 0, loop: true });
-
-    // sound.play can return IMediaInstance or Promise<IMediaInstance>
-    const applyFade = (mediaInstance: { volume: number }) => {
+    const applyFade = (mediaInstance: IMediaInstance) => {
       trackInstance(mediaInstance);
       const stepIntervalMs = 50;
       const steps = Math.max(1, fadeInDurationMs / stepIntervalMs);
@@ -270,6 +282,11 @@ class SoundService {
       let currentStep = 0;
 
       const intervalId = setInterval(() => {
+        // EXPERIMENTAL: Pixi reuses stopped instances, so a fade outliving its track would change another sound.
+        if (this.musicGenerations.get(alias) !== generation) {
+          clearInterval(intervalId);
+          return;
+        }
         currentStep++;
         mediaInstance.volume = Math.min(adjustedVolume, volumeStep * currentStep);
 
@@ -280,11 +297,7 @@ class SoundService {
       }, stepIntervalMs);
     };
 
-    if (instance instanceof Promise) {
-      instance.then(applyFade);
-    } else {
-      applyFade(instance);
-    }
+    this.play(alias, { volume: 0, loop: true, start }, applyFade);
   }
 
   stopMusic(alias: SoundNames) {
@@ -315,7 +328,7 @@ class SoundService {
       state.lastAlias = alias;
       const adjustedVolume = volume * this.musicVolume;
 
-      const instance = sound.play(alias, {
+      const tuneOptions: PlayOptions = {
         volume: adjustedVolume,
         complete: () => {
           this.activeMusicInstances.delete(alias);
@@ -325,22 +338,18 @@ class SoundService {
           const gapMs = gapMinMs + Math.random() * Math.max(0, gapMaxMs - gapMinMs);
           state.timeoutId = setTimeout(playNext, gapMs);
         },
-      });
+      };
 
       // The tune can still be decoding when the rotation dies — kill it before it sounds,
       // mirroring the generation guard in startMusic.
-      const trackInstance = (mediaInstance: { volume: number; stop?: () => void }) => {
+      const trackInstance = (mediaInstance: IMediaInstance) => {
         if (this.musicRotation !== state || state.lastAlias !== alias) {
-          mediaInstance.stop?.();
+          mediaInstance.stop();
           return;
         }
         this.activeMusicInstances.set(alias, { mediaInstance, baseVolume: volume });
       };
-      if (instance instanceof Promise) {
-        instance.then(trackInstance);
-      } else {
-        trackInstance(instance);
-      }
+      this.play(alias, tuneOptions, trackInstance);
     };
 
     playNext();

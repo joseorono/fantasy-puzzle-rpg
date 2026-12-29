@@ -45,7 +45,7 @@ export const CHEST_OPENING = {
    * Each loot icon in turn: launched out of the chest to where the rays cross, held, then a quick
    * grow-and-vanish. The three phases set the `chest-loot-launch` keyframe percentages in chest-opening.css.
    */
-  parade: { iconSize: 48, launchMs: 170, holdMs: 80, popMs: 110, pitchStep: 0.06, volume: 0.55 },
+  parade: { iconSize: 48, launchMs: 170, holdMs: 80, popMs: 110, pitchStep: 0.06, speedVariance: 0.04, volume: 0.55 },
   /** From the lid popping to the first loot icon launching. */
   revealDelayMs: 150,
   /** From the loot list rising out, after the last icon, to the overlay closing on its own. */

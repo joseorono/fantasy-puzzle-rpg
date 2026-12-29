@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canPlayerOccupy, floodOpenTiles, getUnbeatenGateTiles } from './map-gates';
+import { canPlayerOccupy, floodOpenTiles, getUnbeatenGateTiles, isSealedByGate } from './map-gates';
 import type { WalkableMask } from './tilemap-collision';
 import type { InteractiveMapNode } from '~/types/map-node';
 
@@ -82,5 +82,31 @@ describe('canPlayerOccupy', () => {
   it('only checks the ground when no gate is unbeaten', () => {
     expect(canPlayerOccupy(CORRIDOR, null, false, 4, 1)).toBe(true);
     expect(canPlayerOccupy(CORRIDOR, null, false, 9, 9)).toBe(false);
+  });
+});
+
+describe('isSealedByGate', () => {
+  // The gate fills the corridor at row 1, with walls on both sides.
+  const walled = maskFrom(['#.#', '#.#', '#.#']);
+  const open = floodOpenTiles(walled, [{ row: 1, col: 1 }], [{ row: 0, col: 1 }]);
+
+  it('is true for the ground past an unbeaten gate', () => {
+    expect(isSealedByGate(walled, open, false, 2, 1)).toBe(true);
+  });
+
+  it('is false for walls, including those beside the gate, and for the map edge', () => {
+    expect(isSealedByGate(walled, open, false, 0, 0)).toBe(false);
+    expect(isSealedByGate(walled, open, false, 1, 0)).toBe(false);
+    expect(isSealedByGate(walled, open, false, 3, 1)).toBe(false);
+  });
+
+  it('is false for open ground and for the gate itself', () => {
+    expect(isSealedByGate(walled, open, false, 0, 1)).toBe(false);
+    expect(isSealedByGate(walled, open, true, 1, 1)).toBe(false);
+  });
+
+  it('is false everywhere once no gate is unbeaten', () => {
+    expect(isSealedByGate(walled, null, false, 2, 1)).toBe(false);
+    expect(isSealedByGate(walled, null, false, 0, 0)).toBe(false);
   });
 });

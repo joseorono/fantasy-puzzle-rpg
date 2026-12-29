@@ -1,5 +1,6 @@
 import type { CharacterClass } from '~/types/rpg-elements';
 import type { BookClipName } from '~/types/magic-book';
+import type { BattleMusicKey, ComboFade, ComboSoundKey, SoundClip } from '~/types/audio-types';
 
 export enum SoundNames {
   bgNoiseMiner = 'bgNoiseMiner',
@@ -66,6 +67,7 @@ export enum SoundNames {
   pageRiffle = 'pageRiffle',
   quillWrite = 'quillWrite',
   libraryFire = 'libraryFire',
+  clockTicking = 'clockTicking',
 }
 
 /**
@@ -138,6 +140,14 @@ export const soundFiles = {
   [SoundNames.pageRiffle]: '/assets/audio/book/page-riffle.ogg',
   [SoundNames.quillWrite]: '/assets/audio/book/quill-write.ogg',
   [SoundNames.libraryFire]: '/assets/audio/bg-noise/library-fire.ogg',
+  [SoundNames.clockTicking]: '/assets/audio/bg-noise/clock-ticking.ogg',
+};
+
+/** Looping battle tracks. The FOE and boss tracks are mastered much hotter, hence the lower gains. */
+export const BATTLE_MUSIC: Record<BattleMusicKey, { sound: SoundNames; volume: number }> = {
+  standard: { sound: SoundNames.combatMusic, volume: 0.5 },
+  foe: { sound: SoundNames.fightMusicLoop, volume: 0.14 },
+  boss: { sound: SoundNames.bossFight, volume: 0.2 },
 };
 
 /** Map footstep sample pool. `footstep04` is left out: it is ~5 dB hotter than the rest. */
@@ -171,9 +181,37 @@ export const TOWN_SFX_VOLUME = {
   navTick: 0.35,
 } as const;
 
+// ─── Combo sound mix ────────────────────────────────────────────────────────
+
+/**
+ * How each sound that repeats through a combo fades, step by step. The player's own move is always
+ * at full volume and every new move starts over. Enemy deaths, Breaks and ultimates never fade.
+ */
+export const COMBO_SOUND_FADE: Record<ComboSoundKey, ComboFade> = {
+  attack: { rate: 0.85, floor: 0.5 },
+  crit: { rate: 0.85, floor: 0.5 },
+  bomb: { rate: 0.85, floor: 0.5 },
+  /** The orb pop holds steady, so the combo keeps its beat. */
+  match: { rate: 1, floor: 1 },
+};
+
+/**
+ * How much sounds that start together (several heroes, crits or Breaks) share their volume:
+ * 0 leaves each at full volume, 1 splits it evenly. 0.5 keeps the group near the level of one.
+ */
+export const SIMULTANEOUS_SOUND_EXPONENT = 0.5;
+
+// ─── Match & battle impacts ─────────────────────────────────────────────────
+
 // Volume range for match-3 sounds (scaled by match size)
 export const MIN_MATCH_SOUND_VOLUME = 0.6;
 export const MAX_MATCH_SOUND_VOLUME = 0.75;
+export const MATCH_SOUND_VOLUME_VARIANCE = 0.1;
+export const MATCH_SOUND_SPEED_VARIANCE = 0.03;
+
+/** A match no living hero could act on: quieter, with a looser pitch. */
+export const EMPTY_MATCH_VOLUME_SCALE = 0.4;
+export const EMPTY_MATCH_SPEED_VARIANCE = 0.15;
 
 /**
  * Sound played when wildcard bomb orbs explode. Set to `null` to disable.
@@ -182,6 +220,10 @@ export const MAX_MATCH_SOUND_VOLUME = 0.75;
  */
 export const BOMB_EXPLOSION_SOUND: SoundNames | null = SoundNames.bombExplosion;
 export const BOMB_EXPLOSION_VOLUME = 0.32;
+export const BOMB_EXPLOSION_VOLUME_VARIANCE = 0.1;
+export const BOMB_EXPLOSION_SPEED_VARIANCE = 0.1;
+/** Wait (ms) from a match lighting up to its bombs going off. */
+export const BOMB_EXPLOSION_DELAY_MS = 200;
 
 /**
  * Sound played when an enemy Breaks (poise emptied, attack cancelled). Set to `null` to disable.
@@ -189,6 +231,18 @@ export const BOMB_EXPLOSION_VOLUME = 0.32;
  */
 export const POISE_BREAK_SOUND: SoundNames | null = SoundNames.armorShatter;
 export const POISE_BREAK_VOLUME = 0.7;
+
+/**
+ * PLACEHOLDER: clang played when Guard absorbs part or all of an enemy hit. Set to `null` to disable.
+ * `blacksmith-shorter.ogg` is 2.8s of workshop hammering, so `GUARD_BLOCK_CLIP` plays only its fourth
+ * blow. A dedicated block sound can use its whole file: set the clip to `undefined`.
+ */
+export const GUARD_BLOCK_SOUND: SoundNames | null = SoundNames.blacksmithShorter;
+export const GUARD_BLOCK_CLIP: SoundClip | undefined = { startSeconds: 1.765, endSeconds: 2.2 };
+/** Gain when Guard only softens the hit. */
+export const GUARD_BLOCK_PARTIAL_VOLUME = 0.35;
+/** Gain when Guard stops the hit completely. */
+export const GUARD_BLOCK_FULL_VOLUME = 0.6;
 
 /**
  * Swish played as a Row/Column Clear sweeps the board, ahead of the shared match SFX. Set to `null`
@@ -201,8 +255,8 @@ export const LINE_CLEAR_SOUND: SoundNames | null = SoundNames.sweepSwish;
 export const LINE_CLEAR_SOUND_VOLUME = 0.25;
 
 /**
- * Buzz played when the player pushes into a wall or unwalkable tile on the map
- * (the "Bzzt" bad-tile noise). Set to `null` to disable. `wrong.mp3` is a short error
+ * Buzz played when the player tries to push past an unbeaten node that blocks the path on
+ * the map. Plain walls are silent. Set to `null` to disable. `wrong.mp3` is a short error
  * buzz otherwise unused in the game.
  */
 export const BAD_TILE_SOUND: SoundNames | null = SoundNames.wrong;
@@ -373,6 +427,60 @@ export const LOAD_CHIME_VOLUME = 0.3;
 export const SAVE_CHIME_VOLUME = 0.5;
 export const AUTOSAVE_CHIME_VOLUME = 0.25;
 
+// ─── Save & load journal ────────────────────────────────────────────────────
+
+/**
+ * Cursor tick when moving between save slots on the defeat epilogue's book: a soft page
+ * turn, sped up so rapid moves read as a quick flip. Slot lists that aren't drawn as a
+ * book keep the shared `clickChangeTab` tick, which this volume is level-matched to: the
+ * recording is far hotter, and must sit well under the book's own turn. Set to `null` to disable.
+ */
+export const JOURNAL_TICK_SOUND: SoundNames | null = SoundNames.pageTurn;
+export const JOURNAL_TICK_VOLUME = 0.09;
+export const JOURNAL_TICK_SPEED = 1.2;
+
+/**
+ * Quill stroke played as a save writes — the scribe setting the tale down, replacing
+ * `saveChime`. Manual saves get the full stroke; the autosave a shorter, quieter one
+ * (sped up, playback speed being the only trim playback has). First-pass tuning by
+ * measured loudness — `quill-write.ogg` peaks ~13dB under the chime it replaces, so
+ * it intentionally sits lower in the mix than the old feedback did. Set to `null` to disable.
+ */
+export const JOURNAL_SAVE_SOUND: SoundNames | null = SoundNames.quillWrite;
+export const JOURNAL_SAVE_VOLUME = 0.6;
+export const JOURNAL_AUTOSAVE_VOLUME = 0.3;
+export const JOURNAL_AUTOSAVE_SPEED = 1.4;
+
+/**
+ * Overwriting an occupied slot writes twice: a faster, quieter pass for the old line
+ * being struck through, then the full stroke of the new entry starting as the cross-out
+ * ends (at 1.4 speed the quill cut runs ~1.6s). Set to `null` to fall back to the single
+ * save stroke.
+ */
+export const JOURNAL_OVERWRITE_SEQUENCE: SequenceSoundStep[] | null = [
+  { sound: SoundNames.quillWrite, volume: 0.45, speed: 1.4, speedVariance: 0.03 },
+  { sound: SoundNames.quillWrite, volume: JOURNAL_SAVE_VOLUME, speed: 1.0, speedVariance: 0.03, delayMs: 1600 },
+];
+
+/**
+ * Bright confirm when a load is chosen from a menu, replacing `loadChime` — the same
+ * shimmer the title screen's Continue has always used. The paper riffle was tried here
+ * first and failed structurally: every load lands on the map loading screen within a
+ * frame, so a paper tail crossing that cut is heard as the loader's own sound no matter
+ * where it is fired from. The shimmer's tail instead reads as transition magic (it has
+ * overlapped the loader since the title screen shipped, unnoticed). Paper flipping stays
+ * where it belongs — the defeat epilogue's book, riffling visibly on screen. Played at
+ * the click site, before navigation. Set to `null` to disable.
+ */
+export const JOURNAL_LOAD_SOUND: SoundNames | null = SoundNames.shimmeringSuccessShort;
+export const JOURNAL_LOAD_VOLUME = 0.4;
+
+/** SFX gain for `mechanicalClick` in the title screen's Load Game, Settings and Credits modals. */
+export const START_MENU_MODAL_CLICK_VOLUME = 0.15;
+
+/** Music gain for `startMenuMusic` on the title screen. */
+export const START_MENU_MUSIC_VOLUME = 0.08;
+
 /** SFX gain for `rhodesmasChime` when a chest opens, on the map and in dungeons. */
 export const CHEST_CHIME_VOLUME = 0.55;
 
@@ -385,12 +493,31 @@ export const VICTORY_FANFARE_SOUND: SoundNames | null = SoundNames.victoryFanfar
 export const VICTORY_FANFARE_VOLUME = 0.4;
 
 /**
+ * Continue feedback of the battle-over cards. `mechanicalClick` was the first pick and
+ * playtesting heard nothing: it is a 50ms tick, and both endings bury it — the defeat
+ * sting sustains -13 LUFS for five straight seconds (the card arms after one), and the
+ * fanfare tail covers fast clickers on victory. Loudness perception integrates over
+ * ~200ms, so no gain setting makes a 50ms tick read through that; the feedback needs
+ * half a second or more. The replacements anticipate where the press leads: a bright
+ * confirm for the rewards ahead (the title screen's Start/Continue precedent), and the
+ * journal's page turn for the epilogue — the GM turning to the page the defeat gets
+ * written on. The turn ends well before the book's own creak fires (~1s in), so the
+ * two never blend. Set either to `null` to disable.
+ */
+export const VICTORY_CONTINUE_SOUND: SoundNames | null = SoundNames.shimmeringSuccessShort;
+export const VICTORY_CONTINUE_VOLUME = 0.4;
+export const DEFEAT_CONTINUE_SOUND: SoundNames | null = SoundNames.pageTurn;
+export const DEFEAT_CONTINUE_VOLUME = 0.55;
+
+/**
  * Accent played when a damage number reads as a crit — skill hits, hits on a Broken enemy,
  * or any hit above the big-damage threshold (same conditions that paint the number as
  * "critical" in `enemy-display.tsx`). Set to `null` to disable.
  */
 export const CRIT_SOUND: SoundNames | null = SoundNames.punchImpact;
 export const CRIT_SOUND_VOLUME = 0.2;
+export const CRIT_SOUND_VOLUME_VARIANCE = 0.1;
+export const CRIT_SOUND_SPEED_VARIANCE = 0.1;
 
 /**
  * One step of a sound sequence. The first step plays immediately; each later step fires
@@ -495,6 +622,23 @@ export const ITEM_BUY_CLINK_VOLUME = 0.4;
 export const UPGRADE_SHARPEN_SOUND: SoundNames | null = SoundNames.metalSharpening;
 export const UPGRADE_SHARPEN_VOLUME = 0.5;
 
+// ─── Map loading screen ─────────────────────────────────────────────────────
+
+/**
+ * Clockwork loop under the map loading screen — the bronze gear cluster turning.
+ * `clockTicking` is a real clock recording cut to a seamless 7s loop (ticks exactly
+ * 1s apart), played through the music channel like the other ambience beds. It is
+ * mastered ~3dB hotter than the tavern walla, hence the lower gain for the same
+ * background presence — first-pass tuning, audition pending. Set to `null` to disable.
+ */
+export const LOADING_CLOCK_SOUND: SoundNames | null = SoundNames.clockTicking;
+export const LOADING_CLOCK_VOLUME = 0.08;
+/**
+ * Where in the loop the clock starts. From 0 the first tick lands under the load shimmer and
+ * the next is a full second away; from here the first tick comes about 0.35s in, in the clear.
+ */
+export const LOADING_CLOCK_START_SECONDS = 0.68;
+
 // ─── Map menus ──────────────────────────────────────────────────────────────
 
 /**
@@ -505,9 +649,9 @@ export const CONTEXT_MENU_SOUND: SoundNames | null = SoundNames.mechanicalClick;
 export const CONTEXT_MENU_VOLUME = 0.2;
 
 /**
- * Chime played the first time each node's interaction menu opens on a map visit — the
- * "landmark discovered" moment. Later openings of the same node fall back to the plain
- * `CONTEXT_MENU_SOUND` click. Set to `null` to disable.
+ * Chime played the first time each node's interaction menu opens on a map visit. Later openings
+ * of the same node fall back to the plain `CONTEXT_MENU_SOUND` click, which this is level-matched
+ * to: any louder and it reads as a reward. Set to `null` to disable.
  */
 export const NODE_DISCOVERY_SOUND: SoundNames | null = SoundNames.rhodesmasChime;
-export const NODE_DISCOVERY_VOLUME = 0.2;
+export const NODE_DISCOVERY_VOLUME = 0.04;

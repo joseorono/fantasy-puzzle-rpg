@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import type { TilemapData } from '../../types/tilemap';
 import type { MapDefinition } from '~/types/map';
 import type { FoeDefinition } from '~/types/foe';
+import type { BattleMusicKey } from '~/types/audio-types';
 import type { GridPosition, Position } from '~/types/geometry';
 import { DEBUG_MODE } from '~/constants/dev';
 import { DialogueTriggerModal } from './dialogue-trigger-modal';
@@ -29,7 +30,7 @@ import { useMapRenderer } from '~/hooks/use-map-renderer';
 import { useFoeSimulation } from '~/hooks/use-foe-simulation';
 import { useViewTransitions } from '~/hooks/use-view-transitions';
 import { buildWalkableMask, findFirstWalkableTile, isMaskWalkable } from '~/lib/tilemap-collision';
-import { canPlayerOccupy, floodOpenTiles, getUnbeatenGateTiles } from '~/lib/map-gates';
+import { canPlayerOccupy, floodOpenTiles, getUnbeatenGateTiles, isSealedByGate } from '~/lib/map-gates';
 import { clientToMapPoint } from '~/lib/pointer-movement';
 import { computeViewportLayout, mapToClientPoint, resolveMapZoom } from '~/lib/map-camera';
 import { buildMarkerList, type MarkerStatus } from '~/lib/map-draw';
@@ -469,8 +470,12 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
     onFootstep: ({ running }) => {
       footstepSystem.playFootstep(running ? footstepProfile.run : footstepProfile.walk);
     },
-    onWallBump: () => {
-      if (BAD_TILE_SOUND) soundService.playSound(BAD_TILE_SOUND, BAD_TILE_SOUND_VOLUME, 0.1, 0.05);
+    // Only an unbeaten gate buzzes: walls are bumped constantly on winding paths.
+    onWallBump: (blockedTiles) => {
+      const isHeldByGate = blockedTiles.some(({ row, col }) =>
+        isSealedByGate(walkableMask, openTiles, isUnbeatenGateAt(row, col), row, col),
+      );
+      if (isHeldByGate && BAD_TILE_SOUND) soundService.playSound(BAD_TILE_SOUND, BAD_TILE_SOUND_VOLUME, 0.1, 0.05);
     },
     onTileEnter: (row, col) => {
       setCharPosition({ row, col });
@@ -608,7 +613,12 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
    * map frozen, then navigate under it. A fought node is only marked pending here; the rewards
    * screen completes it on victory.
    */
-  async function startBattle(nodeId: string, foughtNode?: InteractiveMapNode, isBossFight = false) {
+  async function startBattle(
+    nodeId: string,
+    foughtNode?: InteractiveMapNode,
+    isBossFight = false,
+    battleMusic: BattleMusicKey = foughtNode?.type === 'Boss' ? 'boss' : 'standard',
+  ) {
     const encounter = map.encounters?.[nodeId];
     if (!encounter) {
       console.warn('No encounter found for node:', nodeId);
@@ -619,7 +629,12 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
     setupBattle({ enemies: encounter.enemies, party: partyMembers });
     setIsTransitioning(true);
     await enterBattle();
-    routerActions.goToBattleDemo({ enemyId: nodeId, location: displayMapName, isBossFight });
+    routerActions.goToBattleDemo({
+      enemyId: nodeId,
+      location: displayMapName,
+      isBossFight,
+      battleMusic,
+    });
   }
 
   /** A FOE caught the player: note which one so the rewards screen can retire it, then fight. */
@@ -627,7 +642,7 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
     setShowNodeMenu(false);
     setCurrentNode(null);
     mapProgressActions.setPendingFoeBattle(foe.id);
-    void startBattle(foe.encounterId ?? foe.id, undefined, foe.isElite === true);
+    void startBattle(foe.encounterId ?? foe.id, undefined, foe.isElite === true, 'foe');
   }
 
   /** Walk into a town: checkpoint, cover transition with the map frozen, then the hub. */

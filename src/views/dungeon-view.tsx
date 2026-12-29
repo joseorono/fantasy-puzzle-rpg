@@ -45,7 +45,7 @@ import type { LootTable } from '~/types/loot';
 import type { DungeonEvent } from '~/types/dungeon';
 import type { EncounterDefinition } from '~/types/map-node';
 import { DialogueScene } from '~/components/dialogue';
-import { useGlobalAnimation } from '~/components/global-animations-system';
+import { useGlobalAnimation } from '~/hooks/use-global-animation';
 import { useViewTransitions } from '~/hooks/use-view-transitions';
 import { LootNotification } from '~/components/map/loot-notification';
 import { DungeonClearScreen } from '~/components/dungeon/dungeon-clear-screen';
@@ -383,7 +383,13 @@ export default function DungeonView() {
     setupBattle({ enemies: encounter.enemies, party });
     setPhase('awaiting-battle');
     await enterBattle();
-    goToBattleDemo({ enemyId: floorId, location: dungeon!.id, bgImage: floorBg, isBossFight: isBoss });
+    goToBattleDemo({
+      enemyId: floorId,
+      location: dungeon!.id,
+      bgImage: floorBg,
+      isBossFight: isBoss,
+      battleMusic: isBoss ? 'boss' : 'standard',
+    });
   }
 
   function handleDialogueComplete() {

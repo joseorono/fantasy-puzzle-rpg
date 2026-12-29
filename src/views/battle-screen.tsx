@@ -23,7 +23,7 @@ import { useParty, useRouterActions, useViewData } from '~/stores/game-store';
 import { SkillActivationEffect } from '~/components/battle/skill-activation-effect';
 import { SkillBurstOverlay } from '~/components/battle/skill-burst-overlay';
 import { soundService } from '~/services/sound-service';
-import { SoundNames } from '~/constants/audio';
+import { BATTLE_MUSIC } from '~/constants/audio';
 import { KeyboardKeys } from '~/constants/keyboard';
 import { BATTLE_TICK_DELTA_SECONDS, BATTLE_TICK_INTERVAL_MS } from '~/constants/battle';
 import { BattleTopBar } from '~/components/battle/battle-top-bar';
@@ -44,6 +44,8 @@ export default function BattleScreen() {
   // Background can be overridden per-encounter (e.g. dungeon/floor art) via view data.
   const battleData = useViewData('battle-demo');
   const bgImage = battleData?.bgImage ?? '/assets/bg/battle/simple_battle_background.jpg';
+  // Fixed at entry, so clearing the view data on the way out can't switch tracks.
+  const [battleMusic] = useState(() => BATTLE_MUSIC[battleData?.battleMusic ?? 'standard']);
 
   function toggleBattlePause() {
     if (gameStatus !== 'playing' && isBattlePaused !== true) return;
@@ -107,13 +109,13 @@ export default function BattleScreen() {
     return () => clearInterval(interval);
   }, [gameStatus, isBattlePaused, battleTick]);
 
-  // Combat music
+  // Battle music: cuts out when the fight ends, so the outcome sting plays alone.
+  const isFighting = gameStatus === 'playing';
   useEffect(() => {
-    soundService.startMusic(SoundNames.combatMusic, 0.5);
-    return () => {
-      soundService.stopMusic(SoundNames.combatMusic);
-    };
-  }, []);
+    if (!isFighting) return;
+    soundService.startMusic(battleMusic.sound, battleMusic.volume);
+    return () => soundService.stopMusic(battleMusic.sound);
+  }, [isFighting, battleMusic]);
 
   return (
     <div className="game-view flex h-full min-h-0 flex-col overflow-x-hidden overflow-y-auto">

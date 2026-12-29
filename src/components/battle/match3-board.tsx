@@ -49,15 +49,35 @@ import { soundService } from '~/services/sound-service';
 import { playClassActionSound } from '~/services/combat-audio';
 import {
   SoundNames,
+  BOMB_EXPLOSION_DELAY_MS,
   BOMB_EXPLOSION_SOUND,
+  BOMB_EXPLOSION_SPEED_VARIANCE,
   BOMB_EXPLOSION_VOLUME,
+  BOMB_EXPLOSION_VOLUME_VARIANCE,
+  COMBO_SOUND_FADE,
+  EMPTY_MATCH_SPEED_VARIANCE,
+  EMPTY_MATCH_VOLUME_SCALE,
   LINE_CLEAR_SOUND,
   LINE_CLEAR_SOUND_VOLUME,
+  MATCH_SOUND_SPEED_VARIANCE,
+  MATCH_SOUND_VOLUME_VARIANCE,
 } from '~/constants/audio';
+import { getComboFade, getStackedVolume } from '~/lib/sound-mix';
 import { getMatchSoundVolume } from '~/lib/battle-system';
 import { triggerHitstop } from '~/lib/animation-strategies';
 import Franuka05aFrame from '~/components/frames/franuka-05a-frame';
 import { LineClearSweep, type LineClearSweepEvent } from '~/components/battle/line-clear-sweep';
+
+/** Sets off the blast sound, quieter the deeper into a combo it lands. */
+function playBombExplosion(cascadeLevel: number) {
+  if (!BOMB_EXPLOSION_SOUND) return;
+  soundService.playSound(
+    BOMB_EXPLOSION_SOUND,
+    BOMB_EXPLOSION_VOLUME * getComboFade(COMBO_SOUND_FADE.bomb, cascadeLevel),
+    BOMB_EXPLOSION_VOLUME_VARIANCE,
+    BOMB_EXPLOSION_SPEED_VARIANCE,
+  );
+}
 
 /** Heat-scaled glow color for the cascade combo popup — hotter as the chain grows. */
 function getComboGlow(combo: number): string {
@@ -272,25 +292,32 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
     // Every acting hero plays their class's action sound at the move's intensity — gray
     // orbs have no owner, so a colorless match stays on the board's own match SFX alone.
     // Read on demand like the match effect does, so the board never subscribes to the party.
+    // Heroes acting together share the volume, and it fades as the combo grows.
     const party = store.get(partyAtom);
-    for (const effect of effects) {
-      if (!effect.characterId) continue;
-      const character = party.find((char) => char.id === effect.characterId);
-      if (character) playClassActionSound(character.class, orbCount);
+    const actingIds = effects.flatMap((effect) => (effect.characterId ? [effect.characterId] : []));
+    const attackScale = getStackedVolume(getComboFade(COMBO_SOUND_FADE.attack, cascadeLevel), actingIds.length);
+    for (const characterId of actingIds) {
+      const character = party.find((char) => char.id === characterId);
+      if (character) playClassActionSound(character.class, orbCount, attackScale);
     }
 
     // Every hero whose colour landed (attackers and the healer alike) plays their action motion.
-    const actingIds = effects.flatMap((effect) => (effect.characterId ? [effect.characterId] : []));
     if (actingIds.length > 0) triggerBattlerActions(actingIds);
+
+    const matchVolume = getMatchSoundVolume(orbCount) * getComboFade(COMBO_SOUND_FADE.match, cascadeLevel);
 
     if (effects.length > 0) {
       // Freeze-frame once on the moment damage lands (skip on heal-only moves).
       if (didDamage) triggerHitstop();
-      soundService.playSound(SoundNames.match, getMatchSoundVolume(orbCount), 0.1, 0.03);
+      soundService.playSound(SoundNames.match, matchVolume, MATCH_SOUND_VOLUME_VARIANCE, MATCH_SOUND_SPEED_VARIANCE);
     } else {
       // No living character acted - play a muted/different sound to indicate "empty" match.
-      // Lower volume (0.4x) and higher pitch variance (0.15 instead of 0.03).
-      soundService.playSound(SoundNames.match, getMatchSoundVolume(orbCount) * 0.4, 0.1, 0.15);
+      soundService.playSound(
+        SoundNames.match,
+        matchVolume * EMPTY_MATCH_VOLUME_SCALE,
+        MATCH_SOUND_VOLUME_VARIANCE,
+        EMPTY_MATCH_SPEED_VARIANCE,
+      );
     }
   }
 
@@ -346,12 +373,10 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
     }
     setExplodingOrbs(exploded);
 
-    const explosionSound = BOMB_EXPLOSION_SOUND;
-    if (exploded.size > 0 && explosionSound) {
-      setTimeout(() => {
-        soundService.playSound(explosionSound, BOMB_EXPLOSION_VOLUME, 0.1, 0.1);
-      }, 200);
-    }
+    // Cascade combo multiplier: initial match is level 0 (1x), cascades escalate.
+    const cascadeLevel = cascadeLevelRef.current;
+
+    if (exploded.size > 0) setTimeout(() => playBombExplosion(cascadeLevel), BOMB_EXPLOSION_DELAY_MS);
 
     // The exploded orbs are added to the damage/score count via matches.size.
     const matchSizeBonus = (matches.size - 3) * MATCH_SIZE_BONUS_MULTIPLIER;
@@ -379,9 +404,6 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
 
     // The primary (first-seen) color drives the party-wide pulse + health-bar flash.
     const primaryMatchedType = matchedTypes[0] ?? null;
-
-    // Cascade combo multiplier: initial match is level 0 (1x), cascades escalate.
-    const cascadeLevel = cascadeLevelRef.current;
 
     // Cascades (level >= 1) show a prominent, lingering combo popup. Each chained
     // cascade bumps the count and refreshes the linger timer + the pop animation.
@@ -515,9 +537,7 @@ export function Match3Board({ isBattlePaused }: Match3BoardProps) {
       setTimeout(() => {
         setHighlightedMatches(clearedIds);
         setExplodingOrbs(exploded);
-        const explosionSound = BOMB_EXPLOSION_SOUND;
-        if (exploded.size > 0 && explosionSound)
-          soundService.playSound(explosionSound, BOMB_EXPLOSION_VOLUME, 0.1, 0.1);
+        if (exploded.size > 0) playBombExplosion(0);
         landMatchEffects(effects, 0, clearedIds.size);
       }, LINE_CLEAR_SWEEP_MS),
       // Removing the orbs changes the board, which hands control back to the match effect for cascades.

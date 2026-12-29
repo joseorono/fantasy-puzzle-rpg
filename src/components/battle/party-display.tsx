@@ -32,7 +32,12 @@ import { isReducedMotion } from '~/lib/reduced-motion';
 import { BattleHpBar } from '~/components/battle/battle-hp-bar';
 import { soundService } from '~/services/sound-service';
 import { playClassDeathVoice, playClassSkillSound } from '~/services/combat-audio';
-import { SoundNames } from '~/constants/audio';
+import {
+  GUARD_BLOCK_CLIP,
+  GUARD_BLOCK_FULL_VOLUME,
+  GUARD_BLOCK_PARTIAL_VOLUME,
+  GUARD_BLOCK_SOUND,
+} from '~/constants/audio';
 import NumberFlow from '@number-flow/react';
 import { SNAPPY_SPIN_TIMING, SNAPPY_TRANSFORM_TIMING, SNAPPY_OPACITY_TIMING } from '~/constants/number-flow';
 
@@ -273,7 +278,10 @@ export function PartyDisplay() {
     if (lastDamage && lastDamage.target === 'party' && lastDamage.wasGuarded) {
       guardBlockKeyRef.current += 1;
       setGuardBlock({ full: !!lastDamage.blocked, key: guardBlockKeyRef.current });
-      soundService.playSound(SoundNames.blacksmithShorter, lastDamage.blocked ? 0.9 : 0.5);
+      if (GUARD_BLOCK_SOUND) {
+        const volume = lastDamage.blocked ? GUARD_BLOCK_FULL_VOLUME : GUARD_BLOCK_PARTIAL_VOLUME;
+        soundService.playSound(GUARD_BLOCK_SOUND, volume, 0, 0, 1, GUARD_BLOCK_CLIP);
+      }
       const timer = setTimeout(() => setGuardBlock(null), 800);
       return () => clearTimeout(timer);
     }

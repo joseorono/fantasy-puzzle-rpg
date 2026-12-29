@@ -37,7 +37,10 @@ import {
   GAME_OVER_SOUND_VOLUME,
   VICTORY_FANFARE_SOUND,
   VICTORY_FANFARE_VOLUME,
-  SoundNames,
+  VICTORY_CONTINUE_SOUND,
+  VICTORY_CONTINUE_VOLUME,
+  DEFEAT_CONTINUE_SOUND,
+  DEFEAT_CONTINUE_VOLUME,
 } from '~/constants/audio';
 import { DEFEAT_EPILOGUE_TIMING } from '~/constants/defeat-epilogue';
 import { useSaveGameActions } from '~/hooks/use-save-game';
@@ -76,12 +79,11 @@ export function BattleOverModal() {
   // ignored until this arms; tile clicks still landing as the party falls can't dismiss it unseen.
   const [isDefeatInputArmed, setIsDefeatInputArmed] = useState(false);
 
-  // Battle-end ceremony: the combat loop cuts out and the outcome sting plays — game-over on
-  // defeat, fanfare on victory. The effect only re-runs when the status value itself changes,
+  // Battle-end ceremony: the outcome sting plays — game-over on defeat, fanfare on victory —
+  // while the battle screen cuts its music. The effect only re-runs when the status value itself changes,
   // so a playing→won/lost transition fires it once per ending without any further arming logic.
   useEffect(() => {
     if (gameStatus !== 'won' && gameStatus !== 'lost') return;
-    soundService.stopMusic(SoundNames.combatMusic);
     if (gameStatus === 'lost' && GAME_OVER_SOUND) soundService.playSound(GAME_OVER_SOUND, GAME_OVER_SOUND_VOLUME);
     if (gameStatus === 'won' && VICTORY_FANFARE_SOUND)
       soundService.playSound(VICTORY_FANFARE_SOUND, VICTORY_FANFARE_VOLUME);
@@ -138,6 +140,9 @@ export function BattleOverModal() {
     if (!isVictory && !isDefeatInputArmed) return;
     if (hasContinuedRef.current) return;
     hasContinuedRef.current = true;
+    const continueSound = isVictory ? VICTORY_CONTINUE_SOUND : DEFEAT_CONTINUE_SOUND;
+    const continueVolume = isVictory ? VICTORY_CONTINUE_VOLUME : DEFEAT_CONTINUE_VOLUME;
+    if (continueSound) soundService.playSound(continueSound, continueVolume);
     if (isVictory) {
       // Carry post-battle HP back to the persistent party before showing rewards.
       syncBattleHp(battleParty);
