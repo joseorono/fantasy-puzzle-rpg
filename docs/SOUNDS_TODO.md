@@ -37,7 +37,7 @@ Music has its own list: [MUSIC_TODO.md](./MUSIC_TODO.md).
   - [ ] **Audition the quill cut** — it's a blind 2.2s cut (26–28.2s) from a 54s recording; if it reads as random scratching rather than writing, recut — denser strokes sit around 0.7, 2.2, 4.9, 8 and 9.5s in the source
   - [x] **DEFEAT card Continue is silent** — fixed: `handleContinue` in `battle-over-modal.tsx` plays feedback per ending (`VICTORY_CONTINUE_SOUND` → `shimmeringSuccessShort`, `DEFEAT_CONTINUE_SOUND` → `pageTurn`). `mechanicalClick` was the first pick and playtesting heard nothing: a 50ms tick can't read through the defeat sting (sustains -13 LUFS for 5s; the card arms after 1) nor the fanfare tail — loudness integrates over ~200ms, so duration was the fix, not gain. First-pass volumes, audition pending like the rest
 - [x] Map:
-  - [x] Bzzt - bad tile noise (`wrong` via `BAD_TILE_SOUND`, plays on wall bumps)
+  - [x] Bzzt - bad tile noise (`wrong` via `BAD_TILE_SOUND`, plays when pushing past an unbeaten node that blocks the path; plain walls are silent)
   - [x] Contextual menus play `mechanicalClick` at low volume (`CONTEXT_MENU_SOUND` — menu open + action buttons in `node-interaction-menu.tsx`)
   - [x] Minimap open/close (`clickChangeTab`)
   - [x] Battle start sound — `swordSlashShorter` wired as the `sound` of all four `battle-*` transition animations in `animation-system.ts`, so it fires as the cover starts under every entry path (map nodes, FOEs, training sparring, dungeon floors). **Placeholder**: a slash attack recording standing in for a real encounter sting — volume 0.3 is a first pass by measured loudness (the file peaks ~8dB hotter than `swordHitImpact`); audition and re-hunt per the wanted-assets table
@@ -162,7 +162,7 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
 1. **Title / Start Screen**: Start Game / Continue fires `shimmeringSuccessShort`; other buttons play `mechanicalClick`.
 2. **Town Hub**: Randomly plays `bgNoiseFarmer` or `bgNoiseForum` on entry; sub-location navigation uses `TOWN_SFX_VOLUME` gains.
 3. **Shops & Economy**: Buying, selling, salvaging, upgrading, training and resting play `clickCoin`; crafting / upgrading at the Blacksmith also plays `blacksmith` + `shimmeringSuccess`. Buying consumables at the item store layers `bottleClink` over the coins; upgrading gear layers `metalSharpening`; inside the inn the `tavernWalla` crowd loops as a bed.
-4. **Map Exploration**: `footstep-system.ts` plays the footstep pool per the map's walk/run profile; floor loot plays `clickCoin`; minimap open/close plays `clickChangeTab`; chests use the chest-opening overlay; pushing into a wall or unwalkable tile plays `wrong` at low volume (`BAD_TILE_SOUND`), throttled to `WALL_BUMP_THROTTLE_MS`. Node interaction menus click open and on action (`CONTEXT_MENU_SOUND`); the first time each node opens on a visit it chimes instead (`NODE_DISCOVERY_SOUND`).
+4. **Map Exploration**: `footstep-system.ts` plays the footstep pool per the map's walk/run profile; floor loot plays `clickCoin`; minimap open/close plays `clickChangeTab`; chests use the chest-opening overlay; pushing past an unbeaten node that blocks the path plays `wrong` at low volume (`BAD_TILE_SOUND`), throttled to `WALL_BUMP_THROTTLE_MS`. Node interaction menus click open and on action (`CONTEXT_MENU_SOUND`); the first time each node opens on a visit it chimes instead (`NODE_DISCOVERY_SOUND`).
 5. **Combat**:
    - Match-3 matches: `match` scaled with match size via `getMatchSoundVolume`.
    - Match hero actions: per-class attack/heal sounds tiered light/medium/heavy by orbs cleared (`CLASS_ATTACK_SOUNDS` via `playClassActionSound`).
@@ -203,6 +203,9 @@ Recordings are mastered at very different levels, so set volumes by measured lou
 - **Ultimates**: -23
 - **Bomb, enemy Break**: -24
 - **Crit**: -28. It plays once per enemy hit, so `getStackedVolume` (`src/lib/sound-mix.ts`) lowers each copy
+- **Combos**: a long one should stay near a normal match, around -24. Two settings in `src/constants/audio.ts` keep it there:
+  - `COMBO_SOUND_FADE`: attacks, crits and bombs play 15% quieter each step, down to 50%. The orb pop holds steady; enemy deaths, Breaks and ultimates never fade
+  - `SIMULTANEOUS_SOUND_EXPONENT`: heroes attacking in the same step share the volume
 - **Enemy deaths**: -26
 - **Hero deaths**: -31 for the male cry. The female one is a single sharp burst that this measure understates, so it is matched to the male cry on its loudest 50ms instead
 - **Victory fanfare**: -22; **defeat**: -25
