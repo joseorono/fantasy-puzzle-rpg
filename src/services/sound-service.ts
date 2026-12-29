@@ -103,13 +103,23 @@ class SoundService {
    * Loads every entry in `soundFiles`. Re-entrant: resolves immediately once loaded and
    * shares the in-flight promise while loading. The pixi `loaded` callback fires once per
    * file, so completions are counted before the batch is reported as loaded.
+   *
+   * Pixi's library outlives this service on a hot reload, so sounds it already holds are kept:
+   * adding one again would leave its playing tracks out of `stopMusic`'s reach.
    */
   preloadAudios(): Promise<boolean> {
     if (this.audioLoaded) return Promise.resolve(true);
     if (this.preloadPromise) return this.preloadPromise;
 
     this.preloadPromise = new Promise<boolean>((resolve, reject) => {
-      const soundsList: Record<string, string> = { ...soundFiles };
+      const soundsList: Record<string, string> = {};
+      for (const [alias, path] of Object.entries(soundFiles)) {
+        if (sound.exists(alias, false)) {
+          if (sound.find(alias).isPlayable) continue;
+          sound.remove(alias);
+        }
+        soundsList[alias] = path;
+      }
       const total = Object.keys(soundsList).length;
       let settledCount = 0;
       let firstError: Error | null = null;
@@ -127,6 +137,11 @@ class SoundService {
         console.log('sound service loaded successfully');
         resolve(true);
       };
+
+      if (total === 0) {
+        finish();
+        return;
+      }
 
       try {
         this.isPreloading = true;
