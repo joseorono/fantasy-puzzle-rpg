@@ -100,7 +100,7 @@ Measured 2026-09-14 with `npm run visualize-bundle:json` (`vite-bundle-visualize
 - [x] Ally-death voicelines — done: `CLASS_DEATH_VOICES` male/female cries with per-hero pitch offsets.
 - [x] Generic enemy-death sounds — done: `ENEMY_DEATH_SEQUENCE` plays the real `monsterDeathGrunt` (the `beep` placeholder it replaced was imperceptible in the v4.0 playtest).
 - [x] Victory fanfare — done: `VICTORY_FANFARE_SOUND` plays as the combat music cuts out on the won transition.
-- [x] Map "bad tile" buzz — done (`BAD_TILE_SOUND` on wall bumps).
+- [x] Map "bad tile" buzz — done (`BAD_TILE_SOUND`, only when an unbeaten node blocks the path; plain walls are silent).
 - [x] Battle-start sound — wired: `swordSlashShorter` plays with every `battle-*` transition animation. **Placeholder** — a real encounter sting is still wanted (see `docs/SOUNDS_TODO.md`).
 - [x] Chest-open sounds — done (rattles, open chime and per-item sounds in `chest-opening-overlay.tsx`).
 - [x] Level-up bar-fill sound — wired (`EXP_FILL_TICK_SOUND`) and deliberately left `null`: redundant with the level-up jingle per playtesting.
