@@ -42,7 +42,7 @@ Music has its own list: [MUSIC_TODO.md](./MUSIC_TODO.md).
   - [x] Minimap open/close (`clickChangeTab`)
   - [x] Battle start sound — `swordSlashShorter` wired as the `sound` of all four `battle-*` transition animations in `animation-system.ts`, so it fires as the cover starts under every entry path (map nodes, FOEs, training sparring, dungeon floors). **Placeholder**: a slash attack recording standing in for a real encounter sting — volume 0.3 is a first pass by measured loudness (the file peaks ~8dB hotter than `swordHitImpact`); audition and re-hunt per the wanted-assets table
   - [x] Footsteps: `footstep01`–`06` pool (minus `footstep04`) via `footstep-system.ts`, per-map walk/run profile — not terrain-based
-  - [x] Landmark / node discovery chime (`NODE_DISCOVERY_SOUND` → `rhodesmasChime`, first time each node's menu opens per map visit)
+  - [x] Landmark / node discovery chime (`NODE_DISCOVERY_SOUND` → `rhodesmasChime` at 0.04, first time each node's menu opens per map visit)
   - [x] Loading screen clockwork — `LOADING_CLOCK_SOUND` (`clockTicking` at 0.08) loops under the Now Loading screen through the music channel, like the other ambience beds; stops when the fade-out starts. It starts partway into the loop (`LOADING_CLOCK_START_SECONDS`) so the first tick isn't buried under the load shimmer. The recording is a real clock (Pixabay, DRAGON-STUDIO) cut to a seamless 7s loop — ticks exactly 1s apart. First-pass volume: the file masters ~3dB hotter than the tavern walla, 0.1 matched the walla's presence at its 0.15, and playtesting still wanted it lower — audition whether that reads as "bien bajito" or disappears entirely
 - [x] Loot:
   - [x] Floor loot pickups (`clickCoin`)

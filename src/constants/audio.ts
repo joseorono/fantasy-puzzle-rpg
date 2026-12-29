@@ -449,12 +449,7 @@ export const START_MENU_MODAL_CLICK_VOLUME = 0.15;
 /** Music gain for `startMenuMusic` on the title screen. */
 export const START_MENU_MUSIC_VOLUME = 0.08;
 
-/**
- * SFX gain for `rhodesmasChime` when a chest opens, on the map and in dungeons. On the
- * map the same file also chimes when the chest's node is first discovered — worst-case
- * overlap for a mashing opener is the discovery's decaying tail under the pop's attack,
- * which playtesting preferred over a pop with no chime at all.
- */
+/** SFX gain for `rhodesmasChime` when a chest opens, on the map and in dungeons. */
 export const CHEST_CHIME_VOLUME = 0.55;
 
 /**
@@ -620,9 +615,9 @@ export const CONTEXT_MENU_SOUND: SoundNames | null = SoundNames.mechanicalClick;
 export const CONTEXT_MENU_VOLUME = 0.2;
 
 /**
- * Chime played the first time each node's interaction menu opens on a map visit — the
- * "landmark discovered" moment. Later openings of the same node fall back to the plain
- * `CONTEXT_MENU_SOUND` click. Set to `null` to disable.
+ * Chime played the first time each node's interaction menu opens on a map visit. Later openings
+ * of the same node fall back to the plain `CONTEXT_MENU_SOUND` click, which this is level-matched
+ * to: any louder and it reads as a reward. Set to `null` to disable.
  */
 export const NODE_DISCOVERY_SOUND: SoundNames | null = SoundNames.rhodesmasChime;
-export const NODE_DISCOVERY_VOLUME = 0.2;
+export const NODE_DISCOVERY_VOLUME = 0.04;
