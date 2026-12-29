@@ -18,7 +18,7 @@ Music has its own list: [MUSIC_TODO.md](./MUSIC_TODO.md).
   - [x] Empty match (no living hero acted): `match` at 0.4× volume, wider pitch variance
   - [x] Item use sound (`uncork` via `BATTLE_ITEM_SOUND` when a consumable is spent, placeholder)
   - [x] Skill activation (`shimmeringSuccessShort` in `party-display.tsx`)
-  - [x] Guard block / hit absorption SFX (`blacksmithShorter`)
+  - [x] Guard block / hit absorption SFX — `GUARD_BLOCK_SOUND`. **Placeholder**: a single hammer blow cut from `blacksmithShorter` with `GUARD_BLOCK_CLIP`, because the full clip is 2.8s of workshop hammering that carried on long after the hit
   - [x] Enemy Break (`POISE_BREAK_SOUND` → `armorShatter` — real armor-hit shatter replacing the `blacksmithShorter` placeholder)
   - [x] Wildcard bomb explosion SFX (`BOMB_EXPLOSION_SOUND` → `bombExplosion` — real impact replacing the `uncork` placeholder)
   - [x] Row/Column Clear sweep (`LINE_CLEAR_SOUND` → `sweepSwish` — real stereo swosh replacing the `metalSharpening` placeholder)
@@ -43,7 +43,7 @@ Music has its own list: [MUSIC_TODO.md](./MUSIC_TODO.md).
   - [x] Battle start sound — `swordSlashShorter` wired as the `sound` of all four `battle-*` transition animations in `animation-system.ts`, so it fires as the cover starts under every entry path (map nodes, FOEs, training sparring, dungeon floors). **Placeholder**: a slash attack recording standing in for a real encounter sting — volume 0.3 is a first pass by measured loudness (the file peaks ~8dB hotter than `swordHitImpact`); audition and re-hunt per the wanted-assets table
   - [x] Footsteps: `footstep01`–`06` pool (minus `footstep04`) via `footstep-system.ts`, per-map walk/run profile — not terrain-based
   - [x] Landmark / node discovery chime (`NODE_DISCOVERY_SOUND` → `rhodesmasChime`, first time each node's menu opens per map visit)
-  - [x] Loading screen clockwork — `LOADING_CLOCK_SOUND` (`clockTicking` at 0.08) loops under the Now Loading screen through the music channel, like the other ambience beds; stops when the fade-out starts. The recording is a real clock (Pixabay, DRAGON-STUDIO) cut to a seamless 7s loop — ticks exactly 1s apart. First-pass volume: the file masters ~3dB hotter than the tavern walla, 0.1 matched the walla's presence at its 0.15, and playtesting still wanted it lower — audition whether that reads as "bien bajito" or disappears entirely
+  - [x] Loading screen clockwork — `LOADING_CLOCK_SOUND` (`clockTicking` at 0.08) loops under the Now Loading screen through the music channel, like the other ambience beds; stops when the fade-out starts. It starts partway into the loop (`LOADING_CLOCK_START_SECONDS`) so the first tick isn't buried under the load shimmer. The recording is a real clock (Pixabay, DRAGON-STUDIO) cut to a seamless 7s loop — ticks exactly 1s apart. First-pass volume: the file masters ~3dB hotter than the tavern walla, 0.1 matched the walla's presence at its 0.15, and playtesting still wanted it lower — audition whether that reads as "bien bajito" or disappears entirely
 - [x] Loot:
   - [x] Floor loot pickups (`clickCoin`)
   - [x] Open Chest (`chest-opening-overlay.tsx`): `rhodesmasChime` + `shimmeringSuccessShort` as the lid pops, then `clickCoin` / `shimmeringSuccessShorter` per item with volume/pitch variance riding under the per-index pitch escalation (so repeat openings don't sound like the same recording). The chime was briefly removed from the pop because the same file also chimes when the chest's node is first discovered — but playtesting preferred it restored: worst-case overlap is the discovery's decaying tail under the pop's attack (reaction time + the 550ms silent shake separate them ~1s even for fast openers), and a chimeless pop read as naked. The winding `mechanicalClick` rattles were briefly cut as wrong foley, but playtesting missed them: a silent shake reads dead, so the clicks are back as a placeholder — a real wooden rattle is in the wanted-assets table
@@ -186,7 +186,7 @@ Registered in `src/constants/audio.ts`. Entries marked _unused_ are loaded but n
      soft page turn (`JOURNAL_TICK_SOUND`).
    - Wildcard bombs: `BOMB_EXPLOSION_SOUND` (`bombExplosion`) on 3×3 explosions.
    - Row/Column Clear: `LINE_CLEAR_SOUND` (`sweepSwish`) ahead of the match SFX.
-   - Guard meter block: `blacksmithShorter` on incoming damage mitigation.
+   - Guard meter block: `GUARD_BLOCK_SOUND` (one blow of `blacksmithShorter`) on incoming damage mitigation, louder on a full block.
    - Enemy Break: `POISE_BREAK_SOUND` (`armorShatter`).
    - Victory rating: Star reveal and loot bonus tally play `clickChangeTab` and `clickCoin`.
 6. **Progression & Skills**: Level-up screen transition plays `levelUp`; purchasing active/passive skills plays `shimmeringSuccess`. On the allocation screen each point placed or withdrawn clicks (`STAT_ALLOC_CLICK_SOUND`, brighter up, duller down); the EXP fill tick train is wired but disabled (`EXP_FILL_TICK_SOUND` is `null` — redundant with the level-up jingle).
@@ -241,6 +241,7 @@ Already covered by the `combat/` batch: rogue bow shot + arrow volley, warrior s
 | Need | What to look for | Search terms |
 | --- | --- | --- |
 | Battle start | Dramatic encounter sting — drum hit, sword draw, or short swoosh, 0.5–1.5s. `swordSlashShorter` is wired as a placeholder; a real sting should also avoid reading as just another attack slash | "battle start sting", "encounter sound rpg", "sword draw shing", "war drum hit" |
+| Guard block | Shield or metal block, one short clang under 0.5s that starts right away — must not read as a hammer or as the warrior's sword hit. One blow of `blacksmithShorter` is wired as the placeholder (`GUARD_BLOCK_SOUND`) | "shield block", "metal shield hit", "sword parry clang", "armor deflect" |
 | Chest rattle | Wooden chest shaking/rattling, 2–3 knock-on-wood impacts for the 550ms shake before the lid pops — dry and mid-heavy, no metal. `mechanicalClick` is wired as the placeholder (3 one-shots at 0/200/385ms, pitch winding up), so separate knocks drop right in | "wooden chest rattle", "wood knock impact", "chest shake", "wooden thump knock" |
 
 ### Level up
