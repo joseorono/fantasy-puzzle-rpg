@@ -1,24 +1,11 @@
-import React, { createContext, useCallback, useContext, useRef, useState, useEffect } from 'react';
+import React, { useCallback, useRef, useState, useEffect } from 'react';
 import { auxSleepFor } from '~/lib/utils';
 import { isReducedMotion } from '~/lib/reduced-motion';
 import { ANIMATION_CONFIG, type GlobalAnimationType } from '~/constants/animation-system';
 import { soundService } from '~/services/sound-service';
 import { getAnimationDuration, applyAnimation, removeAnimation } from '~/lib/animation-strategies';
 import { pickTransition } from '~/lib/view-transitions';
-
-// Re-export for convenience
-export type { GlobalAnimationType };
-
-type OnEndCallback = () => void;
-
-interface GlobalAnimationContextValue {
-  trigger: (type: GlobalAnimationType, onEnd?: OnEndCallback) => Promise<void>;
-  triggerSequence: (sequence: GlobalAnimationType[], onEnd?: OnEndCallback) => Promise<void>;
-  /** Triggers a random member of `pool`, avoiding whichever member the previous pool draw played. */
-  triggerFromPool: (pool: readonly GlobalAnimationType[], onEnd?: OnEndCallback) => Promise<void>;
-}
-
-const GlobalAnimationContext = createContext<GlobalAnimationContextValue | null>(null);
+import { GlobalAnimationContext, type OnEndCallback } from '~/hooks/use-global-animation';
 
 export function GlobalAnimationProvider({ children }: { children: React.ReactNode }) {
   const lastPoolPickRef = useRef<GlobalAnimationType | null>(null);
@@ -69,13 +56,6 @@ export function GlobalAnimationProvider({ children }: { children: React.ReactNod
       <GlobalAnimationsOverlay type={animation} />
     </GlobalAnimationContext.Provider>
   );
-}
-
-// eslint-disable-next-line react-refresh/only-export-components
-export function useGlobalAnimation() {
-  const ctx = useContext(GlobalAnimationContext);
-  if (!ctx) throw new Error('useGlobalAnimation must be used within GlobalAnimationProvider');
-  return ctx;
 }
 
 // ------------------------------------------------------

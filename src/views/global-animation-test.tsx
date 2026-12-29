@@ -1,5 +1,10 @@
-import { useGlobalAnimation, type GlobalAnimationType } from '~/components/global-animations-system';
-import { ANIMATION_CONFIG, BATTLE_TRANSITION_ANIMATIONS, TOWN_ENTRY_ANIMATION } from '~/constants/animation-system';
+import { useGlobalAnimation } from '~/hooks/use-global-animation';
+import {
+  ANIMATION_CONFIG,
+  BATTLE_TRANSITION_ANIMATIONS,
+  TOWN_ENTRY_ANIMATION,
+  type GlobalAnimationType,
+} from '~/constants/animation-system';
 
 const BUTTON_CLASS = 'rounded px-3 py-2 text-white transition-colors capitalize';
 
