@@ -1,6 +1,6 @@
 import type { CharacterClass } from '~/types/rpg-elements';
 import type { BookClipName } from '~/types/magic-book';
-import type { BattleMusicKey } from '~/types/audio-types';
+import type { BattleMusicKey, SoundClip } from '~/types/audio-types';
 
 export enum SoundNames {
   bgNoiseMiner = 'bgNoiseMiner',
@@ -199,6 +199,18 @@ export const BOMB_EXPLOSION_VOLUME = 0.32;
  */
 export const POISE_BREAK_SOUND: SoundNames | null = SoundNames.armorShatter;
 export const POISE_BREAK_VOLUME = 0.7;
+
+/**
+ * PLACEHOLDER: clang played when Guard absorbs part or all of an enemy hit. Set to `null` to disable.
+ * `blacksmith-shorter.ogg` is 2.8s of workshop hammering, so `GUARD_BLOCK_CLIP` plays only its fourth
+ * blow. A dedicated block sound can use its whole file: set the clip to `undefined`.
+ */
+export const GUARD_BLOCK_SOUND: SoundNames | null = SoundNames.blacksmithShorter;
+export const GUARD_BLOCK_CLIP: SoundClip | undefined = { startSeconds: 1.765, endSeconds: 2.2 };
+/** Gain when Guard only softens the hit. */
+export const GUARD_BLOCK_PARTIAL_VOLUME = 0.35;
+/** Gain when Guard stops the hit completely. */
+export const GUARD_BLOCK_FULL_VOLUME = 0.6;
 
 /**
  * Swish played as a Row/Column Clear sweeps the board, ahead of the shared match SFX. Set to `null`
