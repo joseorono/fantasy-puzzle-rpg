@@ -4,13 +4,10 @@ import { SaveLoadMenu } from './save-load/save-load-menu';
 import { soundService } from '~/services/sound-service';
 import {
   SoundNames,
-  JOURNAL_OPEN_SOUND,
-  JOURNAL_OPEN_VOLUME,
-  JOURNAL_CLOSE_SOUND,
-  JOURNAL_CLOSE_VOLUME,
-  JOURNAL_CLOSE_SPEED,
   JOURNAL_LOAD_SOUND,
   JOURNAL_LOAD_VOLUME,
+  START_MENU_MODAL_CLICK_VOLUME,
+  START_MENU_MUSIC_VOLUME,
 } from '~/constants/audio';
 import { getNavDirection, isConfirmKey, isCancelKey } from '~/constants/keyboard';
 import { useWindowKeyDown } from '~/hooks/use-window-keydown';
@@ -62,7 +59,7 @@ export function StartMenuModal({ onStartGame }: StartMenuModalProps) {
   );
 
   useEffect(() => {
-    soundService.startMusic(SoundNames.startMenuMusic, 0.15);
+    soundService.startMusic(SoundNames.startMenuMusic, START_MENU_MUSIC_VOLUME);
     return () => {
       soundService.stopMusic(SoundNames.startMenuMusic);
     };
@@ -96,28 +93,22 @@ export function StartMenuModal({ onStartGame }: StartMenuModalProps) {
   };
 
   const handleOpenLoad = () => {
-    if (JOURNAL_OPEN_SOUND) soundService.playSound(JOURNAL_OPEN_SOUND, JOURNAL_OPEN_VOLUME);
+    soundService.playSound(SoundNames.mechanicalClick, START_MENU_MODAL_CLICK_VOLUME);
     setActiveTab('load');
   };
 
   const handleBackToMain = () => {
-    // Leaving the load view shuts the journal; the other tabs keep the plain click.
-    if (activeTab === 'load') {
-      if (JOURNAL_CLOSE_SOUND)
-        soundService.playSound(JOURNAL_CLOSE_SOUND, JOURNAL_CLOSE_VOLUME, 0, 0, JOURNAL_CLOSE_SPEED);
-    } else {
-      soundService.playSound(SoundNames.mechanicalClick, 0.5);
-    }
+    soundService.playSound(SoundNames.mechanicalClick, START_MENU_MODAL_CLICK_VOLUME);
     setActiveTab('main');
   };
 
   const handleOpenSettings = () => {
-    soundService.playSound(SoundNames.mechanicalClick, 0.5);
+    soundService.playSound(SoundNames.mechanicalClick, START_MENU_MODAL_CLICK_VOLUME);
     setActiveTab('settings');
   };
 
   const handleOpenCredits = () => {
-    soundService.playSound(SoundNames.mechanicalClick, 0.5);
+    soundService.playSound(SoundNames.mechanicalClick, START_MENU_MODAL_CLICK_VOLUME);
     setIsCreditsOpen(true);
   };
 

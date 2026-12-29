@@ -386,10 +386,9 @@ export const AUTOSAVE_CHIME_VOLUME = 0.25;
 // ─── Save & load journal ────────────────────────────────────────────────────
 
 /**
- * Cursor tick when moving between save slots: a soft page turn replacing the generic
- * `clickChangeTab` tick — moving through the slots is flipping through the journal.
- * Sped up so rapid moves read as a quick flip rather than one heavy turn each.
- * Set to `null` to disable.
+ * Cursor tick when moving between save slots on the defeat epilogue's book: a soft page
+ * turn, sped up so rapid moves read as a quick flip. Slot lists that aren't drawn as a
+ * book keep the shared `clickChangeTab` tick. Set to `null` to disable.
  */
 export const JOURNAL_TICK_SOUND: SoundNames | null = SoundNames.pageTurn;
 export const JOURNAL_TICK_VOLUME = 0.25;
@@ -431,18 +430,11 @@ export const JOURNAL_OVERWRITE_SEQUENCE: SequenceSoundStep[] | null = [
 export const JOURNAL_LOAD_SOUND: SoundNames | null = SoundNames.shimmeringSuccessShort;
 export const JOURNAL_LOAD_VOLUME = 0.4;
 
-/**
- * Book open/close for the title screen's Load Game view, the one save/load surface with
- * clear open and close moments. The pause menu's save/load panes are tabs rather than a
- * journal view, so they keep the shared tab tick until the visual journal rework lands.
- * Set either to `null` to disable.
- */
-export const JOURNAL_OPEN_SOUND: SoundNames | null = SoundNames.bookOpen;
-export const JOURNAL_OPEN_VOLUME = 0.55;
-export const JOURNAL_CLOSE_SOUND: SoundNames | null = SoundNames.bookClose;
-export const JOURNAL_CLOSE_VOLUME = 0.5;
-/** Pitched down like the epilogue's close slam, so the book sounds the same everywhere. */
-export const JOURNAL_CLOSE_SPEED = 0.9;
+/** SFX gain for `mechanicalClick` in the title screen's Load Game, Settings and Credits modals. */
+export const START_MENU_MODAL_CLICK_VOLUME = 0.15;
+
+/** Music gain for `startMenuMusic` on the title screen. */
+export const START_MENU_MUSIC_VOLUME = 0.08;
 
 /**
  * SFX gain for `rhodesmasChime` on dungeon chest events — instant loot with no ceremony,

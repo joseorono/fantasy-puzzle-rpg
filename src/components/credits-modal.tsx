@@ -8,7 +8,7 @@ import { ToffecBeigeCornersWrapper } from '~/components/cursor/toffec-beige-corn
 import { IndigolayDivider } from '~/components/dividers/indigolay-divider';
 import { ModalTitle } from '~/components/typography/modal-title';
 import { soundService } from '~/services/sound-service';
-import { SoundNames } from '~/constants/audio';
+import { SoundNames, START_MENU_MODAL_CLICK_VOLUME } from '~/constants/audio';
 import { KeyboardKeys } from '~/constants/keyboard';
 import { useWindowKeyDown } from '~/hooks/use-window-keydown';
 
@@ -39,18 +39,18 @@ export function CreditsModal({ isOpen, onClose }: CreditsModalProps) {
   const [section, setSection] = useState<CreditsSection>('menu');
 
   const handleClose = () => {
-    soundService.playSound(SoundNames.mechanicalClick, 0.5);
+    soundService.playSound(SoundNames.mechanicalClick, START_MENU_MODAL_CLICK_VOLUME);
     onClose();
     setSection('menu');
   };
 
   const handleOpenSection = (nextSection: CreditsSection) => {
-    soundService.playSound(SoundNames.mechanicalClick, 0.5);
+    soundService.playSound(SoundNames.mechanicalClick, START_MENU_MODAL_CLICK_VOLUME);
     setSection(nextSection);
   };
 
   const handleBack = () => {
-    soundService.playSound(SoundNames.mechanicalClick, 0.5);
+    soundService.playSound(SoundNames.mechanicalClick, START_MENU_MODAL_CLICK_VOLUME);
     setSection('menu');
   };
 

@@ -67,7 +67,8 @@ export function SaveLoadMenu({
     slotIds.map((id) => [{ id, disabled: mode === 'load' && slots[id] === null }]),
     {
       onMove: () => {
-        if (JOURNAL_TICK_SOUND)
+        if (variant !== 'book') soundService.playSound(SoundNames.clickChangeTab, 0.35, 0.1, 0.05);
+        else if (JOURNAL_TICK_SOUND)
           soundService.playSound(JOURNAL_TICK_SOUND, JOURNAL_TICK_VOLUME, 0.1, 0.05, JOURNAL_TICK_SPEED);
       },
     },
