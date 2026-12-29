@@ -223,8 +223,8 @@ export const LINE_CLEAR_SOUND: SoundNames | null = SoundNames.sweepSwish;
 export const LINE_CLEAR_SOUND_VOLUME = 0.25;
 
 /**
- * Buzz played when the player pushes into a wall or unwalkable tile on the map
- * (the "Bzzt" bad-tile noise). Set to `null` to disable. `wrong.mp3` is a short error
+ * Buzz played when the player tries to push past an unbeaten node that blocks the path on
+ * the map. Plain walls are silent. Set to `null` to disable. `wrong.mp3` is a short error
  * buzz otherwise unused in the game.
  */
 export const BAD_TILE_SOUND: SoundNames | null = SoundNames.wrong;

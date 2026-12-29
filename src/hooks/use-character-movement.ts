@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from 'react';
 import type { NavDirection } from '~/constants/keyboard';
+import type { GridPosition } from '~/types/geometry';
 import { useMultiKeyDirection } from '~/hooks/use-multi-key-direction';
 import { useCharacterSprite, type DrivenSpriteMode } from '~/hooks/use-character-sprite';
 import { usePointerDirection, type ToMapPoint } from '~/hooks/use-pointer-direction';
@@ -69,10 +70,11 @@ export interface UseCharacterMovementOptions {
   onFootstep?: (footfall: { running: boolean }) => void;
   /**
    * Called when the player holds a direction but the character covers no ground —
-   * walled in on every axis. Throttled by the hook to `WALL_BUMP_THROTTLE_MS`, so
-   * consumers can play bump/bad-tile feedback directly without their own rate limit.
+   * walled in on every axis. Receives the tiles being pushed into, one per held axis.
+   * Throttled by the hook to `WALL_BUMP_THROTTLE_MS`, so consumers can play feedback
+   * directly without their own rate limit.
    */
-  onWallBump?: () => void;
+  onWallBump?: (blockedTiles: GridPosition[]) => void;
   /**
    * Called once per animation frame with the character's position — the renderer's cue
    * to move the camera, the sprite and the canvas in the same tick. Also called while
@@ -328,7 +330,11 @@ export function useCharacterMovement(options: UseCharacterMovementOptions) {
         timestamp - lastWallBumpAtRef.current >= WALL_BUMP_THROTTLE_MS
       ) {
         lastWallBumpAtRef.current = timestamp;
-        onWallBumpRef.current?.();
+        const { row, col } = pointRef.current;
+        const blockedTiles: GridPosition[] = [];
+        if (intent.dirX !== 0) blockedTiles.push({ row, col: col + Math.sign(intent.dirX) });
+        if (intent.dirY !== 0) blockedTiles.push({ row: row + Math.sign(intent.dirY), col });
+        onWallBumpRef.current?.(blockedTiles);
       }
 
       emitFrame(acceptedSeconds, timestamp, false, false);

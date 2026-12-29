@@ -30,7 +30,7 @@ import { useMapRenderer } from '~/hooks/use-map-renderer';
 import { useFoeSimulation } from '~/hooks/use-foe-simulation';
 import { useViewTransitions } from '~/hooks/use-view-transitions';
 import { buildWalkableMask, findFirstWalkableTile, isMaskWalkable } from '~/lib/tilemap-collision';
-import { canPlayerOccupy, floodOpenTiles, getUnbeatenGateTiles } from '~/lib/map-gates';
+import { canPlayerOccupy, floodOpenTiles, getUnbeatenGateTiles, isSealedByGate } from '~/lib/map-gates';
 import { clientToMapPoint } from '~/lib/pointer-movement';
 import { computeViewportLayout, mapToClientPoint, resolveMapZoom } from '~/lib/map-camera';
 import { buildMarkerList, type MarkerStatus } from '~/lib/map-draw';
@@ -470,8 +470,12 @@ const Tilemap: React.FC<TilemapComponentProps> = ({ map, showLoadingScreen, onRe
     onFootstep: ({ running }) => {
       footstepSystem.playFootstep(running ? footstepProfile.run : footstepProfile.walk);
     },
-    onWallBump: () => {
-      if (BAD_TILE_SOUND) soundService.playSound(BAD_TILE_SOUND, BAD_TILE_SOUND_VOLUME, 0.1, 0.05);
+    // Only an unbeaten gate buzzes: walls are bumped constantly on winding paths.
+    onWallBump: (blockedTiles) => {
+      const isHeldByGate = blockedTiles.some(({ row, col }) =>
+        isSealedByGate(walkableMask, openTiles, isUnbeatenGateAt(row, col), row, col),
+      );
+      if (isHeldByGate && BAD_TILE_SOUND) soundService.playSound(BAD_TILE_SOUND, BAD_TILE_SOUND_VOLUME, 0.1, 0.05);
     },
     onTileEnter: (row, col) => {
       setCharPosition({ row, col });
