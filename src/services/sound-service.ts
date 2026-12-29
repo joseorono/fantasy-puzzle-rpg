@@ -5,7 +5,7 @@ import { SoundNames } from '~/constants/audio';
 import { soundFiles, type SequenceSoundStep } from '~/constants/audio';
 import { AUDIO_DEFAULTS, AUDIO_STORAGE_KEYS } from '~/constants/storage-keys';
 import { readPersistedValue, writePersistedValue } from '~/lib/storage';
-import { mutedSchema, volumePercentSchema, type AudioSettings } from '~/types/audio-types';
+import { mutedSchema, volumePercentSchema, type AudioSettings, type SoundClip } from '~/types/audio-types';
 
 interface MusicPlayOptions {
   fadeIn?: boolean;
@@ -193,12 +193,14 @@ class SoundService {
     onStart?.(instance);
   }
 
+  /** Plays a one-shot. Pass `clip` to play only part of the recording. */
   playSound(
     alias: SoundNames,
     volume: number = 1,
     volVariance: number = 0,
     spdVariance: number = 0,
     baseSpeed: number = 1,
+    clip?: SoundClip,
   ) {
     volume = betweenZeroAndOne(volume, 'volume');
     volVariance = betweenZeroAndOne(volVariance, 'volVariance');
@@ -210,6 +212,8 @@ class SoundService {
       // Variance is a share of the gain, so quiet sounds don't swing more than loud ones.
       volume: getRandomlyVariedValue(gain, gain * volVariance),
       speed: getRandomlyVariedValue(baseSpeed, spdVariance),
+      start: clip?.startSeconds,
+      end: clip?.endSeconds,
     });
   }
 

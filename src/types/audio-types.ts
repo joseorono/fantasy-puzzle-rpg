@@ -17,3 +17,9 @@ export type AudioSettings = z.infer<typeof audioSettingsSchema>;
 
 /** Which track a battle plays; the tracks live in `BATTLE_MUSIC`. */
 export type BattleMusicKey = 'standard' | 'foe' | 'boss';
+
+/** The part of a recording to play, in seconds from its start. */
+export interface SoundClip {
+  startSeconds: number;
+  endSeconds: number;
+}
